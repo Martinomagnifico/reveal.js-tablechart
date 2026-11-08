@@ -52,6 +52,20 @@ block slides
 			+chart({ prefix: 'colstack', stack: true, title: 'Apples sold', unit: 'thousands', series: ['Farm shop', 'Market'], rows: soldBy })
 
 	section
+		h3 Rounded ends
+		p.small If a chart has #[code --tablechart-corner-radius], the end of each column that shows the value is rounded. The end at the baseline stays square.
+		.split
+			+example({ lines: '1' })
+				+chart({ prefix: 'colround', title: 'Apples picked', unit: 'thousands', rows: picked, attrs: { style: '--tablechart-corner-radius: 6px' } })
+
+	section
+		h3 Rounded ends in a stack
+		p.small In a stack, only the outer end of the stack is rounded.
+		.split
+			+example({ lines: '1' })
+				+chart({ prefix: 'colroundstack', stack: true, title: 'Apples sold', unit: 'thousands', series: ['Farm shop', 'Market'], rows: soldBy, code: 2, attrs: { style: '--tablechart-corner-radius: 6px' } })
+
+	section
 		h3 Step by step
 		p.small Add #[code data-fragment] to a row to show it on a step. Rows with the same #[code data-fragment-index] appear together.
 		.split

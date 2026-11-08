@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.6] - 2026-11-08
+
+### Changed
+- Uses Tablechart 1.2.6 and its changes:
+- a third line style (`dash-dot`), lines without points, 24 different lines before they repeat, names and numbers at the ends of lines that keep clear of each other, and a contrast check that also measures text on the background.
+- Rounded parts of charts for ends of columns and bars, and donut slices.
+
 ## [1.2.3] - 2026-10-31
 
 ### Changed

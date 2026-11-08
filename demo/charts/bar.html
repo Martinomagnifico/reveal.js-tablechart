@@ -101,9 +101,9 @@
         </section>
         <section>
           <h3>Numbers</h3>
-          <p class="small">If a bar is long enough, its number is shown inside it. If not, the number is shown after the bar.</p>
-          <div class="narrow">
-            <figure class="tablechart" data-chart="bar" data-chart-keys="barfit">
+          <p class="small">A number is shown after its bar. If you want it inside the bar, add <code>data-chart-labels="inside"</code> to the figure. If a bar is too short for its number, the number is shown after the bar.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="bar" data-chart-keys="barfit" data-chart-labels="inside">
               <figcaption><b>Juice pressed by variety</b><br/><span>thousands of litres</span>
               </figcaption>
               <table>
@@ -116,21 +116,34 @@
                     <th>Cox's orange pippin</th>
                     <td>27.8</td>
                   </tr>
-                  <tr>
+                  <tr data-code="skip">
                     <th>Egremont russet</th>
                     <td>18.2</td>
                   </tr>
-                  <tr>
+                  <tr data-code="skip">
                     <th>Discovery</th>
                     <td>12.6</td>
                   </tr>
-                  <tr>
+                  <tr data-code="skip">
                     <th>Worcester pearmain</th>
                     <td>9.1</td>
                   </tr>
                 </tbody>
               </table>
             </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;bar&quot; data-chart-labels=&quot;inside&quot;&gt;
+  &lt;figcaption&gt;
+    &lt;b&gt;Juice pressed by variety&lt;/b&gt;&lt;br&gt;
+    &lt;span&gt;thousands of litres&lt;/span&gt;
+  &lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;Bramley seedling&lt;/th&gt;&lt;td&gt;31.4&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;Cox's orange pippin&lt;/th&gt;&lt;td&gt;27.8&lt;/td&gt;&lt;/tr&gt;
+      …
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
           </div>
         </section>
         <section>
@@ -177,6 +190,95 @@
       &lt;tr&gt;&lt;th&gt;Elstar&lt;/th&gt;&lt;td&gt;118&lt;/td&gt;&lt;td&gt;131&lt;/td&gt;&lt;/tr&gt;
       &lt;tr&gt;&lt;th&gt;Jonagold&lt;/th&gt;&lt;td&gt;140&lt;/td&gt;&lt;td&gt;135&lt;/td&gt;&lt;/tr&gt;
       &lt;tr&gt;&lt;th&gt;Braeburn&lt;/th&gt;&lt;td&gt;109&lt;/td&gt;&lt;td&gt;121&lt;/td&gt;&lt;/tr&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Rounded ends</h3>
+          <p class="small">If a chart has <code>--tablechart-corner-radius</code>, the end of each bar that shows the value is rounded. The end at the baseline stays square.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="bar" data-chart-keys="barround" style="--tablechart-corner-radius: 6px;">
+              <figcaption><b>Picked by variety</b><br/><span>thousands</span>
+              </figcaption>
+              <table>
+                <tbody>
+                  <tr>
+                    <th>Bramley seedling</th>
+                    <td>31.4</td>
+                  </tr>
+                  <tr>
+                    <th>Cox's orange pippin</th>
+                    <td>27.8</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>Egremont russet</th>
+                    <td>18.2</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;bar&quot; style=&quot;--tablechart-corner-radius: 6px;&quot;&gt;
+  &lt;figcaption&gt;
+    &lt;b&gt;Picked by variety&lt;/b&gt;&lt;br&gt;&lt;span&gt;thousands&lt;/span&gt;
+  &lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;Bramley seedling&lt;/th&gt;&lt;td&gt;31.4&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;Cox's orange pippin&lt;/th&gt;&lt;td&gt;27.8&lt;/td&gt;&lt;/tr&gt;
+      …
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Rounded ends in a stack</h3>
+          <p class="small">In a stack, only the outer end of the stack is rounded.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="bar" data-chart-keys="barroundstack" data-chart-stack="" style="--tablechart-corner-radius: 6px;">
+              <figcaption><b>Apples sold</b><br/><span>thousands</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Farm shop</th>
+                    <th>Market</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>2023</th>
+                    <td>64</td>
+                    <td>38</td>
+                  </tr>
+                  <tr>
+                    <th>2024</th>
+                    <td>71</td>
+                    <td>45</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>2025</th>
+                    <td>69</td>
+                    <td>57</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;bar&quot; data-chart-stack style=&quot;--tablechart-corner-radius: 6px;&quot;&gt;
+  &lt;figcaption&gt;
+    &lt;b&gt;Apples sold&lt;/b&gt;&lt;br&gt;&lt;span&gt;thousands&lt;/span&gt;
+  &lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Farm shop&lt;/th&gt;&lt;th&gt;Market&lt;/th&gt;&lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;2023&lt;/th&gt;&lt;td&gt;64&lt;/td&gt;&lt;td&gt;38&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;2024&lt;/th&gt;&lt;td&gt;71&lt;/td&gt;&lt;td&gt;45&lt;/td&gt;&lt;/tr&gt;
+      …
     &lt;/tbody&gt;
   &lt;/table&gt;
 &lt;/figure&gt;</code></pre>

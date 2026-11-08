@@ -255,6 +255,100 @@
           </div>
         </section>
         <section>
+          <h3>Rounded ends</h3>
+          <p class="small">If a chart has <code>--tablechart-corner-radius</code>, the end of each column that shows the value is rounded. The end at the baseline stays square.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="column" data-chart-keys="colround" style="--tablechart-corner-radius: 6px;">
+              <figcaption><b>Apples picked</b><br/><span>thousands</span>
+              </figcaption>
+              <table>
+                <tbody>
+                  <tr>
+                    <th>Spring</th>
+                    <td>58</td>
+                  </tr>
+                  <tr>
+                    <th>Summer</th>
+                    <td>72</td>
+                  </tr>
+                  <tr>
+                    <th>Autumn</th>
+                    <td>70</td>
+                  </tr>
+                  <tr>
+                    <th>Winter</th>
+                    <td>91</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;column&quot; style=&quot;--tablechart-corner-radius: 6px;&quot;&gt;
+  &lt;figcaption&gt;
+    &lt;b&gt;Apples picked&lt;/b&gt;&lt;br&gt;&lt;span&gt;thousands&lt;/span&gt;
+  &lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;Spring&lt;/th&gt;&lt;td&gt;58&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;Summer&lt;/th&gt;&lt;td&gt;72&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;Autumn&lt;/th&gt;&lt;td&gt;70&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;Winter&lt;/th&gt;&lt;td&gt;91&lt;/td&gt;&lt;/tr&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Rounded ends in a stack</h3>
+          <p class="small">In a stack, only the outer end of the stack is rounded.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="column" data-chart-keys="colroundstack" data-chart-stack="" style="--tablechart-corner-radius: 6px;">
+              <figcaption><b>Apples sold</b><br/><span>thousands</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Farm shop</th>
+                    <th>Market</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>2023</th>
+                    <td>64</td>
+                    <td>38</td>
+                  </tr>
+                  <tr>
+                    <th>2024</th>
+                    <td>71</td>
+                    <td>45</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>2025</th>
+                    <td>69</td>
+                    <td>57</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;column&quot; data-chart-stack style=&quot;--tablechart-corner-radius: 6px;&quot;&gt;
+  &lt;figcaption&gt;
+    &lt;b&gt;Apples sold&lt;/b&gt;&lt;br&gt;&lt;span&gt;thousands&lt;/span&gt;
+  &lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Farm shop&lt;/th&gt;&lt;th&gt;Market&lt;/th&gt;&lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;2023&lt;/th&gt;&lt;td&gt;64&lt;/td&gt;&lt;td&gt;38&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;2024&lt;/th&gt;&lt;td&gt;71&lt;/td&gt;&lt;td&gt;45&lt;/td&gt;&lt;/tr&gt;
+      …
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
+          </div>
+        </section>
+        <section>
           <h3>Step by step</h3>
           <p class="small">Add <code>data-fragment</code> to a row to show it on a step. Rows with the same <code>data-fragment-index</code> appear together.</p>
           <div class="split">

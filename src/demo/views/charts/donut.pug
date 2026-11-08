@@ -40,6 +40,13 @@ block slides
 				}
 
 	section
+		h3 Rounded slices
+		p.small If a chart has #[code --tablechart-corner-radius], the corners of its slices are rounded. A thin slice gets a smaller radius.
+		.split
+			+example({ lines: '1' })
+				+chart({ type: 'donut', prefix: 'doround', title: 'Where the crop went', unit: 'thousands of apples', rows: wentwheresmall, aspect: 0.55, attrs: { style: '--tablechart-corner-radius: 6px' } })
+
+	section
 		h3 Step by step
 		p.small Add #[code data-fragment] to the figure to show one slice per step.
 		.split

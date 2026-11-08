@@ -29,9 +29,10 @@ block slides
 
 	section
 		h3 Numbers
-		p.small If a bar is long enough, its number is shown inside it. If not, the number is shown after the bar.
-		.narrow
-			+chart({ type: 'bar', prefix: 'barfit', title: 'Juice pressed by variety', unit: 'thousands of litres', rows: varieties })
+		p.small A number is shown after its bar. If you want it inside the bar, add #[code data-chart-labels="inside"] to the figure. If a bar is too short for its number, the number is shown after the bar.
+		.split
+			+example({ lines: '1' })
+				+chart({ type: 'bar', prefix: 'barfit', title: 'Juice pressed by variety', unit: 'thousands of litres', rows: varieties, code: 2, attrs: { 'data-chart-labels': 'inside' } })
 
 	section
 		h3 Grouped bars
@@ -39,6 +40,20 @@ block slides
 		.split
 			+example({ lines: '6,8-10' })
 				+chart({ type: 'bar', prefix: 'bargroup', title: 'Apples sold by variety', unit: 'thousands', series: ['2022', '2026'], rows: sold })
+
+	section
+		h3 Rounded ends
+		p.small If a chart has #[code --tablechart-corner-radius], the end of each bar that shows the value is rounded. The end at the baseline stays square.
+		.split
+			+example({ lines: '1' })
+				+chart({ type: 'bar', prefix: 'barround', title: 'Picked by variety', unit: 'thousands', rows: varietiessmall, code: 2, attrs: { style: '--tablechart-corner-radius: 6px' } })
+
+	section
+		h3 Rounded ends in a stack
+		p.small In a stack, only the outer end of the stack is rounded.
+		.split
+			+example({ lines: '1' })
+				+chart({ type: 'bar', prefix: 'barroundstack', stack: true, title: 'Apples sold', unit: 'thousands', series: ['Farm shop', 'Market'], rows: soldBy, code: 2, attrs: { style: '--tablechart-corner-radius: 6px' } })
 
 	section
 		h3 Step by step
