@@ -1,4 +1,4 @@
-import { type Config as TablechartConfig, defaultConfig as tablechartDefaults } from "@martinomagnifico/tablechart/core";
+import { type TablechartConfig, defaultConfig as tablechartDefaults } from "@martinomagnifico/tablechart";
 
 // The plugin id, and the prefix on anything this plugin prints to the console.
 export const PLUGIN_ID = "tablechart";
@@ -6,7 +6,12 @@ export const PLUGIN_ID = "tablechart";
 // The hidden fragments that drive the steps of a stepped chart.
 export const STEPS_CLASS = "tablechart-steps";
 
-export { QUEUED_CLASS, SHOWN_CLASS } from "@martinomagnifico/tablechart/core";
+// A chart in a sequence that waits for its turn, hidden.
+export const QUEUED_CLASS = "tablechart-queued";
+
+// Tablechart sets these on a chart once its build starts and once it has ended.
+export const SHOWN_CLASS = "is-shown";
+export const BUILT_CLASS = "is-built";
 
 /** How the charts in one group follow each other. See `Config.sequence`. */
 export type Sequence = "together" | "delay" | "after";
@@ -40,6 +45,8 @@ export const defaultConfig: Config = {
 	...tablechartDefaults,
 	// Reveal's fragments step a chart, so it has no buttons of its own.
 	controls: false,
+	// The plugin builds a chart when its slide or fragment is shown, not when it is in view.
+	watch: false,
 	// A chart builds again each time its slide comes back. `false` builds it once: it stays built after that.
 	// A chart with steps follows its fragments either way.
 	replay: true,

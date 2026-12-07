@@ -98,7 +98,11 @@
 		width: 66%;
 		opacity: 0.92;
 
-		.tablechart { font-size: 0.4em; }
+		.tablechart {
+			font-size: 0.4em;
+			aspect-ratio: 1;
+			min-height: 0;
+		}
 		
 	}
 

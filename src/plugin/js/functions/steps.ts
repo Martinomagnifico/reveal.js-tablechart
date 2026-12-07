@@ -28,8 +28,8 @@ const wrapperOf = (cell: Element): Element | null => {
 
 /**
  * Reads the steps a Markdown table asks for: an italic label, or a `.fragment` on
- * a cell, steps its row, and an italic header steps its column. Run after
- * Tablechart's `prepare`, before `build`.
+ * a cell, steps its row, and an italic header steps its column. Runs before
+ * Tablechart makes the chart.
  */
 export const readMarkdownSteps = (figure: HTMLElement): void => {
 	const cells = [

@@ -20,6 +20,12 @@ block slides
 			+chart({ type: 'line', prefix: 'ttlines', legend: true, title: 'Apples per tree', unit: 'each', series: ['North', 'South', 'East'], rows: perTreeThree })
 
 	section
+		h3 Keyboard and legend
+		p.small If the plot has focus (with the Tab key), the arrow keys go through the years, and the slide stays. If a name in the legend has focus, Space or Enter turns its line off or on.
+		.narrow
+			+chart({ type: 'line', prefix: 'ttkeys', legend: 'toggle', title: 'Apples per tree', unit: 'each', series: ['North', 'South', 'East'], rows: perTreeThree })
+
+	section
 		h3 Always or never
 		p.small This chart shows all its numbers, so it has no tooltip by default. Add #[code data-chart-tooltip="true"] to give it one anyway, or #[code data-chart-tooltip="false"] to turn it off.
 		.split

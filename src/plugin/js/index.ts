@@ -1,20 +1,8 @@
 import "@martinomagnifico/tablechart/style.css";
 import "../css/index.scss";
 
-import { scatter } from "@martinomagnifico/tablechart/additional-types";
-import {
-	addType,
-	build,
-	type ChartState,
-	checkContrast,
-	checkTextContrast,
-	entranceOf,
-	layout,
-	prepare,
-	relabel,
-	setShown,
-	stepTo,
-} from "@martinomagnifico/tablechart/core";
+import { addType, init as makeCharts, type TablechartChart } from "@martinomagnifico/tablechart";
+import { candlestick, diverging, scatter } from "@martinomagnifico/tablechart/additional-types";
 import {
 	pluginDebug as debug,
 	PluginBase,
@@ -22,6 +10,7 @@ import {
 	type RevealInstance,
 } from "reveal.js-plugintoolkit";
 import {
+	BUILT_CLASS,
 	type Config,
 	defaultConfig,
 	PLUGIN_ID,
@@ -43,6 +32,14 @@ const { pendingAround, whenShown } = entranceTools;
 
 // The additional types of Tablechart: a presentation has every type, without loading another script.
 addType("scatter", scatter);
+addType("candlestick", candlestick);
+addType("diverging", diverging);
+
+// How far an animated container is in before its chart builds, from 0 to 1.
+const entranceOf = (figure: HTMLElement, config: Config): number => {
+	const own = Number.parseFloat(figure.dataset.chartEntrance ?? "");
+	return Math.min(Math.max(Number.isFinite(own) ? own : config.entrance, 0), 1);
+};
 
 // A figure inside something that announces its entrance, such as an Appearance
 // container. It waits for the signal, and in a sequence it does not hide whole:
@@ -91,7 +88,9 @@ const init = async (
 	}
 
 	const viewport = deck.getViewportElement() ?? document.body;
-	const found = Array.from(viewport.querySelectorAll<HTMLElement>(config.selector));
+	const found = Array.from(viewport.querySelectorAll<HTMLElement>(config.selector)).filter(
+		(element) => element.tagName !== "TH"
+	);
 
 	// The tooltip goes in the slides, so it has their scale on every screen, unless a deck says otherwise.
 	config.tooltipparent ??= viewport.querySelector<HTMLElement>(".slides");
@@ -101,39 +100,43 @@ const init = async (
 	// renamed attribute should get its chart labels tagged the same way.
 	config.langattribute = deckConfig.internation?.langattribute || config.langattribute;
 
-	// A chart from Markdown or from a JSON file becomes the same table an HTML chart
-	// has, and translation keys are added. The fetch is awaited here, in init,
-	// because Reveal starts the next plugin only once this one is done: a
-	// translation plugin after Tablechart still finds every label. Then every
-	// chart is built, with all its text, before anything is laid out.
-	// A slide at a time: Internation translates per slide, so two charts may use the
-	// same translation keys on different slides.
-	const slides = new Map<Element, HTMLElement[]>();
-	for (const element of found) {
-		const slide = element.closest("section") ?? viewport;
-		slides.set(slide, [...(slides.get(slide) ?? []), element]);
-	}
-	const figures = (
-		await Promise.all([...slides.values()].map((group) => prepare(group, config)))
-	).flat();
+	// On paper, and without animation, nobody steps through a chart, so it has no steps and is shown whole.
+	const stepping = config.animate && !printing;
+	if (stepping) for (const element of found) readMarkdownSteps(element);
+
+	// A chart from Markdown or from a JSON file becomes the same figure an HTML chart
+	// has, and translation keys are added. This is awaited here, in init, because
+	// Reveal starts the next plugin only once this one is done: a translation plugin
+	// after Tablechart still finds every label. A slide at a time: Internation
+	// translates per slide, so two charts may use the same translation keys on
+	// different slides.
+	const slides = new Set<HTMLElement>();
+	for (const element of found) slides.add(element.closest("section") ?? viewport);
+	const options = stepping ? config : { ...config, animate: false };
+	const charts = (
+		await Promise.all([...slides].map((slide) => makeCharts(options, slide)))
+	).flatMap((made) => made.charts);
+
 	// Tablechart measures the colour behind a chart, such as a card or the slide. A dark theme does not set
 	// `color-scheme: dark`, so the tooltip is that colour, a little lighter, rather than white with light text.
-	for (const figure of figures) {
+	for (const { figure } of charts) {
 		if (getComputedStyle(figure).getPropertyValue("--tablechart-tooltip-surface").trim()) continue;
 		figure.style.setProperty(
 			"--tablechart-tooltip-surface",
 			"oklch(from var(--tablechart-surface, var(--_surface, Canvas)) calc(l + 0.06) c h)"
 		);
 	}
-	// On paper, and without animation, nobody steps through a chart, so it has no steps and is shown whole.
-	const stepping = config.animate && !printing;
-	if (stepping) for (const figure of figures) readMarkdownSteps(figure);
 
-	const charts = figures
-		.map((figure) => build(figure, stepping ? config : { ...config, animate: false }))
-		.filter((state): state is ChartState => state !== null);
 	// Tablechart plans the steps of a chart; Reveal's fragments drive them, one hidden fragment per step.
-	for (const state of charts) if (state.plan) createSteps(state.figure, state.plan.indexes);
+	for (const chart of charts) createSteps(chart.figure, chart.stepIndexes);
+
+	// A key that a chart uses does not reach Reveal: an arrow key on a focused plot, Escape that closes its tooltip,
+	// and Space or Enter on a button such as a name in the legend.
+	const keepKey = (event: KeyboardEvent) => {
+		const pressed = event.key === " " || event.key === "Enter";
+		if (event.defaultPrevented || (pressed && (event.target as Element).closest("button"))) event.stopPropagation();
+	};
+	for (const { figure } of charts) figure.addEventListener("keydown", keepKey);
 
 	// Internation before 2.1.0 looked up keys under the caption's generated id; `data-name` points it back to the slide.
 	// TODO: remove once decks use Internation 2.1.0 or later, which always looks up keys under the slide.
@@ -202,19 +205,23 @@ const init = async (
 	// fragment rather than for the slide: the same rule a list follows, where the
 	// container opens and what is inside it builds. The nearest fragment decides, so
 	// a figure in a fragmented panel follows the panel rather than itself.
-	const shown = (state: ChartState): boolean => {
-		if (!state.figure.closest("section")?.classList.contains("present")) return false;
-		const fragment = state.figure.closest(".fragment");
+	const shown = (chart: TablechartChart): boolean => {
+		if (!chart.figure.closest("section")?.classList.contains("present")) return false;
+		const fragment = chart.figure.closest(".fragment");
 		return fragment ? fragment.classList.contains("visible") : true;
 	};
 
-	// A figure is only shown once it has marks to show. A bar made inside a figure
-	// that is already showing has no earlier style to animate from, so it arrives
-	// finished — which is what a deck opening straight onto a chart slide does, and
-	// why the numbers, made in pass 2, would animate there while the bars and the
-	// connectors, made in pass 3, would not. The width each chart was last drawn at
-	// doubles as the record of whether it has been drawn at all.
-	const placed = new WeakMap<ChartState, number>();
+	// A chart that is not showing cannot get focus: the Tab key would move the deck to it and open its tooltip there.
+	const reach = () => {
+		if (printing) return;
+		for (const chart of charts) chart.figure.inert = !shown(chart);
+	};
+	reach();
+	for (const event of ["ready", "slidechanged", "fragmentshown", "fragmenthidden"]) deck.on(event, reach);
+
+	// A figure is only shown once it has a width: a slide that is not showing has
+	// none, and a chart built at no width has nothing to animate.
+	const placed = (chart: TablechartChart): boolean => chart.figure.clientWidth > 0;
 
 	// False while the deck is moving. A chart drawn mid-transition is left to the
 	// settle below, so that it animates on a slide that has come to rest.
@@ -232,8 +239,8 @@ const init = async (
 	// every group plays at once.
 	const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-	const sequenceOf = (state: ChartState) => {
-		const holder = state.figure.closest<HTMLElement>("[data-chart-sequence]");
+	const sequenceOf = (chart: TablechartChart) => {
+		const holder = chart.figure.closest<HTMLElement>("[data-chart-sequence]");
 		const asked = holder?.dataset.chartSequence;
 		let mode: Sequence = config.sequence;
 		if (asked && SEQUENCES.includes(asked as Sequence)) mode = asked as Sequence;
@@ -243,7 +250,7 @@ const init = async (
 			);
 		const delay = Number.parseFloat(holder?.dataset.chartDelay ?? "");
 		return {
-			group: holder ?? state.figure.closest("section"),
+			group: holder ?? chart.figure.closest("section"),
 			mode: reduced.matches ? "together" : mode,
 			delay: Number.isFinite(delay) ? delay : config.sequencedelay,
 		};
@@ -252,18 +259,22 @@ const init = async (
 	// A group being played, shared by its charts. Leaving the slide, or stepping
 	// back past a chart, calls the rest of it off, so no chart starts on a slide
 	// nobody is looking at any more.
-	const runs = new Map<ChartState, { live: boolean }>();
+	const runs = new Map<TablechartChart, { live: boolean }>();
 
 	const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-	// A chart has finished when every transition it started has. They are read off
-	// the browser rather than worked out, so the stagger, the durations, the
-	// annotations and whatever a deck has set its tokens to are all counted. A
-	// frame first, so the class just set has become transitions to wait on.
-	const finished = async (figure: HTMLElement): Promise<void> => {
-		await new Promise(requestAnimationFrame);
-		await Promise.allSettled(figure.getAnimations({ subtree: true }).map((a) => a.finished));
-	};
+	// A chart has finished once Tablechart marks it built, or once it is hidden again.
+	const finished = (figure: HTMLElement): Promise<void> =>
+		new Promise((resolve) => {
+			const done = () => figure.classList.contains(BUILT_CLASS) || !figure.classList.contains(SHOWN_CLASS);
+			if (done()) return resolve();
+			const observer = new MutationObserver(() => {
+				if (!done()) return;
+				observer.disconnect();
+				resolve();
+			});
+			observer.observe(figure, { attributes: true, attributeFilter: ["class"] });
+		});
 
 	// A chart in something that animates in, such as a panel animated by Appearance
 	// or a fragment, starts when that animation is halfway (or `data-chart-entrance`), so it builds in a panel
@@ -272,21 +283,21 @@ const init = async (
 	// A frame first, because the plugin that animates may react to the same event
 	// after this one. Without an animation, or with reduced motion, there is nothing
 	// to wait for.
-	const entrance = async (state: ChartState): Promise<void> => {
+	const entrance = async (chart: TablechartChart): Promise<void> => {
 		if (reduced.matches) return;
 		// A container that announces itself says when it is far enough in, so that is
 		// waited for instead of worked out. What follows is for animations that do not
 		// announce.
-		if (pendingAround(state.figure, "shown").length) {
-			await whenShown(state.figure, "shown");
+		if (pendingAround(chart.figure, "shown").length) {
+			await whenShown(chart.figure, "shown");
 			return;
 		}
 		await new Promise(requestAnimationFrame);
-		const animations: Animation[] = state.figure
+		const animations: Animation[] = chart.figure
 			.getAnimations()
 			.filter((a) => a instanceof CSSAnimation);
 		for (
-			let parent = state.figure.parentElement;
+			let parent = chart.figure.parentElement;
 			parent && parent.tagName !== "SECTION";
 			parent = parent.parentElement
 		) {
@@ -297,87 +308,83 @@ const init = async (
 			const timing = animation.effect?.getComputedTiming();
 			const duration = Number(timing?.activeDuration ?? 0);
 			if (!timing || !Number.isFinite(duration)) continue;
-			const moment = Number(timing.delay ?? 0) + duration * entranceOf(state.figure, config);
+			const moment = Number(timing.delay ?? 0) + duration * entranceOf(chart.figure, config);
 			left = Math.max(left, moment - Number(animation.currentTime ?? 0));
 		}
 		if (left > 0) await wait(left);
 	};
 
-	const play = async (charts: ChartState[], mode: Sequence, delay: number) => {
+	const play = async (charts: TablechartChart[], mode: Sequence, delay: number) => {
 		const run = { live: true };
-		for (const state of charts) runs.set(state, run);
+		for (const chart of charts) runs.set(chart, run);
 		// A sequence of charts in containers that come in plays once they are all in:
 		// the containers first, then the charts in turn.
-		if (mode !== "together" && charts.some((state) => inContainer(state.figure))) {
-			await Promise.all(charts.map((state) => whenShown(state.figure, "in")));
+		if (mode !== "together" && charts.some((chart) => inContainer(chart.figure))) {
+			await Promise.all(charts.map((chart) => whenShown(chart.figure, "in")));
 			if (!run.live) return;
 		}
-		for (const [i, state] of charts.entries()) {
+		for (const [i, chart] of charts.entries()) {
 			if (i > 0) {
 				if (mode === "after") await finished(charts[i - 1].figure);
 				if (delay) await wait(delay);
 			}
-			await entrance(state);
+			await entrance(chart);
 			if (!run.live) return;
-			state.figure.classList.remove(QUEUED_CLASS);
-			setShown(state, true);
+			chart.figure.classList.remove(QUEUED_CLASS);
+			chart.show();
 		}
 	};
 
 	const sync = () => {
-		const groups = new Map<Element, { mode: Sequence; delay: number; charts: ChartState[] }>();
+		const groups = new Map<Element, { mode: Sequence; delay: number; charts: TablechartChart[] }>();
 
-		for (const state of charts) {
-			const taken = restep(state.figure);
-			if (taken !== null) stepTo(state, taken);
+		for (const chart of charts) {
+			const taken = restep(chart.figure);
+			if (taken !== null) chart.stepTo(taken);
 
-			if (!(placed.has(state) && shown(state))) {
-				const up = state.figure.classList.contains(SHOWN_CLASS);
+			if (!(placed(chart) && shown(chart))) {
+				const up = chart.figure.classList.contains(SHOWN_CLASS);
 				// With `replay: false`, a chart that has built stays built. Not one with
 				// steps, which follows its fragments.
-				if (up && !config.replay && !state.plan) continue;
-				const run = runs.get(state);
+				if (up && !config.replay && !chart.steps) continue;
+				const run = runs.get(chart);
 				if (run) run.live = false;
-				runs.delete(state);
+				runs.delete(chart);
 				// On a slide that has gone, nobody sees the marks move back, so they are
 				// back at once, rather than building backwards off screen for seconds.
-				setShown(
-					state,
-					false,
-					up && !state.figure.closest("section")?.classList.contains("present")
-				);
+				chart.hide(up && !chart.figure.closest("section")?.classList.contains("present"));
 				// A chart in a sequence is hidden whole until its turn comes round, so
 				// coming back to the slide does not flash the frames of charts to come.
 				// Not in a container, which is in view already.
-				state.figure.classList.toggle(
+				chart.figure.classList.toggle(
 					QUEUED_CLASS,
-					sequenceOf(state).mode !== "together" && !inContainer(state.figure)
+					sequenceOf(chart).mode !== "together" && !inContainer(chart.figure)
 				);
 				continue;
 			}
 
 			// Already up, or already waiting its turn.
-			if (state.figure.classList.contains(SHOWN_CLASS) || runs.has(state)) continue;
+			if (chart.figure.classList.contains(SHOWN_CLASS) || runs.has(chart)) continue;
 
 			// On the slide the deck opens on, without `buildonload`: there at once, its
 			// text and annotations too. Not in a container that comes in, such as an
 			// Appearance panel, which builds when it is in.
-			if (opening && !config.buildonload && !inContainer(state.figure)) {
-				state.figure.classList.remove(QUEUED_CLASS);
-				setShown(state, true, true);
+			if (opening && !config.buildonload && !inContainer(chart.figure)) {
+				chart.figure.classList.remove(QUEUED_CLASS);
+				chart.show(true);
 				continue;
 			}
 
-			const { group, mode, delay } = sequenceOf(state);
+			const { group, mode, delay } = sequenceOf(chart);
 			if (mode === "together" || !group) {
-				state.figure.classList.remove(QUEUED_CLASS);
-				void play([state], "together", 0);
+				chart.figure.classList.remove(QUEUED_CLASS);
+				void play([chart], "together", 0);
 				continue;
 			}
 			// Not in a container, which is in view already.
-			if (!inContainer(state.figure)) state.figure.classList.add(QUEUED_CLASS);
+			if (!inContainer(chart.figure)) chart.figure.classList.add(QUEUED_CLASS);
 			const members = groups.get(group) ?? { mode, delay, charts: [] };
-			members.charts.push(state);
+			members.charts.push(chart);
 			groups.set(group, members);
 		}
 
@@ -397,75 +404,29 @@ const init = async (
 		});
 	};
 
-	// Pass 3, whenever a figure has a width. A slide that is not showing has none,
-	// so this cannot be done here and now. The observer stays connected, so a
-	// resize re-places what is already there instead of rebuilding it.
-	const place = (state: ChartState): void => {
-		// Geometry follows the width and nothing else, so a resize that left the width
-		// alone has nothing to redraw. It matters because pass 3 rebuilds every mark:
-		// one rebuilt halfway through its animation loses it and lands finished.
-		const width = state.plot.clientWidth;
-		if (!width || width === placed.get(state)) return;
-
-		const first = !placed.has(state);
-		const before = state.figure.offsetHeight;
-		if (!layout(state, config)) return;
-		placed.set(state, width);
-		if (first) {
-			checkContrast(state.figure);
-			checkTextContrast(state.figure);
-		}
-		if (state.figure.offsetHeight !== before) recentre();
-		// On paper, nobody steps through the deck: every chart is shown whole.
-		if (printing) setShown(state, true);
-		// Reading the height above has settled the new marks' starting style, so the
-		// class can land and be animated from rather than arriving with them —
-		// through sync, so a chart placed late still takes its turn in a sequence.
-		if (first && config.animate && settled) syncSoon();
-	};
-
-	for (const state of charts) {
-		place(state);
-
-		// The redraw happens a frame after the observer speaks, not inside it. Pass 3
-		// changes the height of the very element being watched, and a resize made from
-		// within a resize callback is what makes a browser report that its loop did
-		// not settle — harmless, but it is an error in somebody's console. A frame
-		// later it is an ordinary write, and the guard keeps a burst to one pass.
-		//
-		// A chart can also get taller without a new width, for example when a web
-		// font has loaded and its text has grown. The deck is then asked to centre the
-		// slide again, so a deck opened straight onto it is not left too high.
+	// Tablechart renders a chart again at a new width. The plugin only follows the
+	// height, so the deck centres the slide again, and a chart that gets its first
+	// width takes its turn to build. The work is a frame after the observer speaks:
+	// a write inside a resize callback makes a browser report a loop that did not settle.
+	for (const chart of charts) {
 		let queued = false;
-		let height = state.figure.offsetHeight;
+		let height = chart.figure.offsetHeight;
+		let width = chart.figure.clientWidth;
 		new ResizeObserver(() => {
 			if (queued) return;
 			queued = true;
 			requestAnimationFrame(() => {
 				queued = false;
-				place(state);
-				if (state.figure.offsetHeight !== height) {
-					height = state.figure.offsetHeight;
+				if (chart.figure.offsetHeight !== height) {
+					height = chart.figure.offsetHeight;
 					recentre();
 				}
+				const first = !width && chart.figure.clientWidth > 0;
+				width = chart.figure.clientWidth;
+				if (first && config.animate && settled) syncSoon();
 			});
-		}).observe(state.figure);
+		}).observe(chart.figure);
 	}
-
-	// Numbers follow the document's language without the chart being rebuilt. The
-	// names may now be longer or shorter, so the charts are laid out again, a frame
-	// later, after a translation plugin has had its turn.
-	new MutationObserver(() => {
-		for (const state of charts) relabel(state, config);
-		requestAnimationFrame(() =>
-			requestAnimationFrame(() => {
-				for (const state of charts) {
-					placed.delete(state);
-					place(state);
-				}
-			})
-		);
-	}).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
 	if (config.animate) {
 		// A chart waits for its slide to come to rest: bars growing while the slide

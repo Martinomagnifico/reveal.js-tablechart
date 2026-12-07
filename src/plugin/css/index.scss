@@ -1,6 +1,11 @@
 // The stylesheet of Tablechart comes from the library. This adds what only a
 // presentation needs.
 
+// The plugin toolkit reads this to know the stylesheet is on the page.
+:root {
+	--cssimported-tablechart: true;
+}
+
 // The text of a slide is large, so a chart's text is smaller than it, unless a
 // deck says otherwise with `--tablechart-font-size`.
 .reveal :where([data-chart]) {
@@ -32,4 +37,14 @@
 // never seen, never read, and never take up room.
 .tablechart-steps {
 	display: none;
+}
+
+// --- sequence ------------------------------------------------------------------
+// A chart in a sequence waits hidden and fades in as its marks start to build.
+:where(.reveal [data-chart]:not(th)) {
+	transition: opacity var(--tablechart-animation-queue-duration, var(--tablechart-queue-duration, 0.4s)) ease;
+}
+
+:where(.reveal .tablechart-queued) {
+	opacity: 0;
 }

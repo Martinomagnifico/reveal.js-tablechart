@@ -3,7 +3,7 @@ extends templates/layouts/_reveal.pug
 include slides/_mixins
 
 append variables
-	- presentation.title = 'Tablechart'
+	- presentation.title = 'Tablechart for Reveal.js'
 
 block slides
 	include slides/_data
@@ -15,9 +15,9 @@ block slides
 		h1.title Tablechart
 		h3.subtitle for Reveal.js
 		.hero(data-chart-sequence="delay" data-chart-delay="300")
-			+chart({ prefix: 'herocol', rows: heroColumn, aspect: 0.8 })
-			+chart({ type: 'donut', prefix: 'herodo', rows: heroDonut, aspect: 0.8 })
-			+chart({ type: 'waterfall', prefix: 'herowf', rows: heroWaterfall, aspect: 0.8 })
+			+chart({ prefix: 'herocol', rows: heroColumn, attrs: { 'data-chart-fit': 'fill' } })
+			+chart({ type: 'donut', prefix: 'herodo', rows: heroDonut, attrs: { 'data-chart-fit': 'fill' } })
+			+chart({ type: 'waterfall', prefix: 'herowf', rows: heroWaterfall, attrs: { 'data-chart-fit': 'fill' } })
 
 	section
 		section

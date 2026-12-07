@@ -2,7 +2,7 @@
 //- repetition in the demo; there is nothing here a deck could not write by hand.
 
 mixin chart(opts)
-	figure.tablechart(data-chart=opts.type || 'column' data-chart-keys=opts.prefix data-chart-aspect=opts.aspect data-chart-stack=opts.stack ? '' : false data-chart-shape=opts.shape data-chart-animate=opts.animate data-chart-legend=opts.legend ? '' : false data-chart-axis=opts.axis ? '' : false data-chart-grid=opts.grid ? '' : false data-fragment=opts.fragment ? '' : false data-chart-tooltip=opts.tooltip === undefined ? false : String(opts.tooltip))&attributes(opts.attrs || {})
+	figure.tablechart(data-chart=opts.type || 'column' data-chart-keys=opts.prefix data-chart-aspect=opts.aspect data-chart-stack=opts.stack ? '' : false data-chart-shape=opts.shape data-chart-animate=opts.animate data-chart-legend=opts.legend === 'toggle' ? 'toggle' : opts.legend ? '' : false data-chart-axis=opts.axis ? '' : false data-chart-grid=opts.grid ? '' : false data-fragment=opts.fragment ? '' : false data-chart-tooltip=opts.tooltip === undefined ? false : String(opts.tooltip))&attributes(opts.attrs || {})
 		if opts.title
 			figcaption
 				b= opts.title
