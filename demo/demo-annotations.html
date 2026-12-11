@@ -196,6 +196,404 @@
           </div>
           <p class="small muted">Open the console on this slide.</p>
         </section>
+        <section>
+          <h3>Reference line</h3>
+          <p class="small">A reference line marks a value, such as a target. <code>data-value</code> is a number, <code>mean</code> or <code>median</code>.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="column" data-chart-keys="anref">
+              <figcaption><b>Apples picked</b><br/><span>thousands</span>
+              </figcaption>
+              <table>
+                <tbody>
+                  <tr>
+                    <th>Spring</th>
+                    <td>58</td>
+                  </tr>
+                  <tr>
+                    <th>Summer</th>
+                    <td>72</td>
+                  </tr>
+                  <tr>
+                    <th>Autumn</th>
+                    <td>70</td>
+                  </tr>
+                  <tr>
+                    <th>Winter</th>
+                    <td>91</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="chart-annotations"><span data-annotation="reference" data-value="80" data-code="only">Target</span></div>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;span data-annotation=&quot;reference&quot; data-value=&quot;80&quot;&gt;Target&lt;/span&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Mean and median</h3>
+          <p class="small">With <code>mean</code> or <code>median</code>, Tablechart calculates the value. <code>{value}</code> in the label shows it. <code>data-line="dotted"</code> gives a dotted line.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="column" data-chart-keys="anmean">
+              <figcaption><b>Apples per tree</b><br/><span>each</span>
+              </figcaption>
+              <table>
+                <tbody>
+                  <tr>
+                    <th>2021</th>
+                    <td>74</td>
+                  </tr>
+                  <tr>
+                    <th>2022</th>
+                    <td>80</td>
+                  </tr>
+                  <tr>
+                    <th>2023</th>
+                    <td>91</td>
+                  </tr>
+                  <tr>
+                    <th>2024</th>
+                    <td>102</td>
+                  </tr>
+                  <tr>
+                    <th>2025</th>
+                    <td>116</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="chart-annotations"><span data-annotation="reference" data-value="mean" data-code="only">Mean: {value}</span><span data-annotation="reference" data-value="median" data-line="dotted" data-code="only">Median: {value}</span></div>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="data-line-numbers">&lt;span data-annotation=&quot;reference&quot; data-value=&quot;mean&quot;&gt;
+  Mean: {value}
+&lt;/span&gt;
+&lt;span data-annotation=&quot;reference&quot; data-value=&quot;median&quot; data-line=&quot;dotted&quot;&gt;
+  Median: {value}
+&lt;/span&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Categories that are numbers</h3>
+          <p class="small">If the names of the categories are numbers, <code>data-name</code> puts the line among them. Here each name is a number of apples on a branch, and its value is how many branches have that many.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="column" data-chart-keys="anhisto">
+              <figcaption><b>Branches by number of apples</b>
+              </figcaption>
+              <table>
+                <tbody>
+                  <tr>
+                    <th>2</th>
+                    <td>3</td>
+                  </tr>
+                  <tr>
+                    <th>3</th>
+                    <td>8</td>
+                  </tr>
+                  <tr>
+                    <th>4</th>
+                    <td>12</td>
+                  </tr>
+                  <tr>
+                    <th>5</th>
+                    <td>9</td>
+                  </tr>
+                  <tr>
+                    <th>6</th>
+                    <td>5</td>
+                  </tr>
+                  <tr>
+                    <th>7</th>
+                    <td>2</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="chart-annotations"><span data-annotation="reference" data-name="mean" data-code="only">Mean 4.3</span><span data-annotation="reference" data-name="median" data-line="dotted" data-code="only">Median 4</span></div>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="data-line-numbers">&lt;span data-annotation=&quot;reference&quot; data-name=&quot;mean&quot;&gt;
+  Mean 4.3
+&lt;/span&gt;
+&lt;span data-annotation=&quot;reference&quot; data-name=&quot;median&quot; data-line=&quot;dotted&quot;&gt;
+  Median 4
+&lt;/span&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>A line that stays, or one that follows</h3>
+          <p class="small">With legend toggles, a line with <code>mean</code> follows the groups that are on. A line with a number stays. If you turn Eating off, the dashed line moves and the dotted line stays.</p>
+          <div class="split">
+            <figure class="tablechart twogroups" data-chart="bar" data-chart-keys="anfollow" data-chart-legend="toggle">
+              <figcaption><b>Apples picked per tree</b><br/><span>kg</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Harvest</th>
+                    <th data-group="">Use</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>Elstar</th>
+                    <td>42</td>
+                    <td>Eating</td>
+                  </tr>
+                  <tr>
+                    <th>Bramley</th>
+                    <td>65</td>
+                    <td>Cooking</td>
+                  </tr>
+                  <tr>
+                    <th>Jonagold</th>
+                    <td>55</td>
+                    <td>Eating</td>
+                  </tr>
+                  <tr>
+                    <th>Boskoop</th>
+                    <td>70</td>
+                    <td>Cooking</td>
+                  </tr>
+                  <tr>
+                    <th>Cox</th>
+                    <td>38</td>
+                    <td>Eating</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="chart-annotations"><span data-annotation="reference" data-value="54" data-line="dotted" data-code="only">Mean[ of all]: 54</span><span data-annotation="reference" data-value="mean" data-code="only">Mean[ of current]: {value}</span></div>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="data-line-numbers">&lt;span data-annotation=&quot;reference&quot; data-value=&quot;54&quot; data-line=&quot;dotted&quot;&gt;
+  Mean[ of all]: 54
+&lt;/span&gt;
+&lt;span data-annotation=&quot;reference&quot; data-value=&quot;mean&quot;&gt;
+  Mean[ of current]: {value}
+&lt;/span&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>On a scatter chart</h3>
+          <p class="small">On a scatter chart, <code>data-value</code> is on the horizontal axis. With <code>data-axis="y"</code>, the line is horizontal, at a value on the vertical axis.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="scatter" data-chart-keys="anscatter">
+              <figcaption><b>Harvest and price per variety</b>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Harvest per tree (kg)</th>
+                    <th>Price per kg (€)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>Elstar</th>
+                    <td>62</td>
+                    <td>1.20</td>
+                  </tr>
+                  <tr>
+                    <th>Jonagold</th>
+                    <td>75</td>
+                    <td>1.05</td>
+                  </tr>
+                  <tr>
+                    <th>Braeburn</th>
+                    <td>48</td>
+                    <td>1.45</td>
+                  </tr>
+                  <tr>
+                    <th>Gala</th>
+                    <td>55</td>
+                    <td>1.30</td>
+                  </tr>
+                  <tr>
+                    <th>Cox</th>
+                    <td>35</td>
+                    <td>1.85</td>
+                  </tr>
+                  <tr>
+                    <th>Discovery</th>
+                    <td>30</td>
+                    <td>1.75</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="chart-annotations"><span data-annotation="reference" data-value="1.5" data-axis="y" data-code="only">€1.50</span></div>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="data-line-numbers">&lt;span data-annotation=&quot;reference&quot; data-value=&quot;1.5&quot; data-axis=&quot;y&quot;&gt;
+  €1.50
+&lt;/span&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Quadrant</h3>
+          <p class="small">A quadrant divides a scatter chart in four. <code>data-x</code> and <code>data-y</code> set where the lines are: a number, <code>mean</code> or <code>median</code>. Each name has <code>data-corner</code>.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="scatter" data-chart-keys="anquadrant" data-chart-grid="">
+              <figcaption><b>Varieties at the market</b>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Share of sales (%)</th>
+                    <th>Growth (%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>Elstar</th>
+                    <td>24</td>
+                    <td>1.2</td>
+                  </tr>
+                  <tr>
+                    <th>Jonagold</th>
+                    <td>18</td>
+                    <td>-0.8</td>
+                  </tr>
+                  <tr>
+                    <th>Braeburn</th>
+                    <td>12</td>
+                    <td>2.9</td>
+                  </tr>
+                  <tr>
+                    <th>Gala</th>
+                    <td>9</td>
+                    <td>4.1</td>
+                  </tr>
+                  <tr>
+                    <th>Kanzi</th>
+                    <td>6</td>
+                    <td>6.3</td>
+                  </tr>
+                  <tr>
+                    <th>Granny Smith</th>
+                    <td>4</td>
+                    <td>-1.5</td>
+                  </tr>
+                  <tr>
+                    <th>Wellant</th>
+                    <td>3</td>
+                    <td>3.4</td>
+                  </tr>
+                  <tr>
+                    <th>Santana</th>
+                    <td>2</td>
+                    <td>0.4</td>
+                  </tr>
+                  <tr>
+                    <th>Cox</th>
+                    <td>7</td>
+                    <td>-2.2</td>
+                  </tr>
+                  <tr>
+                    <th>Boskoop</th>
+                    <td>11</td>
+                    <td>-0.3</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="chart-annotations" data-code="only"><span data-annotation="quadrant" data-x="10" data-y="1"><span data-corner="top left">Rising</span><span data-corner="top right">Stars</span><span data-corner="bottom left">Fading</span><span data-corner="bottom right">Steady</span></span></div>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="data-line-numbers">&lt;div class=&quot;chart-annotations&quot;&gt;
+  &lt;span data-annotation=&quot;quadrant&quot; data-x=&quot;10&quot; data-y=&quot;1&quot;&gt;
+    &lt;span data-corner=&quot;top left&quot;&gt;Rising&lt;/span&gt;
+    &lt;span data-corner=&quot;top right&quot;&gt;Stars&lt;/span&gt;
+    &lt;span data-corner=&quot;bottom left&quot;&gt;Fading&lt;/span&gt;
+    &lt;span data-corner=&quot;bottom right&quot;&gt;Steady&lt;/span&gt;
+  &lt;/span&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Notes</h3>
+          <p class="small">A note is a column in the table, with <code>data-note</code> on its header. Each cell with text is a note at its category. A row without a note has an empty cell.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="column" data-chart-keys="annotes">
+              <figcaption><b>Apple juice sold</b><br/><span>thousands of litres</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Litres</th>
+                    <th data-note="" data-code="only">Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>Q1 2024</th>
+                    <td>58</td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th>Q2 2024</th>
+                    <td>61</td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th>Q3 2024</th>
+                    <td>84</td>
+                    <td>New apple press</td>
+                  </tr>
+                  <tr>
+                    <th>Q4 2024</th>
+                    <td>90</td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th>Q1 2025</th>
+                    <td>88</td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;th data-note&gt;Note&lt;/th&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Annotations on several lines</h3>
+          <p class="small">On a chart with several lines, <code>data-series</code> sets the line of an annotation. The first line is <code>1</code>.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="line" data-chart-keys="anseries" data-chart-legend="">
+              <figcaption><b>Apples per tree</b><br/><span>each</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>North</th>
+                    <th>South</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>2016</th>
+                    <td>41</td>
+                    <td>30</td>
+                  </tr>
+                  <tr>
+                    <th>2019</th>
+                    <td>58</td>
+                    <td>39</td>
+                  </tr>
+                  <tr>
+                    <th>2022</th>
+                    <td>77</td>
+                    <td>52</td>
+                  </tr>
+                  <tr>
+                    <th>2025</th>
+                    <td>105</td>
+                    <td>61</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="chart-annotations"><span data-annotation="trend" data-series="2" data-years="9" data-code="only"><span class="tablechart-caption">A year</span><span>+8%</span></span></div>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="data-line-numbers">&lt;span data-annotation=&quot;trend&quot; data-series=&quot;2&quot; data-years=&quot;9&quot;&gt;
+  &lt;span class=&quot;tablechart-caption&quot;&gt;A year&lt;/span&gt;&lt;span&gt;+8%&lt;/span&gt;
+&lt;/span&gt;</code></pre>
+          </div>
+        </section>
       </div>
     </div>
     <script src="dist/reveal.js"></script>

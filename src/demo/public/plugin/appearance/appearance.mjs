@@ -1,7 +1,7 @@
  /*****************************************************************
  *
  * reveal.js-appearance for Reveal.js 
- * Version 1.4.1
+ * Version 1.4.5
  * 
  * @link
  * https://github.com/martinomagnifico/reveal.js-appearance
@@ -17,119 +17,79 @@
  ******************************************************************/
 
 
-//#region \0rolldown/runtime.js
-var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescriptor, r = Object.getOwnPropertyNames, i = Object.getPrototypeOf, a = Object.prototype.hasOwnProperty, o = (e, t) => () => (t || (e((t = { exports: {} }).exports, t), e = null), t.exports), s = (e, i, o, s) => {
-	if (i && typeof i == "object" || typeof i == "function") for (var c = r(i), l = 0, u = c.length, d; l < u; l++) d = c[l], !a.call(e, d) && d !== o && t(e, d, {
-		get: ((e) => i[e]).bind(null, d),
-		enumerable: !(s = n(i, d)) || s.enumerable
-	});
-	return e;
-}, c = /* @__PURE__ */ ((n, r, o) => (o = n == null ? {} : e(i(n)), s(r || !n || !n.__esModule || !a.call(n, "default") ? t(o, "default", {
-	value: n,
-	enumerable: !0
-}) : o, n)))((/* @__PURE__ */ o(((e, t) => {
-	var n = function(e) {
-		return r(e) && !i(e);
-	};
-	function r(e) {
-		return !!e && typeof e == "object";
-	}
-	function i(e) {
-		var t = Object.prototype.toString.call(e);
-		return t === "[object RegExp]" || t === "[object Date]" || o(e);
-	}
-	var a = typeof Symbol == "function" && Symbol.for ? Symbol.for("react.element") : 60103;
-	function o(e) {
-		return e.$$typeof === a;
-	}
-	function s(e) {
-		return Array.isArray(e) ? [] : {};
-	}
-	function c(e, t) {
-		return t.clone !== !1 && t.isMergeableObject(e) ? g(s(e), e, t) : e;
-	}
-	function l(e, t, n) {
-		return e.concat(t).map(function(e) {
-			return c(e, n);
-		});
-	}
-	function u(e, t) {
-		if (!t.customMerge) return g;
-		var n = t.customMerge(e);
-		return typeof n == "function" ? n : g;
-	}
-	function d(e) {
-		return Object.getOwnPropertySymbols ? Object.getOwnPropertySymbols(e).filter(function(t) {
-			return Object.propertyIsEnumerable.call(e, t);
-		}) : [];
-	}
-	function f(e) {
-		return Object.keys(e).concat(d(e));
-	}
-	function p(e, t) {
-		try {
-			return t in e;
-		} catch {
-			return !1;
-		}
-	}
-	function m(e, t) {
-		return p(e, t) && !(Object.hasOwnProperty.call(e, t) && Object.propertyIsEnumerable.call(e, t));
-	}
-	function h(e, t, n) {
-		var r = {};
-		return n.isMergeableObject(e) && f(e).forEach(function(t) {
-			r[t] = c(e[t], n);
-		}), f(t).forEach(function(i) {
-			m(e, i) || (r[i] = p(e, i) && n.isMergeableObject(t[i]) ? u(i, n)(e[i], t[i], n) : c(t[i], n));
-		}), r;
-	}
-	function g(e, t, r) {
-		r ||= {}, r.arrayMerge = r.arrayMerge || l, r.isMergeableObject = r.isMergeableObject || n, r.cloneUnlessOtherwiseSpecified = c;
-		var i = Array.isArray(t);
-		return i === Array.isArray(e) ? i ? r.arrayMerge(e, t, r) : h(e, t, r) : c(t, r);
-	}
-	g.all = function(e, t) {
-		if (!Array.isArray(e)) throw Error("first argument should be an array");
-		return e.reduce(function(e, n) {
-			return g(e, n, t);
-		}, {});
-	}, t.exports = g;
-})))(), 1), l = Object.defineProperty, u = (e, t) => {
-	let n = {};
-	for (var r in e) l(n, r, {
-		get: e[r],
+// node_modules/reveal.js-plugintoolkit/dist/plugintoolkit.mjs
+var e = Object.defineProperty, t = (t, n) => {
+	let r = {};
+	for (var i in t) e(r, i, {
+		get: t[i],
 		enumerable: !0
 	});
-	return t || l(n, Symbol.toStringTag, { value: "Module" }), n;
-}, d = [
+	return n || e(r, Symbol.toStringTag, { value: "Module" }), r;
+}, n = /* @__PURE__ */ t({
+	isJSON: () => r,
+	mergeDeep: () => s,
+	toJSONString: () => i
+}), r = (e) => {
+	try {
+		return JSON.parse(e) && !!e;
+	} catch {
+		return !1;
+	}
+}, i = (e) => {
+	if (e == null) return "";
+	if (r(e)) return e;
+	if (typeof e == "object") return JSON.stringify(e, null, 2);
+	if (typeof e == "string") {
+		let t = e.replace(/[“”]/g, "\"").replace(/[‘’]/g, "'");
+		if (r(t)) return t;
+		let n = t.trim().replace(/'/g, "\"");
+		return n.charAt(0) === "{" ? n : `{${n}}`;
+	}
+	return "";
+}, a = (e) => {
+	if (typeof e != "object" || !e) return !1;
+	let t = Object.getPrototypeOf(e);
+	return t === Object.prototype || t === null;
+}, o = /* @__PURE__ */ new Set([
+	"__proto__",
+	"constructor",
+	"prototype"
+]), s = (...e) => {
+	let t = {};
+	for (let n of e) if (a(n)) for (let e of Object.keys(n)) {
+		if (o.has(e)) continue;
+		let r = n[e];
+		t[e] = a(r) ? s(t[e], r) : r;
+	}
+	return t;
+}, c = [
 	".js",
 	".min.js",
 	".mjs"
-], f = (() => {
+], l = (() => {
 	let e = import.meta;
 	if (typeof e?.url == "string" && e.url !== "") return e.url;
 	let t = typeof document < "u" ? document.currentScript : null;
 	return t && "src" in t && t.src ? t.src : "";
-})(), p = (e) => {
+})(), u = (e) => {
 	let t = e.lastIndexOf("/");
 	return t === -1 ? "" : e.slice(0, t + 1);
-}, m = (e) => {
+}, d = (e) => {
 	let t = e.split(/[?#]/)[0];
 	return t.slice(t.lastIndexOf("/") + 1);
-}, h = (e, t) => d.some((n) => e === `${t}${n}`), g = [
+}, f = (e, t) => c.some((n) => e === `${t}${n}`), ee = [
 	/\/@fs\//,
 	/\/@id\//,
 	/\/\.vite\/deps\//,
 	/[?&][vt]=/
-], ee = (e) => g.some((t) => t.test(e)), _ = (e) => {
+], te = (e) => ee.some((t) => t.test(e)), p = (e) => {
 	if (typeof document < "u") {
-		let t = d.map((t) => `script[src$="${e}${t}"]`).join(", "), n = document.querySelector(t)?.getAttribute("src");
-		if (n) return { directory: p(n) };
+		let t = c.map((t) => `script[src$="${e}${t}"]`).join(", "), n = document.querySelector(t)?.getAttribute("src");
+		if (n) return { directory: u(n) };
 	}
-	return f && !ee(f) && h(m(f), e) ? { directory: p(f) } : { directory: null };
-}, te = (e) => _(e).directory !== null, v = /* @__PURE__ */ new Map(), y = (e = "") => {
-	let t = v.get(e);
+	return l && !te(l) && f(d(l), e) ? { directory: u(l) } : { directory: null };
+}, m = (e) => p(e).directory !== null, h = /* @__PURE__ */ new Map(), g = (e = "") => {
+	let t = h.get(e);
 	if (t) return t;
 	let n = typeof window < "u", r = typeof document < "u", i = import.meta, a = !1;
 	try {
@@ -143,7 +103,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 	try {
 		c = i?.env?.DEV === !0;
 	} catch {}
-	let l = e !== "" && te(e), u = {
+	let l = e !== "" && m(e), u = {
 		hasResolvableSource: l,
 		hasWindow: n,
 		hasDocument: r,
@@ -152,8 +112,8 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 		hasHMR: s,
 		isViteDev: c
 	};
-	return v.set(e, u), u;
-}, ne = class {
+	return h.set(e, u), u;
+}, _ = class {
 	defaultConfig;
 	pluginInit;
 	pluginId;
@@ -165,10 +125,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 	}
 	initializeConfig(e) {
 		let t = this.defaultConfig, n = e.getConfig()[this.pluginId] || {};
-		this.userConfigData = n, this.mergedConfig = (0, c.default)(t, n, {
-			arrayMerge: (e, t) => t,
-			clone: !0
-		});
+		this.userConfigData = n, this.mergedConfig = s(t, n);
 	}
 	getCurrentConfig() {
 		if (!this.mergedConfig) throw Error("Plugin configuration has not been initialized");
@@ -180,7 +137,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 	get userConfig() {
 		return this.userConfigData || {};
 	}
-	getEnvironmentInfo = () => y(this.pluginId);
+	getEnvironmentInfo = () => g(this.pluginId);
 	init(e) {
 		if (this.initializeConfig(e), this.pluginInit) return this.pluginInit(this, e, this.getCurrentConfig());
 	}
@@ -193,9 +150,9 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 			...e
 		};
 	}
-}, b = "data-css-id", x = (e, t) => new Promise((n, r) => {
+}, v = "data-css-id", y = (e, t) => new Promise((n, r) => {
 	let i = document.createElement("link");
-	i.rel = "stylesheet", i.href = t, i.setAttribute(b, e);
+	i.rel = "stylesheet", i.href = t, i.setAttribute(v, e);
 	let a = setTimeout(() => {
 		i.parentNode && i.parentNode.removeChild(i), r(/* @__PURE__ */ Error(`[${e}] Timeout loading CSS from: ${t}`));
 	}, 5e3);
@@ -204,30 +161,30 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 	}, i.onerror = () => {
 		clearTimeout(a), i.parentNode && i.parentNode.removeChild(i), r(/* @__PURE__ */ Error(`[${e}] Failed to load CSS from: ${t}`));
 	}, document.head.appendChild(i);
-}), S = (e) => document.querySelectorAll(`[${b}="${e}"]`).length > 0, C = 1e4, w = (e) => new Promise((t) => {
-	if (T(e)) return t(!0);
+}), b = (e) => document.querySelectorAll(`[${v}="${e}"]`).length > 0, x = 1e4, S = (e) => new Promise((t) => {
+	if (C(e)) return t(!0);
 	if (typeof MutationObserver > "u") return t(!1);
 	let n = !1, r = (e) => {
 		n || (n = !0, i.disconnect(), clearTimeout(o), window.removeEventListener("load", a), t(e));
 	}, i = new MutationObserver(() => {
-		T(e) && r(!0);
+		C(e) && r(!0);
 	});
 	i.observe(document.documentElement, {
 		childList: !0,
 		subtree: !0,
 		attributeFilter: ["href", "rel"]
 	});
-	let a = () => requestAnimationFrame(() => r(T(e)));
+	let a = () => requestAnimationFrame(() => r(C(e)));
 	document.readyState === "complete" ? a() : window.addEventListener("load", a, { once: !0 });
-	let o = setTimeout(() => r(T(e)), C);
-}), T = (e) => {
-	if (S(e)) return !0;
+	let o = setTimeout(() => r(C(e)), x);
+}), C = (e) => {
+	if (b(e)) return !0;
 	try {
 		return window.getComputedStyle(document.documentElement).getPropertyValue(`--cssimported-${e}`).trim() !== "";
 	} catch {
 		return !1;
 	}
-}, E = ((e) => new Proxy(e, { get: (e, t) => {
+}, w = ((e) => new Proxy(e, { get: (e, t) => {
 	if (t in e) return e[t];
 	let n = t.toString();
 	if (typeof console[n] == "function") return (...t) => {
@@ -237,17 +194,30 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 	debugMode = !1;
 	label = "DEBUG";
 	groupDepth = 0;
+	pending = null;
+	emit(e, t) {
+		if (this.pending) {
+			this.pending.push([e, t]);
+			return;
+		}
+		let n = typeof e == "function" ? e : console[e];
+		typeof n == "function" && n.call(console, ...t);
+	}
+	flush() {
+		let e = this.pending;
+		if (this.pending = null, e) for (let [t, n] of e) this.emit(t, n);
+	}
 	initialize(e, t = "DEBUG") {
 		this.debugMode = e, this.label = t;
 	}
 	group = (...e) => {
-		this.debugLog("group", ...e), this.groupDepth++;
+		this.debugMode && this.groupDepth === 0 && !this.pending && (this.pending = []), this.debugLog("group", ...e), this.groupDepth++;
 	};
 	groupCollapsed = (...e) => {
-		this.debugLog("groupCollapsed", ...e), this.groupDepth++;
+		this.debugMode && this.groupDepth === 0 && !this.pending && (this.pending = []), this.debugLog("groupCollapsed", ...e), this.groupDepth++;
 	};
 	groupEnd = () => {
-		this.groupDepth > 0 && (this.groupDepth--, this.debugLog("groupEnd"));
+		this.groupDepth > 0 && (this.groupDepth--, this.debugLog("groupEnd"), this.groupDepth === 0 && this.flush());
 	};
 	error = (...e) => {
 		let t = this.debugMode;
@@ -255,46 +225,32 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 	};
 	table = (e, t, n) => {
 		if (this.debugMode) try {
-			typeof e == "string" && t !== void 0 && typeof t != "string" ? (this.groupDepth === 0 ? console.log(`[${this.label}]: ${e}`) : console.log(e), n ? console.table(t, n) : console.table(t)) : (this.groupDepth === 0 && console.log(`[${this.label}]: Table data`), typeof t == "object" && Array.isArray(t) ? console.table(e, t) : console.table(e));
+			typeof e == "string" && t !== void 0 && typeof t != "string" ? (this.groupDepth === 0 ? this.emit("log", [`[${this.label}]: ${e}`]) : this.emit("log", [e]), n ? this.emit("table", [t, n]) : this.emit("table", [t])) : (this.groupDepth === 0 && this.emit("log", [`[${this.label}]: Table data`]), typeof t == "object" && Array.isArray(t) ? this.emit("table", [e, t]) : this.emit("table", [e]));
 		} catch (t) {
-			console.error(`[${this.label}]: Error showing table:`, t), console.log(`[${this.label}]: Raw data:`, e);
+			this.emit("error", [`[${this.label}]: Error showing table:`, t]), this.emit("log", [`[${this.label}]: Raw data:`, e]);
 		}
 	};
 	formatAndLog = (e, t) => {
 		if (this.debugMode) try {
-			this.groupDepth > 0 ? e.call(console, ...t) : t.length > 0 && typeof t[0] == "string" ? e.call(console, `[${this.label}]: ${t[0]}`, ...t.slice(1)) : e.call(console, `[${this.label}]:`, ...t);
+			this.groupDepth > 0 ? this.emit(e, t) : t.length > 0 && typeof t[0] == "string" ? this.emit(e, [`[${this.label}]: ${t[0]}`, ...t.slice(1)]) : this.emit(e, [`[${this.label}]:`, ...t]);
 		} catch (e) {
-			console.error(`[${this.label}]: Error in logging:`, e), console.log(`[${this.label}]: Original log data:`, ...t);
+			this.emit("error", [`[${this.label}]: Error in logging:`, e]), this.emit("log", [`[${this.label}]: Original log data:`, ...t]);
 		}
 	};
 	debugLog(e, ...t) {
 		let n = console[e];
-		if (!this.debugMode && e !== "error" || typeof n != "function") return;
-		let r = n;
-		if (e === "group" || e === "groupCollapsed") {
-			t.length > 0 && typeof t[0] == "string" ? r.call(console, `[${this.label}]: ${t[0]}`, ...t.slice(1)) : r.call(console, `[${this.label}]:`, ...t);
-			return;
-		}
-		if (e === "groupEnd") {
-			r.call(console);
-			return;
-		}
-		if (e === "table") {
-			t.length === 1 ? this.table(t[0]) : t.length === 2 ? (t[0], this.table(t[0], t[1])) : t.length >= 3 && this.table(t[0], t[1], t[2]);
-			return;
-		}
-		this.groupDepth > 0 ? r.call(console, ...t) : t.length > 0 && typeof t[0] == "string" ? r.call(console, `[${this.label}]: ${t[0]}`, ...t.slice(1)) : r.call(console, `[${this.label}]:`, ...t);
+		!this.debugMode && e !== "error" || typeof n != "function" || (e === "group" || e === "groupCollapsed" ? t.length > 0 && typeof t[0] == "string" ? this.emit(e, [`[${this.label}]: ${t[0]}`, ...t.slice(1)]) : this.emit(e, [`[${this.label}]:`, ...t]) : e === "groupEnd" ? this.emit(e, []) : e === "table" ? t.length === 1 ? this.table(t[0]) : t.length === 2 ? (t[0], this.table(t[0], t[1])) : t.length >= 3 && this.table(t[0], t[1], t[2]) : this.groupDepth > 0 ? this.emit(e, t) : t.length > 0 && typeof t[0] == "string" ? this.emit(e, [`[${this.label}]: ${t[0]}`, ...t.slice(1)]) : this.emit(e, [`[${this.label}]:`, ...t]));
 	}
-}()), D = /* @__PURE__ */ new Set(), re = (e, t) => {
+}()), T = /* @__PURE__ */ new Set(), E = (e, t) => {
 	let n = `${e}::${t}`;
-	D.has(n) || (D.add(n), console.warn(`[${e}] ${t}`));
-}, ie = (e) => [`dist/plugin/${e}/${e}.css`, `plugin/${e}/${e}.css`], ae = (e) => typeof e == "string" && e.trim() !== "", O = async (e, t) => {
+	T.has(n) || (T.add(n), console.warn(`[${e}] ${t}`));
+}, ne = (e) => [`dist/plugin/${e}/${e}.css`, `plugin/${e}/${e}.css`], D = (e) => typeof e == "string" && e.trim() !== "", O = async (e, t) => {
 	let { cssautoload: n, csspath: r, debug: i = !1 } = t;
 	if (n === !1 || r === !1) return i && console.log(`[${e}] CSS loading is switched off`), { status: "skipped" };
-	if (ae(r)) {
-		let t = r.trim();
+	if (D(r)) {
+		let t = r.trim(), n = C(e), a = n && !!document.querySelector(`[data-css-id="${e}"]`);
 		try {
-			return await x(e, t), i && console.log(`[${e}] CSS loaded from: ${t}`), {
+			return await y(e, t), i && console.log(`[${e}] CSS loaded from: ${t}`), n && E(e, `Loaded CSS from ${t}, but a stylesheet for this plugin was already on the page (${a ? "a tagged <link>" : "an import or inline <style>"}) — csspath adds one, it cannot remove one. Both are live and the cascade decides. Remove the other import or <link>, or drop csspath.`), {
 				status: "loaded",
 				path: t
 			};
@@ -305,12 +261,12 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 			};
 		}
 	}
-	if (T(e)) return i && console.log(`[${e}] CSS is already imported, skipping`), { status: "present" };
-	let { directory: a } = _(e);
+	if (C(e)) return i && console.log(`[${e}] CSS is already imported, skipping`), { status: "present" };
+	let { directory: a } = p(e);
 	if (a !== null || n === !0) {
-		let t = [...a === null ? [] : [`${a}${e}.css`], ...ie(e)].filter((e, t, n) => n.indexOf(e) === t);
+		let t = [...a === null ? [] : [`${a}${e}.css`], ...ne(e)].filter((e, t, n) => n.indexOf(e) === t);
 		for (let n of t) try {
-			return await x(e, n), i && console.log(`[${e}] CSS loaded from: ${n}`), {
+			return await y(e, n), i && console.log(`[${e}] CSS loaded from: ${n}`), {
 				status: "loaded",
 				path: n
 			};
@@ -319,8 +275,8 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 		}
 		return console.warn(`[${e}] Could not load CSS. Tried: ${t.join(", ")}. Import the stylesheet yourself, or set csspath to where it is.`), { status: "failed" };
 	}
-	return w(e).then((t) => {
-		t || re(e, `CSS could not be autoloaded here, because the plugin is part of a bundle. Import it once in your own code: import 'reveal.js-${e}/${e}.css'`);
+	return S(e).then((t) => {
+		t || E(e, `CSS could not be autoloaded here, because the plugin is part of a bundle. Import it once in your own code: import 'reveal.js-${e}/${e}.css'`);
 	}), { status: "advised" };
 };
 async function k(e, t) {
@@ -338,24 +294,102 @@ async function k(e, t) {
 		debug: a
 	});
 }
-var A = /* @__PURE__ */ u({
+var A = /* @__PURE__ */ t({
 	SectionType: () => j,
-	getSectionType: () => L,
-	getStack: () => I,
-	isHorizontal: () => F,
+	getSectionType: () => ae,
+	getStack: () => ie,
+	isHorizontal: () => re,
 	isSection: () => M,
 	isStack: () => N,
 	isVertical: () => P
 }), j = /* @__PURE__ */ function(e) {
 	return e.HORIZONTAL = "horizontal", e.STACK = "stack", e.VERTICAL = "vertical", e.INVALID = "invalid", e;
-}({}), M = (e) => e instanceof HTMLElement && e.tagName === "SECTION", N = (e) => M(e) ? Array.from(e.children).some((e) => e instanceof HTMLElement && e.tagName === "SECTION") : !1, P = (e) => M(e) ? e.parentElement instanceof HTMLElement && e.parentElement.tagName === "SECTION" : !1, F = (e) => M(e) && !P(e) && !N(e), I = (e) => {
+}({}), M = (e) => e instanceof HTMLElement && e.tagName === "SECTION", N = (e) => M(e) ? Array.from(e.children).some((e) => e instanceof HTMLElement && e.tagName === "SECTION") : !1, P = (e) => M(e) ? e.parentElement instanceof HTMLElement && e.parentElement.tagName === "SECTION" : !1, re = (e) => M(e) && !P(e) && !N(e), ie = (e) => {
 	if (!M(e)) return null;
 	if (P(e)) {
 		let t = e.parentElement;
 		if (t instanceof HTMLElement && N(t)) return t;
 	}
 	return null;
-}, L = (e) => M(e) ? P(e) ? "vertical" : N(e) ? "stack" : "horizontal" : "invalid", R = {
+}, ae = (e) => M(e) ? P(e) ? "vertical" : N(e) ? "stack" : "horizontal" : "invalid", oe = /* @__PURE__ */ t({
+	copyDataAttributes: () => se,
+	createNode: () => F
+}), se = (e, t, n) => {
+	for (let r of Array.from(e.attributes)) r.nodeName.startsWith("data") && (!n || r.nodeName !== n) && t.setAttribute(r.nodeName, r.nodeValue || "");
+}, F = (e) => document.createRange().createContextualFragment(e).firstElementChild, I = /* @__PURE__ */ t({
+	ENTRANCE_ATTRIBUTE: () => z,
+	IN_EVENT: () => R,
+	SHOWN_EVENT: () => L,
+	announce: () => ce,
+	markPending: () => K,
+	pendingAround: () => q,
+	reset: () => le,
+	stateOf: () => U,
+	whenShown: () => ue
+}), L = "entranceshown", R = "entrancein", z = "data-entrance", B = {
+	pending: 0,
+	shown: 1,
+	in: 2
+}, V = Symbol.for("reveal.js-plugintoolkit.entranceTimers"), H = () => typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function U(e) {
+	let t = e.getAttribute(z);
+	return t === "pending" || t === "shown" || t === "in" ? t : null;
+}
+function W(e, t) {
+	if (e.setAttribute(z, t), t === "pending") return;
+	let n = {
+		element: e,
+		state: t
+	};
+	e.dispatchEvent(new CustomEvent(t === "shown" ? L : R, {
+		bubbles: !0,
+		detail: n
+	}));
+}
+function G(e) {
+	for (let t of e[V] ?? []) window.clearTimeout(t);
+	delete e[V];
+}
+function K(e) {
+	G(e), W(e, "pending");
+}
+function ce(e, t) {
+	G(e);
+	let n = Math.max(0, t.delay ?? 0), r = Math.max(0, t.duration), i = Number.parseFloat(e.dataset.entranceAt ?? ""), a = Number.isFinite(i) ? Math.min(1, Math.max(0, i)) : .5;
+	W(e, "pending"), e[V] = [window.setTimeout(() => W(e, "shown"), n + r * a), window.setTimeout(() => {
+		U(e) === "pending" && W(e, "shown"), W(e, "in"), delete e[V];
+	}, n + r)];
+}
+function le(e) {
+	K(e);
+}
+function q(e, t = "shown") {
+	let n = [];
+	for (let r = e; r && r.tagName !== "SECTION"; r = r.parentElement) {
+		let e = U(r);
+		e && B[e] < B[t] && n.push(r);
+	}
+	return n;
+}
+function ue(e, t = "shown", n) {
+	if (n?.aborted) return Promise.resolve(!1);
+	if (H()) return Promise.resolve(!0);
+	let r = q(e, t);
+	return r.length ? new Promise((i) => {
+		let a = () => {
+			q(e, t).length || (s(), i(!0));
+		}, o = () => {
+			s(), i(!1);
+		}, s = () => {
+			for (let e of r) e.removeEventListener(L, a), e.removeEventListener(R, a);
+			n?.removeEventListener("abort", o);
+		};
+		for (let e of r) e.addEventListener(L, a), e.addEventListener(R, a);
+		n?.addEventListener("abort", o);
+	}) : Promise.resolve(!0);
+}
+// src/plugin/js/config.ts
+var de = {
 	baseclass: "animate__animated",
 	hideagain: !0,
 	delay: 300,
@@ -369,9 +403,8 @@ var A = /* @__PURE__ */ u({
 	compatibility: !1,
 	compatibilitybaseclass: "animated"
 };
-//#endregion
-//#region src/plugin/js/consts.ts
-function z(e, t, n) {
+// src/plugin/js/consts.ts
+function fe(e, t, n) {
 	let r = {
 		baseclass: e,
 		compatibilitybaseclass: t,
@@ -394,85 +427,70 @@ function z(e, t, n) {
 	};
 	return r.speedClasses = [...r.speedClasses, ...r.speedClasses.map((e) => `animate__${e}`)], n && (r.animatecss = ".backInDown, .backInLeft, .backInRight, .backInUp, .bounceIn, .bounceInDown, .bounceInLeft, .bounceInRight, .bounceInUp, .fadeIn, .fadeInDown, .fadeInDownBig, .fadeInLeft, .fadeInLeftBig, .fadeInRight, .fadeInRightBig, .fadeInUp, .fadeInUpBig, .fadeInTopLeft, .fadeInTopRight, .fadeInBottomLeft, .fadeInBottomRight, .flipInX, .flipInY, .lightSpeedInRight, .lightSpeedInLeft, .rotateIn, .rotateInDownLeft, .rotateInDownRight, .rotateInUpLeft, .rotateInUpRight, .jackInTheBox, .rollIn, .zoomIn, .zoomInDown, .zoomInLeft, .zoomInRight, .zoomInUp, .slideInDown, .slideInLeft, .slideInRight, .slideInUp, .skidLeft, .skidLeftBig, .skidRight, .skidRightBig, .shrinkIn, .shrinkInBlur", r.baseclass = t), r;
 }
-//#endregion
-//#region src/plugin/js/helpers.ts
-var B = (e) => {
-	try {
-		return JSON.parse(e) && !!e;
-	} catch {
-		return !1;
-	}
-}, V = (e) => {
-	if (e == null) return "";
-	let t = "", n = e;
-	return typeof n == "string" && (n = n.replace(/[“”]/g, "\"").replace(/[‘’]/g, "'")), B(e) ? t = e : typeof e == "object" ? t = JSON.stringify(e, null, 2) : typeof e == "string" && (t = e.trim().replace(/'/g, "\"").charAt(0) === "{" ? e.trim().replace(/'/g, "\"") : `{${e.trim().replace(/'/g, "\"")}}`), t;
-}, H = (e, t, n) => {
-	for (let r of Array.from(e.attributes)) r.nodeName.startsWith("data") && (!n || r.nodeName !== n) && t.setAttribute(r.nodeName, r.nodeValue || "");
-}, U = (e) => {
+// src/plugin/js/functions/parse-auto-elements.ts
+var pe = (e) => {
 	let t = document.createElement("textarea");
 	return t.innerHTML = e, t.value;
-}, W = (e) => e.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, "\""), G = (e, t = !1) => {
+}, J = (e, t = !1) => {
 	if (!e) return null;
 	if (typeof e == "object" && e && !Array.isArray(e)) return e;
 	if (typeof e == "boolean") return null;
 	if (typeof e == "string") try {
-		let n = e;
-		return t && (n = W(U(e))), JSON.parse(V(n));
+		let r = t ? pe(e) : e;
+		return JSON.parse(n.toJSONString(r));
 	} catch (t) {
-		return E.log(`Error parsing autoelements: ${t} (${e})`), null;
+		return w.log(`Error parsing autoelements: ${t} (${e})`), null;
 	}
 	return null;
-}, K = (e) => typeof e == "object" && !!e, q = (e, t, n) => {
-	let r = null, i = null;
-	if (t.autoappear && t.autoelements && (i = G(t.autoelements, !1)), e instanceof HTMLElement && e.hasAttribute("data-autoappear")) {
+}, me = (e) => typeof e == "object" && !!e, he = (e, t, r) => {
+	let i = null, a = null;
+	if (t.autoappear && t.autoelements && (a = J(t.autoelements, !1)), e instanceof HTMLElement && e.hasAttribute("data-autoappear")) {
 		let t = e.dataset.autoappear;
-		if (t === "auto" || t === "" || t === "true") r = i;
+		if (t === "auto" || t === "" || t === "true") i = a;
 		else {
-			let e = G(t || "", !0);
-			r = i && e ? {
-				...i,
+			let e = J(t || "", !0);
+			i = a && e ? {
+				...a,
 				...e
-			} : e || i;
+			} : e || a;
 		}
-	} else i && (r = i);
-	if (r) try {
-		let t = JSON.parse(V(r));
-		for (let [r, i] of Object.entries(t)) {
-			let t = Array.from(e.querySelectorAll(r)).filter((e) => {
-				if (n.includes(e)) return !1;
-				for (let t of n) if (t.contains(e) && t !== e) return !1;
+	} else a && (i = a);
+	if (i) try {
+		let t = JSON.parse(n.toJSONString(i));
+		for (let [n, i] of Object.entries(t)) {
+			let t = Array.from(e.querySelectorAll(n)).filter((e) => {
+				if (r.includes(e)) return !1;
+				for (let t of r) if (t.contains(e) && t !== e) return !1;
 				return !0;
 			});
 			if (t.length === 0) continue;
 			let a = null, o = 0;
 			for (let e = 0; e < t.length; e++) {
-				let r = t[e], s = r.parentElement;
-				s !== a && (a = s, o = 0), n.push(r);
+				let n = t[e], s = n.parentElement;
+				s !== a && (a = s, o = 0), r.push(n);
 				let c = [], l = null, u = !1, d = null, f = null;
 				if (Array.isArray(i)) c = String(i[0]).split(/[ ,]+/), l = i[1] === void 0 ? null : String(i[1]);
 				else if (typeof i == "string") c = i.split(/[ ,]+/);
-				else if (K(i)) {
+				else if (me(i)) {
 					if (i.class || i.animation) {
 						let e = i.animation || i.class;
 						c = String(e).split(/[ ,]+/);
 					}
 					i.speed && (u = String(i.speed), u.includes("animate__") || (u = `animate__${u}`)), i.delay !== void 0 && (l = String(i.delay)), i.split !== void 0 && (d = String(i.split)), i["container-delay"] !== void 0 && (f = String(i["container-delay"]));
 				}
-				c.length > 0 && r.classList.add(...c), u && r.classList.add(u), r instanceof HTMLElement && (d ? (l && (r.dataset.delay = l), f && (r.dataset.containerDelay = f), r.dataset.split = d) : f && o === 0 ? r.dataset.delay = f : l && o > 0 && !r.dataset.delay && (r.dataset.delay = l)), o++;
+				c.length > 0 && n.classList.add(...c), u && n.classList.add(u), n instanceof HTMLElement && (d ? (l && (n.dataset.delay = l), f && (n.dataset.containerDelay = f), n.dataset.split = d) : f && o === 0 ? n.dataset.delay = f : l && o > 0 && !n.dataset.delay && (n.dataset.delay = l)), o++;
 			}
 		}
 	} catch (e) {
-		E.log(t, `Error processing auto animations: ${e}`);
+		w.log(t, `Error processing auto animations: ${e}`);
 	}
 };
-//#endregion
-//#region src/plugin/js/functions/add-base-class.ts
-function J(e, t) {
+// src/plugin/js/functions/add-base-class.ts
+function ge(e, t) {
 	e.classList.contains(t.baseclass) || e.classList.add(t.baseclass), e.classList.contains(t.fragmentClass) && e.classList.add("custom");
 }
-//#endregion
-//#region src/plugin/js/functions/add-delay.ts
-function oe(e, t) {
+// src/plugin/js/functions/add-delay.ts
+function _e(e, t) {
 	let n = 0;
 	e.forEach((e, r) => {
 		if (!(e instanceof HTMLElement && e.style.animationDelay) && (r === 0 && e instanceof HTMLElement && e.dataset.delay || r !== 0)) {
@@ -485,9 +503,8 @@ function oe(e, t) {
 		}
 	});
 }
-//#endregion
-//#region src/plugin/js/functions/convert-to-spans.ts
-function se(e, t) {
+// src/plugin/js/functions/convert-to-spans.ts
+function ve(e, t) {
 	let n = !1, r = " ";
 	if (e.textContent?.trim() && (t === "words" ? n = e.textContent.trim().split(/\s+/) || [] : t === "letters" && (n = e.textContent.trim().split("") || [], r = ""), n && n.length > 0)) {
 		let t = Array.from(e.classList).filter((e) => e.startsWith("animate__")), i = n.map((n, r) => {
@@ -501,52 +518,52 @@ function se(e, t) {
 		e.removeAttribute("data-delay"), e.removeAttribute("data-split"), e.removeAttribute("data-container-delay"), e.innerHTML = i;
 	}
 }
-//#endregion
-//#region src/plugin/js/functions/fix-list-item.ts
+// src/plugin/js/functions/fix-list-item.ts
 function Y(e, t) {
 	let n = e.parentNode;
 	if (n) {
 		for (let t of Array.from(n.children)) if (t !== e && t.dataset.appearParent) return;
-		n instanceof Element && (n.classList.value = e.classList.value, H(e, n, "data-appear-parent"), n.innerHTML = e.innerHTML, t && n.classList.add(t));
+		n instanceof Element && (n.classList.value = e.classList.value, oe.copyDataAttributes(e, n, "data-appear-parent"), n.innerHTML = e.innerHTML, t && n.classList.add(t));
 	}
 }
-function ce(e, t, n) {
+function ye(e, t, n) {
 	let r = n.baseclass;
 	e.hasAttribute("data-appear-parent") && Y(e, r), t.appearparents && e.parentNode && e.parentNode instanceof Element && e.tagName === "SPAN" && e.parentNode.tagName === "LI" && e.outerHTML.length === e.parentNode.innerHTML.length && Y(e);
 }
-//#endregion
-//#region src/plugin/js/functions/get-appearance-arrays.ts
-var le = (e, t, n) => Array.from(n.querySelectorAll(`.${e}`)).filter((e) => !e.closest(`.${t}`)), X = (e, t, n) => Array.from(n.querySelectorAll(`.${e}`)).filter((e) => e.closest(`.${t}`) === n), ue = (e, t, n) => {
+// src/plugin/js/functions/get-appearance-arrays.ts
+var be = (e, t, n) => Array.from(n.querySelectorAll(`.${e}`)).filter((e) => !e.closest(`.${t}`)), xe = (e, t, n) => Array.from(n.querySelectorAll(`.${e}`)).filter((e) => e.closest(`.${t}`) === n), Se = (e, t, n) => {
 	if (!t) return !1;
-	let r = [le(t, n, e), ...Array.from(e.querySelectorAll(`.${n}`)).map((e) => X(t, n, e))];
+	let r = [be(t, n, e), ...Array.from(e.querySelectorAll(`.${n}`)).map((e) => xe(t, n, e))];
 	return r.some((e) => e.length > 0) ? r : !1;
-};
-//#endregion
-//#region src/plugin/js/functions/show-hide-slide.ts
-function de(e) {
+}, { reset: Ce } = I;
+function we(e) {
 	return {
 		from: e.fromSlide || e.previousSlide || null,
 		to: e.toSlide || e.currentSlide || null
 	};
 }
-function fe(e, t) {
+function Te(e, t) {
 	e.dataset.appearevent && e.dataset.appearevent === "auto" && (e.dataset.appearevent = "autoanimate");
 	let n = t.appearevent;
 	return n === "auto" && (n = "autoanimate"), e.dataset.appearevent || n;
 }
+function X(e) {
+	let t = [e, e.parentElement?.matches("section.stack") ? e.parentElement : null].flatMap((e) => e ? e.getAnimations() : []).filter((e) => e.playState === "running");
+	return Promise.all(t.map((e) => e.finished.catch(() => void 0)));
+}
 function Z(e, t) {
-	t.hideagain && e.from && e.from.dataset.appearanceCanStart && e.from.removeAttribute("data-appearance-can-start");
+	t.hideagain && e.from?.dataset.appearanceCanStart && e.from.removeAttribute("data-appearance-can-start");
 }
 function Q(e, t, n) {
-	if (t.hideagain && e && e.from) {
+	if (t.hideagain && e?.from) {
 		let t = e.from.querySelectorAll(n.animatecss);
-		if (t) for (let e of t) e.classList.remove("animationended");
+		if (t) for (let e of t) e.classList.remove("animationended"), e instanceof HTMLElement && e.dataset.entrance && Ce(e);
 		let r = e.from.querySelectorAll(".fragment.visible");
 		if (r) for (let e of r) e.classList.remove("animationended");
 	}
 }
-function pe(e, t, n, r, i) {
-	let a = r.getViewportElement().classList.contains("reveal-scroll"), o = e.type, s = de(e);
+function Ee(e, t, n, r, i) {
+	let a = r.getViewportElement().classList.contains("reveal-scroll"), o = e.type, s = we(e);
 	if (s.to) {
 		if (o === "ready") {
 			let e = s.to.dataset.initdelay ? parseInt(s.to.dataset.initdelay, 10) : t.initdelay || 0;
@@ -554,17 +571,22 @@ function pe(e, t, n, r, i) {
 				s.to && (s.to.dataset.appearanceCanStart = "true"), i.value = !1;
 			}, e) : (s.to.dataset.appearanceCanStart = "true", i.value = !1);
 		}
-		let r = fe(s.to, t);
-		(o === r || o === "slidetransitionend" && r === "autoanimate") && (s.to.dataset.appearanceCanStart = "true"), a && o === "slidechanged" && (Z(s, t), Q(s, t, n), setTimeout(() => {
+		let c = Te(s.to, t);
+		if (o === c || o === "slidetransitionend" && c === "autoanimate") {
+			let e = s.to;
+			o === "slidetransitionend" ? X(e).then(() => {
+				r.getCurrentSlide() === e && (e.dataset.appearanceCanStart = "true");
+			}) : e.dataset.appearanceCanStart = "true";
+		}
+		a && o === "slidechanged" && (Z(s, t), Q(s, t, n), setTimeout(() => {
 			s.to && (s.to.dataset.appearanceCanStart = "true");
 		}, t.delay)), o === "slidetransitionend" && (Z(s, t), Q(s, t, n)), o === "slidechanged" && document.body.dataset.exitoverview ? (Z(s, t), s.to.dataset.appearanceCanStart = "true") : o === "overviewhidden" && (document.body.dataset.exitoverview = "true", setTimeout(() => {
 			document.body.removeAttribute("data-exitoverview");
 		}, 500), e.currentSlide && (Z(s, t), s.to.dataset.appearanceCanStart = "true"));
 	}
 }
-//#endregion
-//#region src/plugin/js/main.ts
-var me = class e {
+// src/plugin/js/main.ts
+var { announce: De, markPending: Oe, reset: ke } = I, Ae = (e) => e.endsWith("ms") ? Number.parseFloat(e) : Number.parseFloat(e) * 1e3 || 0, je = class e {
 	deck;
 	viewport;
 	slides;
@@ -575,33 +597,37 @@ var me = class e {
 	appearances;
 	isInitialLoad;
 	constructor(e, t) {
-		this.deck = e, this.options = t, this.isInitialLoad = !0, this.viewport = e.getViewportElement(), this.slides = e.getSlidesElement(), this.consts = z(t.baseclass, t.compatibilitybaseclass, t.compatibility), this.sections = this.slides.querySelectorAll("section"), this.regularSections = Array.from(this.sections).filter((e) => !A.isStack(e)), this.appearances = [], /receiver/i.test(window.location.search) && this.viewport.classList.add("sv");
+		this.deck = e, this.options = t, this.isInitialLoad = !0, this.viewport = e.getViewportElement(), this.slides = e.getSlidesElement(), this.consts = fe(t.baseclass, t.compatibilitybaseclass, t.compatibility), this.sections = this.slides.querySelectorAll("section"), this.regularSections = Array.from(this.sections).filter((e) => !A.isStack(e)), this.appearances = [], /receiver/i.test(window.location.search) && this.viewport.classList.add("sv");
 	}
 	async prepareElements() {
 		this.appearances = Array.from(this.slides.querySelectorAll(this.consts.animatecss));
-		for (let e of this.regularSections) q(e, this.options, this.appearances);
-		for (let e of this.appearances) ce(e, this.options, this.consts), J(e, this.consts), e instanceof HTMLElement && e.dataset.split && se(e, e.dataset.split);
+		for (let e of this.regularSections) he(e, this.options, this.appearances);
+		for (let e of this.appearances) ye(e, this.options, this.consts), ge(e, this.consts), e instanceof HTMLElement && Oe(e), e instanceof HTMLElement && e.dataset.split && ve(e, e.dataset.split);
 		for (let e of this.regularSections) {
-			let t = ue(e, this.consts.baseclass, this.consts.fragmentClass);
-			if (t) for (let e of t) oe(e, this.options);
+			let t = Se(e, this.consts.baseclass, this.consts.fragmentClass);
+			if (t) for (let e of t) _e(e, this.options);
 		}
 	}
 	setupEventListeners() {
-		E.log("Options:", this.options), E.log("Setting up event listeners");
+		w.log("Options:", this.options), w.log("Setting up event listeners");
 		let e = { value: this.isInitialLoad };
-		for (let t of this.consts.eventnames) E.log(`Adding listener for ${t} event`), this.deck.on(t, (t) => {
-			pe(t, this.options, this.consts, this.deck, e), this.isInitialLoad = e.value;
+		for (let t of this.consts.eventnames) w.log(`Adding listener for ${t} event`), this.deck.on(t, (t) => {
+			Ee(t, this.options, this.consts, this.deck, e), this.isInitialLoad = e.value;
 		});
-		this.viewport.addEventListener("animationend", (e) => {
+		this.viewport.addEventListener("animationstart", (e) => {
+			let t = e.target;
+			t instanceof HTMLElement && t.classList.contains(this.consts.baseclass) && De(t, { duration: Ae(getComputedStyle(t).animationDuration) });
+		}), this.viewport.addEventListener("animationend", (e) => {
 			e.target.classList.add("animationended");
 		}), this.viewport.addEventListener("autoanimate", (e) => {
-			E.log("Autoanimate event triggered:", e);
+			w.log("Autoanimate event triggered:", e);
 		}), this.viewport.addEventListener("fragmenthidden", (e) => {
 			let t = e;
 			if (t.fragment) {
 				t.fragment.classList.remove("animationended");
 				let e = t.fragment.querySelectorAll(".animationended");
 				for (let t of e) t.classList.remove("animationended");
+				for (let e of [t.fragment, ...t.fragment.querySelectorAll(this.consts.animatecss)]) e.dataset.entrance && ke(e);
 			}
 		});
 	}
@@ -609,8 +635,7 @@ var me = class e {
 		let r = new e(t, n);
 		return await r.prepareElements(), r.setupEventListeners(), r;
 	}
-}, $ = "appearance", he = async (e, t, n) => {
-	E && n.debug && E.initialize(!0, $), await k(e, n), await me.create(t, n);
-}, ge = () => new ne($, he, R).createInterface();
-//#endregion
-export { ge as default };
+}, $ = "appearance", Me = async (e, t, n) => {
+	w && n.debug && w.initialize(!0, $), await k(e, n), await je.create(t, n);
+}, Ne = () => new _($, Me, de).createInterface();
+export { Ne as default };

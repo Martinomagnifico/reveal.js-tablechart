@@ -1,0 +1,44 @@
+extends ../templates/layouts/_reveal.pug
+
+include ../slides/_mixins
+
+append variables
+	- base = '../'
+	- presentation.title = 'Tablechart: Diverging charts'
+
+block slides
+	include ../slides/_data
+	//- Answers to "How important is this when you buy apples?", in percent of the people who answered.
+	- var answers = [['Taste', '1%', '2%', '7%', '22%', '68%'], ['Price', '4%', '8%', '18%', '35%', '35%'], ['Grown nearby', '8%', '15%', '27%', '30%', '20%'], ['Organic', '15%', '22%', '28%', '20%', '15%'], ['Packaging', '30%', '28%', '22%', '12%', '8%']].map(function (row) { return { label: row[0], values: row.slice(1) }; })
+	- var scale = [{ name: 'Not at all important', attrs: { 'data-side': 'left' } }, { name: 'Not very important', attrs: { 'data-side': 'left' } }, { name: 'Somewhat important', attrs: { 'data-side': 'middle' } }, 'Important', 'Very important']
+	- var agree = [['Taste', '4%', '10%', '48%', '38%'], ['Price', '12%', '25%', '40%', '23%'], ['Packaging', '35%', '30%', '25%', '10%']].map(function (row) { return { label: row[0], values: row.slice(1) }; })
+
+	section.title-slide
+		h1.title Tablechart
+		h3.subtitle for Reveal.js: Diverging charts
+
+	section
+		h3 Diverging chart
+		p.small #[code data-side="left"] on a column header puts it left of zero, and #[code data-side="middle"] across zero.
+
+		+chart({ type: 'diverging', prefix: 'dvbasic', axis: true, title: 'How important is this when you buy apples?', unit: 'share of answers', series: scale, rows: answers, attrs: { class: 'r-stretch', 'data-chart-fit': 'fill' } })
+
+	section
+		h3 Without a neutral answer
+		p.small If no column header has #[code data-side="middle"], the chart has only a left side and a right side.
+
+		+chart({ type: 'diverging', prefix: 'dveven', axis: true, title: 'I would buy apples at the orchard shop', unit: 'share of answers', series: [{ name: 'Disagree', attrs: { 'data-side': 'left' } }, { name: 'Somewhat disagree', attrs: { 'data-side': 'left' } }, 'Somewhat agree', 'Agree'], rows: agree, attrs: { class: 'r-stretch', 'data-chart-fit': 'fill' } })
+
+	section
+		h3 Patterns
+		p.small With #[code data-chart-patterns], each answer gets a pattern, so the answers differ in more than their colour.
+
+		+chart({ type: 'diverging', prefix: 'dvpatterns', axis: true, title: 'How important is this when you buy apples?', unit: 'share of answers', series: scale, rows: answers, attrs: { 'data-chart-patterns': '', class: 'r-stretch', 'data-chart-fit': 'fill' } })
+
+	section
+		h4 That’s it!
+		p.small For more about diverging charts, see the #[a(href="https://martinomagnifico.github.io/tablechart/types/diverging.html") Tablechart documentation].
+
+
+block append scripts
+	include ../slides/_init

@@ -4,7 +4,7 @@
 
 Simple charts in a Reveal.js presentation.
 
-A plugin for [Reveal.js](https://revealjs.com) that makes easy charts. Can't get it very much simpler. Use it for areas, bars, columns, donuts, lines, waterfall and scatter charts. In its core is the regular version of [Tablechart](https://martinomagnifico.github.io/tablechart/). Accessibility first. This plugin optimises it for Reveal slide use. 
+A plugin for [Reveal.js](https://revealjs.com) that makes easy charts. Can't get it very much simpler. Use it for area, bar, column, donut, pie, line, waterfall, scatter, diverging and candlestick charts. In its core is the regular version of [Tablechart](https://martinomagnifico.github.io/tablechart/). Accessibility first. This plugin optimises it for Reveal slide use. 
 
 [<img src="screenshot.png" width="100%">](https://martinomagnifico.github.io/reveal.js-tablechart/demo/demo.html)
 
@@ -68,8 +68,27 @@ The value of `data-chart` is the type of chart. See each type in the demo:
 - [Line](https://martinomagnifico.github.io/reveal.js-tablechart/demo/charts/line.html): `line`
 - [Area](https://martinomagnifico.github.io/reveal.js-tablechart/demo/charts/area.html): `area`
 - [Waterfall](https://martinomagnifico.github.io/reveal.js-tablechart/demo/charts/waterfall.html): `waterfall`
-- [Donut](https://martinomagnifico.github.io/reveal.js-tablechart/demo/charts/donut.html): `donut`
+- [Donut and pie](https://martinomagnifico.github.io/reveal.js-tablechart/demo/charts/donut.html): `donut`, `pie`
 - [Scatter and bubble](https://martinomagnifico.github.io/reveal.js-tablechart/demo/charts/scatter.html): `scatter`
+- [Diverging (Likert)](https://martinomagnifico.github.io/reveal.js-tablechart/demo/charts/diverging.html): `diverging`
+- [Candlestick](https://martinomagnifico.github.io/reveal.js-tablechart/demo/charts/candlestick.html): `candlestick`
+
+The plugin bundles the additional chart types and patterns (`data-chart-patterns`, see the [Patterns demo](https://martinomagnifico.github.io/reveal.js-tablechart/demo/demo-patterns.html)), so no extra script is needed.
+
+### Fill the slide
+
+To make a chart as large as possible on a slide, combine Reveal's `r-stretch` class with `data-chart-fit="fill"`:
+
+```html
+<section>
+	<h3>Apples picked</h3>
+	<figure class="r-stretch" data-chart="column" data-chart-fit="fill">
+		…
+	</figure>
+</section>
+```
+
+Reveal gives the figure the remaining height of the slide, and `data-chart-fit="fill"` sizes the chart to fill it. Without `"fill"`, `data-chart-fit` shrinks a chart to fit while keeping its aspect ratio.
 
 For everything a table can say, see
 [Data](https://martinomagnifico.github.io/tablechart/data.html) and the
@@ -93,13 +112,20 @@ fragment is shown:
 A chart can be inside an element that animates in, such as a block that slides in
 with [Appearance](https://github.com/martinomagnifico/reveal.js-appearance). The
 chart then builds when that element is halfway in. You do not need to set
-anything. To choose another moment, add `data-entrance-at` to the element.
+anything.
+
+If you want another moment, `data-entrance-at` on the element sets it, from `0`
+(as soon as the element starts to move) to `1` (when it is in). Every chart inside
+the element builds at that moment. With `data-chart-sequence` too, the first chart
+builds at that moment, and the others follow one after the other.
+
+```html
+<div class="panel animate__fadeInUp" data-entrance-at="0.25">…</div>
+```
 
 This works with any plugin that gives the entrance signal of
-[reveal.js-plugintoolkit](https://github.com/martinomagnifico/reveal.js-plugintoolkit).
-If a plugin does not give it, Tablechart waits until the CSS animation of the
-element is halfway. Add `data-chart-entrance` to the figure to choose another
-moment, from `0` (as soon as the element starts to move) to `1` (when it is in).
+[reveal.js-plugintoolkit](https://github.com/martinomagnifico/reveal.js-plugintoolkit),
+and with any other CSS animation or transition of the element.
 
 ## Steps
 
@@ -125,31 +151,30 @@ elements with that class, and the table must stay readable for screen readers.
 
 ## Several charts on a slide
 
-`data-chart-sequence` on a slide, or on an element around the charts, plays them
-one after the other, in the order they are in the page:
+If a slide, or an element around the charts, has `data-chart-sequence`, the
+charts come in and build one after the other, in the order they are in the page.
+This works the same as in Tablechart itself.
 
 ```html
-<section data-chart-sequence="after" data-chart-delay="200">
+<section data-chart-sequence>
 	<figure data-chart="column">…</figure>
 	<figure data-chart="column">…</figure>
 </section>
 ```
 
-| `data-chart-sequence` | Plays |
-| --- | --- |
-| `together` | every chart at once. This is the default. |
-| `delay` | each chart `data-chart-delay` milliseconds after the one before it started |
-| `after` | each chart once the one before it has finished, `data-chart-delay` milliseconds later |
+| Variable | Default | Sets |
+| --- | --- | --- |
+| `--tablechart-animation-sequence-delay` | `0.3s` | The time between the starts of two charts, or a number: a share of the build time of the chart before (`1` is once it has finished) |
+| `--tablechart-animation-sequence-duration` | `0.4s` | How long a chart takes to fade in |
+| `--tablechart-animation-sequence-translate` | `none` | The place a chart slides in from, like `0 2rem` |
 
-The `sequence` and `sequencedelay` options set this for the whole presentation.
+If the charts are inside elements that animate in (such as cards animated by
+Appearance), each chart first waits until its element is far enough in, and then
+for its turn. Without `data-chart-sequence`, each chart builds when its slide or
+its element is shown.
 
-If the charts are inside elements that animate in, such as cards animated by
-Appearance, the elements come in first. Once they are all in, the charts play one
-after the other. A chart waiting its turn in such an element shows its caption and
-key, and only its marks wait.
-
-Without a sequence, each chart in such an element builds when its own element is
-shown, so the animations of the elements set the timing.
+A chart with the class `tablechart-queued` is hidden. If the class goes, the chart
+fades in, in `--tablechart-animation-queue-duration` (`0.4s`).
 
 ## Markdown
 
@@ -199,7 +224,7 @@ The options go in `tablechart` in the Reveal.js settings:
 ```js
 Reveal.initialize({
 	tablechart: {
-		sequence: "together",
+		buildonload: false,
 		legend: false
 	},
 	plugins: [Tablechart]
@@ -208,8 +233,6 @@ Reveal.initialize({
 
 | Option | Default | Sets |
 | --- | --- | --- |
-| `sequence` | `"together"` | How the charts on a slide follow each other: `together`, `delay` or `after` |
-| `sequencedelay` | `0` | The time between two charts in a sequence, in milliseconds |
 | `buildonload` | `true` | Builds the charts on the slide that the presentation opens with, also after a reload. If `false`, they are shown immediately |
 | `animate` | `true` | If `false`, charts are shown immediately, without animation and steps |
 | `cssautoload` | `true` | Loads the stylesheet of the plugin |
@@ -225,9 +248,8 @@ few things differently from Tablechart:
 
 - The text of a chart is smaller, `0.34em`, because the text of a slide is large.
   `--tablechart-font-size` changes it.
-- The background colour of a chart is that of its slide (`data-background-color`),
-  or else that of the presentation. If a chart has its own `--tablechart-surface`,
-  that colour is also its background.
+- The background colour behind a chart is measured from its slide (`data-background-color`),
+  card, or presentation. Set `--tablechart-surface` only if you want to override what it measures.
 - A legend has a thin box around it.
 
 For colours, light and dark slides and all CSS variables, see

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Tablechart: Diverging charts</title>
+    <meta name="author" content="Martijn De Jongh (Martino)">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../dist/reset.css">
+    <link rel="stylesheet" href="../dist/reveal.css">
+    <link rel="stylesheet" href="../dist/theme/black.css">
+    <link rel="stylesheet" href="../plugin/highlight/monokai.css">
+    <link rel="stylesheet" href="../assets/css/demo.css">
+  </head>
+  <body>
+    <div class="reveal"><a class="github-corner" href="https://github.com/martinomagnifico/reveal.js-tablechart" target="blank" title="View source on GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 55 55">
+          <path fill="currentColor" d="M27.5 11.2a16.3 16.3 0 0 0-5.1 31.7c.8.2 1.1-.3 1.1-.7v-2.8c-4.5 1-5.5-2.2-5.5-2.2-.7-1.9-1.8-2.4-1.8-2.4-1.5-1 .1-1 .1-1 1.6.1 2.5 1.7 2.5 1.7 1.5 2.5 3.8 1.8 4.7 1.4.2-1 .6-1.8 1-2.2-3.5-.4-7.3-1.8-7.3-8 0-1.8.6-3.3 1.6-4.4-.1-.5-.7-2.1.2-4.4 0 0 1.4-.4 4.5 1.7a15.6 15.6 0 0 1 8.1 0c3.1-2 4.5-1.7 4.5-1.7.9 2.3.3 4 .2 4.4 1 1 1.6 2.6 1.6 4.3 0 6.3-3.8 7.7-7.4 8 .6.6 1.1 1.6 1.1 3v4.6c0 .4.3.9 1.1.7a16.3 16.3 0 0 0-5.2-31.7"></path>
+        </svg></a>
+      <div class="slides">
+        <section class="title-slide">
+          <h1 class="title">Tablechart</h1>
+          <h3 class="subtitle">for Reveal.js: Diverging charts</h3>
+        </section>
+        <section>
+          <h3>Diverging chart</h3>
+          <p class="small"><code>data-side="left"</code> on a column header puts it left of zero, and <code>data-side="middle"</code> across zero.</p>
+          <figure class="tablechart r-stretch" data-chart="diverging" data-chart-keys="dvbasic" data-chart-axis="" data-chart-fit="fill">
+            <figcaption><b>How important is this when you buy apples?</b><br/><span>share of answers</span>
+            </figcaption>
+            <table>
+              <thead>
+                <tr>
+                  <th></th>
+                  <th data-side="left">Not at all important</th>
+                  <th data-side="left">Not very important</th>
+                  <th data-side="middle">Somewhat important</th>
+                  <th>Important</th>
+                  <th>Very important</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Taste</th>
+                  <td>1%</td>
+                  <td>2%</td>
+                  <td>7%</td>
+                  <td>22%</td>
+                  <td>68%</td>
+                </tr>
+                <tr>
+                  <th>Price</th>
+                  <td>4%</td>
+                  <td>8%</td>
+                  <td>18%</td>
+                  <td>35%</td>
+                  <td>35%</td>
+                </tr>
+                <tr>
+                  <th>Grown nearby</th>
+                  <td>8%</td>
+                  <td>15%</td>
+                  <td>27%</td>
+                  <td>30%</td>
+                  <td>20%</td>
+                </tr>
+                <tr>
+                  <th>Organic</th>
+                  <td>15%</td>
+                  <td>22%</td>
+                  <td>28%</td>
+                  <td>20%</td>
+                  <td>15%</td>
+                </tr>
+                <tr>
+                  <th>Packaging</th>
+                  <td>30%</td>
+                  <td>28%</td>
+                  <td>22%</td>
+                  <td>12%</td>
+                  <td>8%</td>
+                </tr>
+              </tbody>
+            </table>
+          </figure>
+        </section>
+        <section>
+          <h3>Without a neutral answer</h3>
+          <p class="small">If no column header has <code>data-side="middle"</code>, the chart has only a left side and a right side.</p>
+          <figure class="tablechart r-stretch" data-chart="diverging" data-chart-keys="dveven" data-chart-axis="" data-chart-fit="fill">
+            <figcaption><b>I would buy apples at the orchard shop</b><br/><span>share of answers</span>
+            </figcaption>
+            <table>
+              <thead>
+                <tr>
+                  <th></th>
+                  <th data-side="left">Disagree</th>
+                  <th data-side="left">Somewhat disagree</th>
+                  <th>Somewhat agree</th>
+                  <th>Agree</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Taste</th>
+                  <td>4%</td>
+                  <td>10%</td>
+                  <td>48%</td>
+                  <td>38%</td>
+                </tr>
+                <tr>
+                  <th>Price</th>
+                  <td>12%</td>
+                  <td>25%</td>
+                  <td>40%</td>
+                  <td>23%</td>
+                </tr>
+                <tr>
+                  <th>Packaging</th>
+                  <td>35%</td>
+                  <td>30%</td>
+                  <td>25%</td>
+                  <td>10%</td>
+                </tr>
+              </tbody>
+            </table>
+          </figure>
+        </section>
+        <section>
+          <h3>Patterns</h3>
+          <p class="small">With <code>data-chart-patterns</code>, each answer gets a pattern, so the answers differ in more than their colour.</p>
+          <figure class="tablechart r-stretch" data-chart="diverging" data-chart-keys="dvpatterns" data-chart-axis="" data-chart-patterns="" data-chart-fit="fill">
+            <figcaption><b>How important is this when you buy apples?</b><br/><span>share of answers</span>
+            </figcaption>
+            <table>
+              <thead>
+                <tr>
+                  <th></th>
+                  <th data-side="left">Not at all important</th>
+                  <th data-side="left">Not very important</th>
+                  <th data-side="middle">Somewhat important</th>
+                  <th>Important</th>
+                  <th>Very important</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Taste</th>
+                  <td>1%</td>
+                  <td>2%</td>
+                  <td>7%</td>
+                  <td>22%</td>
+                  <td>68%</td>
+                </tr>
+                <tr>
+                  <th>Price</th>
+                  <td>4%</td>
+                  <td>8%</td>
+                  <td>18%</td>
+                  <td>35%</td>
+                  <td>35%</td>
+                </tr>
+                <tr>
+                  <th>Grown nearby</th>
+                  <td>8%</td>
+                  <td>15%</td>
+                  <td>27%</td>
+                  <td>30%</td>
+                  <td>20%</td>
+                </tr>
+                <tr>
+                  <th>Organic</th>
+                  <td>15%</td>
+                  <td>22%</td>
+                  <td>28%</td>
+                  <td>20%</td>
+                  <td>15%</td>
+                </tr>
+                <tr>
+                  <th>Packaging</th>
+                  <td>30%</td>
+                  <td>28%</td>
+                  <td>22%</td>
+                  <td>12%</td>
+                  <td>8%</td>
+                </tr>
+              </tbody>
+            </table>
+          </figure>
+        </section>
+        <section>
+          <h4>That’s it!</h4>
+          <p class="small">For more about diverging charts, see the <a href="https://martinomagnifico.github.io/tablechart/types/diverging.html">Tablechart documentation</a>.</p>
+        </section>
+      </div>
+    </div>
+    <script src="../dist/reveal.js"></script>
+    <script src="../plugin/highlight/highlight.js"></script>
+    <script src="../plugin/tablechart/tablechart.js"></script>
+    <script>
+      Reveal.initialize({
+      	margin: 0.1, maxScale: 1.8, width: 1080, height: 700,
+      	center: true, controlsTutorial: false,
+      	plugins: [ Tablechart, RevealHighlight ]
+      });
+    </script>
+  </body>
+</html>

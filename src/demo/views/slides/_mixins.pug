@@ -2,7 +2,7 @@
 //- repetition in the demo; there is nothing here a deck could not write by hand.
 
 mixin chart(opts)
-	figure.tablechart(data-chart=opts.type || 'column' data-chart-keys=opts.prefix data-chart-aspect=opts.aspect data-chart-stack=opts.stack ? '' : false data-chart-shape=opts.shape data-chart-animate=opts.animate data-chart-legend=opts.legend === 'toggle' ? 'toggle' : opts.legend ? '' : false data-chart-axis=opts.axis ? '' : false data-chart-grid=opts.grid ? '' : false data-fragment=opts.fragment ? '' : false data-chart-tooltip=opts.tooltip === undefined ? false : String(opts.tooltip))&attributes(opts.attrs || {})
+	figure.tablechart(data-chart=opts.type || 'column' data-chart-keys=opts.prefix data-chart-aspect=opts.aspect data-chart-stack=opts.stack ? '' : false data-chart-shape=opts.shape data-chart-animate=opts.animate data-chart-legend=opts.legend === true ? '' : opts.legend || false data-chart-axis=opts.axis ? '' : false data-chart-grid=opts.grid ? '' : false data-fragment=opts.fragment ? '' : false data-chart-tooltip=opts.tooltip === undefined ? false : String(opts.tooltip))&attributes(opts.attrs || {})
 		if opts.title
 			figcaption
 				b= opts.title
@@ -14,8 +14,9 @@ mixin chart(opts)
 		//- columns of a chart with several, and each row then has `values`. A
 		//- series is a name, or { name, fragment, at, line } to make that line a step or
 		//- give it a pattern: `line` is 'dashed' or 'dotted'. `group: true` makes it the
-		//- column with the groups of a scatter chart. `attrs` adds any other attribute
-		//- to the figure, such as `data-chart-scale`.
+		//- column with the groups. `attrs` adds any other attribute, to the figure
+		//- (such as `data-chart-scale`) or to a series (such as `data-axis`).
+		//- `legend` is true, or a value such as 'toggle'.
 		//- `cells` makes every value cell a step.
 		table
 			if opts.series
@@ -24,12 +25,12 @@ mixin chart(opts)
 						th
 						each series in opts.series
 							- var head = typeof series === 'string' ? { name: series } : series
-							th(data-fragment=head.fragment ? '' : false data-fragment-index=head.at data-line=head.line data-group=head.group ? '' : false)= head.name
+							th(data-fragment=head.fragment ? '' : false data-fragment-index=head.at data-line=head.line data-group=head.group ? '' : false)&attributes(head.attrs || {})= head.name
 			tbody
 				each row, i in opts.rows
 					- var shown = opts.code === 'rows' ? 'only' : typeof opts.code === 'number' && i >= opts.code ? 'skip' : false
 					tr(data-kind=row.kind data-fragment=row.fragment ? '' : false data-fragment-index=row.at data-code=shown)
-						th= row.label
+						th(data-short=row.short)= row.label
 						if row.values
 							each value in row.values
 								td(data-fragment=opts.cells ? '' : false)= value

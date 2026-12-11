@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- `data-chart-sequence` comes from Tablechart 2: the charts come in and build one after the other, also after an Appearance animation.
+- Tablechart itself waits for an element that animates in, such as an Appearance panel. The plugin only asks it to build.
+
+### Removed
+- The sequence modes (`together`, `delay`, `after`), `data-chart-delay` and the `sequence` and `sequencedelay` options. Tablechart's own sequence replaces them: `--tablechart-animation-sequence-delay: 0.2s` works like `delay`, and `1` like `after`.
+
 ## [1.2.6] - 2026-11-08
 
 ### Changed

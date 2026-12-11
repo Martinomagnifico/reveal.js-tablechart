@@ -43,18 +43,17 @@ block slides
 
 	section
 		h3 Waterfall colours
-		p.small Set the colours for rising steps, falling steps and totals. The value colour variables set the colour of the number inside each bar.
+		p.small Set the colours for rising steps, falling steps and totals. Tablechart picks between #[code --tablechart-value-on-dark] and #[code --tablechart-value-on-light] for the number inside each bar.
 		.split
 			.warm
 				+chart({ type: 'waterfall', prefix: 'brwarm', title: 'Three colours', unit: 'thousands of apples', rows: cropsmall })
-			+style('2-4').
+			+style('2-6').
 				.warm {
 					--tablechart-up-color: #b4552d;
 					--tablechart-down-color: #d69a52;
 					--tablechart-total-color: #cfc4b4;
-					--tablechart-up-value-color: #ffffff;
-					--tablechart-down-value-color: #3a2312;
-					--tablechart-total-value-color: #3a2312;
+					--tablechart-value-on-dark: #ffffff;
+					--tablechart-value-on-light: #3a2312;
 				}
 
 	section
@@ -128,10 +127,10 @@ block slides
 
 	section.has-light-background(data-background-color="oldlace")
 		h3 Background
-		p.small Lighter slices and lines are a mix of their colour and the background colour: that of the slide, or else that of the deck. If a chart has #[code --tablechart-surface], that colour is its background.
+		p.small Lighter slices and lines are a mix of their colour and the background behind the chart. Set #[code --tablechart-surface] to override what Tablechart measures.
 		.pair
 			+chart({ type: 'donut', prefix: 'brdeck', title: 'On the slide', unit: 'slices mixed with the colour of the slide', rows: wentwheresmall, aspect: 0.4 })
-			+chart({ type: 'donut', prefix: 'brslide', title: 'With --tablechart-surface: white', unit: 'a white background, and slices mixed with white', rows: wentwheresmall, aspect: 0.4, attrs: { style: '--tablechart-surface: white' } })
+			+chart({ type: 'donut', prefix: 'brslide', title: 'With --tablechart-surface: white', unit: 'slices mixed with white instead', rows: wentwheresmall, aspect: 0.4, attrs: { style: '--tablechart-surface: white' } })
 		+code('html', `<figure data-chart="donut" style="--tablechart-surface: white">`, '1')
 
 	section
@@ -166,7 +165,7 @@ block slides
 				}
 
 	section
-		h3 The badge
+		h3 Annotation labels
 		.split
 			.pill
 				+chart({ prefix: 'brpill', title: 'Rounded corners', unit: 'thousands of litres', rows: applejuice })
@@ -174,8 +173,8 @@ block slides
 						span(data-annotation="bracket") +11%
 			+style('2-3').
 				.pill {
-					--tablechart-badge-radius: 0.4em;
-					--tablechart-badge-padding: 0.4em 0.8em;
+					--tablechart-label-radius: 0.4em;
+					--tablechart-label-padding: 0.4em 0.8em;
 				}
 
 	section

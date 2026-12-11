@@ -32,6 +32,13 @@
 	translate: none !important;
 }
 
+// Reveal gives an `r-stretch` element the width of the slide, which padding on a
+// chart would push past the slide. A chart keeps its own width and gets the height.
+.reveal .slides section > .r-stretch[data-chart] {
+	width: auto !important;
+	box-sizing: border-box;
+}
+
 // --- steps ---------------------------------------------------------------------
 // A stepped chart has one hidden fragment per step. They drive the build and are
 // never seen, never read, and never take up room.
@@ -39,10 +46,10 @@
 	display: none;
 }
 
-// --- sequence ------------------------------------------------------------------
-// A chart in a sequence waits hidden and fades in as its marks start to build.
+// --- queued ----------------------------------------------------------------------
+// A chart with `tablechart-queued` is hidden, and fades in once the class goes.
 :where(.reveal [data-chart]:not(th)) {
-	transition: opacity var(--tablechart-animation-queue-duration, var(--tablechart-queue-duration, 0.4s)) ease;
+	transition: opacity var(--tablechart-animation-queue-duration, 0.4s) ease;
 }
 
 :where(.reveal .tablechart-queued) {

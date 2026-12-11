@@ -54,6 +54,13 @@ block slides
 				}
 
 	section
+		h3 Crosshair
+		p.small With #[code data-chart-tooltip="crosshair"], a line or area chart shows a line down through the place you point at, and one across through the nearest point, with its value on the axis.
+		.split
+			+example({ lines: '1' })
+				+chart({ type: 'line', prefix: 'ttcross', axis: true, grid: true, shape: 'smooth', title: 'Rainfall at the orchard', unit: 'millimetres', rows: rainfall, code: 2, attrs: { 'data-chart-tooltip': 'crosshair', 'data-chart-values': 'none' } })
+
+	section
 		h4 That’s it!
 		p.small For more about tooltips, see the #[a(href="https://martinomagnifico.github.io/tablechart/features/tooltips.html") Tablechart documentation].
 

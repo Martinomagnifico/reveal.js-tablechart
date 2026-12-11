@@ -14,7 +14,7 @@ block slides
 	section.title-slide
 		h1.title Tablechart
 		h3.subtitle for Reveal.js
-		.hero(data-chart-sequence="delay" data-chart-delay="300")
+		.hero(data-chart-sequence)
 			+chart({ prefix: 'herocol', rows: heroColumn, attrs: { 'data-chart-fit': 'fill' } })
 			+chart({ type: 'donut', prefix: 'herodo', rows: heroDonut, attrs: { 'data-chart-fit': 'fill' } })
 			+chart({ type: 'waterfall', prefix: 'herowf', rows: heroWaterfall, attrs: { 'data-chart-fit': 'fill' } })
@@ -24,7 +24,7 @@ block slides
 			p Sometimes you just want a simple graph in a Reveal.js presentation. Simple colors and style, simple markup. Tablechart does that.
 		section
 			p Six main types:
-			.smallgrid(data-chart-sequence="delay" data-chart-delay="200")
+			.smallgrid(data-chart-sequence)
 				+chart({ type: 'column', prefix: 'introcolumn', rows: dipsmall, aspect: 0.6 })
 				+chart({ type: 'bar', prefix: 'introbar', rows: dipsmall })
 				+chart({ type: 'line', prefix: 'introline', rows: dipsmall, aspect: 0.6, shape: 'smooth', animate: 'grow' })
@@ -110,6 +110,11 @@ block slides
 			.narrow
 				+chart({ type: 'line', prefix: 'introtooltip', legend: true, title: 'Apples per tree', unit: 'each', series: ['North', { name: 'South', line: 'dashed' }, { name: 'East', line: 'dotted' }, 'West'], rows: perTreeFour })
 
+		section
+			h3 Fill the slide
+			p.small Add #[code class="r-stretch"] and #[code data-chart-fit="fill"] to make a chart as large as the room left on the slide.
+			+chart({ type: 'column', prefix: 'introfill', title: 'Apples picked', unit: 'thousands', rows: picked, axis: true, grid: true, attrs: { class: 'r-stretch', 'data-chart-fit': 'fill' } })
+
 		section.has-light-background(data-background-color="#f3efe9")
 			h3 On an contrasting/inverted background
 			+chart({ type: 'waterfall', prefix: 'introinverted', title: 'The same chart, nothing set', unit: 'thousands of apples', rows: press })
@@ -131,8 +136,11 @@ block slides
 				li: a(href="charts/waterfall.html") Waterfalls
 				li: a(href="charts/donut.html") Donuts
 				li: a(href="charts/scatter.html") Scatter charts
+				li: a(href="charts/diverging.html") Diverging charts
+				li: a(href="charts/candlestick.html") Candlestick charts
 				li: a(href="demo-annotations.html") Annotations
 				li: a(href="demo-tooltips.html") Tooltips
+				li: a(href="demo-patterns.html") Patterns
 				li: a(href="demo-branding.html") Branding
 				li: a(href="demo-white.html") On white
 				li: a(href="demo-appearance.html") With Appearance

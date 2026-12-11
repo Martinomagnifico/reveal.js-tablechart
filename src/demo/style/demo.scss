@@ -35,9 +35,7 @@
 	--tablechart-up-color: #4f9fd0;
 	--tablechart-down-color: #46bda4;
 	--tablechart-total-color: #7d95a6;
-	--tablechart-up-value-color: #051525;
-	--tablechart-down-value-color: #051525;
-	--tablechart-total-value-color: #051525;
+	--tablechart-value-on-light: #051525;
 
 	--r-main-color: var(--demo-ink);
 	--r-heading-color: #ffffff;
@@ -60,9 +58,8 @@
 	// it 3.3:1. This clears AA at 4.9:1 without leaving the family.
 	--tablechart-down-color: #2b7d70;
 	--tablechart-total-color: #9fb3bd;
-	--tablechart-up-value-color: #ffffff;
-	--tablechart-down-value-color: #ffffff;
-	--tablechart-total-value-color: #16323f;
+	--tablechart-value-on-dark: #ffffff;
+	--tablechart-value-on-light: #16323f;
 
 	--r-main-color: var(--demo-ink);
 	--r-heading-color: var(--demo-ink);
@@ -91,7 +88,7 @@
 
 	.hero {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		align-items: center;
 		gap: 1em;
 		margin: 0.6em auto 0;
@@ -101,7 +98,11 @@
 		.tablechart {
 			font-size: 0.4em;
 			aspect-ratio: 1;
+			height: auto;
+			min-width: 0;
 			min-height: 0;
+			box-sizing: border-box;
+			justify-content: flex-start;
 		}
 		
 	}
@@ -148,8 +149,8 @@ a.github-corner {
 		text-align: center;
 	}
 
-	// A chart on its own on a slide is 80% wide, so it fits under the title and text.
-	.slides section > .tablechart,
+	// A chart on its own on a slide is 80% wide, so it fits under the title and text. Not one that stretches.
+	.slides section > .tablechart:not(.r-stretch),
 	.slides section > .plain {
 		max-width: 80%;
 		margin: 0 auto;
@@ -178,6 +179,11 @@ a.github-corner {
 	// a white line at a quarter opacity is nothing at all.
 	border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
 	border-radius: 1rem;
+
+	&[data-chart-fit="fill"] {
+		box-sizing: border-box;
+		justify-content: flex-start;
+	}
 }
 
 
@@ -254,9 +260,8 @@ a.github-corner {
 	--tablechart-up-color: #16323f;
 	--tablechart-down-color: #2b7d70;
 	--tablechart-total-color: #9fb3bd;
-	--tablechart-up-value-color: #f3efe9;
-	--tablechart-down-value-color: #f3efe9;
-	--tablechart-total-value-color: #16323f;
+	--tablechart-value-on-dark: #f3efe9;
+	--tablechart-value-on-light: #16323f;
 	--tablechart-series-color: #16323f;
 	--tablechart-slice-color: #16323f;
 	--tablechart-series-color-end: #5b8aa1;
@@ -289,9 +294,8 @@ a.github-corner {
 	--tablechart-up-color: initial;
 	--tablechart-down-color: initial;
 	--tablechart-total-color: initial;
-	--tablechart-up-value-color: initial;
-	--tablechart-down-value-color: initial;
-	--tablechart-total-value-color: initial;
+	--tablechart-value-on-dark: initial;
+	--tablechart-value-on-light: initial;
 }
 
 
@@ -325,6 +329,7 @@ a.github-corner {
 
 
 .smallgrid {
+	--tablechart-animation-sequence-delay: 0.2s;
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
 	gap: 0.5em;

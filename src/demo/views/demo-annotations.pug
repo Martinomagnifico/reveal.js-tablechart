@@ -7,6 +7,10 @@ append variables
 
 block slides
 	include slides/_data
+	- var branches = [['2', '3'], ['3', '8'], ['4', '12'], ['5', '9'], ['6', '5'], ['7', '2']].map(function (row) { return { label: row[0], value: row[1] }; })
+	- var harvestPrice = [['Elstar', '62', '1.20'], ['Jonagold', '75', '1.05'], ['Braeburn', '48', '1.45'], ['Gala', '55', '1.30'], ['Cox', '35', '1.85'], ['Discovery', '30', '1.75']].map(function (row) { return { label: row[0], values: row.slice(1) }; })
+	- var market = [['Elstar', '24', '1.2'], ['Jonagold', '18', '-0.8'], ['Braeburn', '12', '2.9'], ['Gala', '9', '4.1'], ['Kanzi', '6', '6.3'], ['Granny Smith', '4', '-1.5'], ['Wellant', '3', '3.4'], ['Santana', '2', '0.4'], ['Cox', '7', '-2.2'], ['Boskoop', '11', '-0.3']].map(function (row) { return { label: row[0], values: row.slice(1) }; })
+	- var juiceNotes = [['Q1 2024', '58', ''], ['Q2 2024', '61', ''], ['Q3 2024', '84', 'New apple press'], ['Q4 2024', '90', ''], ['Q1 2025', '88', '']].map(function (row) { return { label: row[0], values: row.slice(1) }; })
 
 	section.title-slide
 		h1.title Tablechart
@@ -59,6 +63,85 @@ block slides
 						span.tablechart-caption A year
 						span +40%
 		p.small.muted Open the console on this slide.
+
+	section
+		h3 Reference line
+		p.small A reference line marks a value, such as a target. #[code data-value] is a number, #[code mean] or #[code median].
+		.split
+			+example({ lines: '1' })
+				+chart({ prefix: 'anref', title: 'Apples picked', unit: 'thousands', rows: picked })
+					.chart-annotations
+						span(data-annotation="reference" data-value="80" data-code="only") Target
+
+	section
+		h3 Mean and median
+		p.small With #[code mean] or #[code median], Tablechart calculates the value. #[code {value}] in the label shows it. #[code data-line="dotted"] gives a dotted line.
+		.split
+			+example()
+				+chart({ prefix: 'anmean', title: 'Apples per tree', unit: 'each', rows: perTree })
+					.chart-annotations
+						span(data-annotation="reference" data-value="mean" data-code="only") Mean: {value}
+						span(data-annotation="reference" data-value="median" data-line="dotted" data-code="only") Median: {value}
+
+	section
+		h3 Categories that are numbers
+		p.small If the names of the categories are numbers, #[code data-name] puts the line among them. Here each name is a number of apples on a branch, and its value is how many branches have that many.
+		.split
+			+example()
+				+chart({ prefix: 'anhisto', title: 'Branches by number of apples', rows: branches })
+					.chart-annotations
+						span(data-annotation="reference" data-name="mean" data-code="only") Mean 4.3
+						span(data-annotation="reference" data-name="median" data-line="dotted" data-code="only") Median 4
+
+	section
+		h3 A line that stays, or one that follows
+		p.small With legend toggles, a line with #[code mean] follows the groups that are on. A line with a number stays. If you turn Eating off, the dashed line moves and the dotted line stays.
+		.split
+			+example()
+				+chart({ type: 'bar', prefix: 'anfollow', legend: 'toggle', title: 'Apples picked per tree', unit: 'kg', series: ['Harvest', { name: 'Use', group: true }], rows: byUse, attrs: { class: 'twogroups' } })
+					.chart-annotations
+						span(data-annotation="reference" data-value="54" data-line="dotted" data-code="only") Mean[ of all]: 54
+						span(data-annotation="reference" data-value="mean" data-code="only") Mean[ of current]: {value}
+
+	section
+		h3 On a scatter chart
+		p.small On a scatter chart, #[code data-value] is on the horizontal axis. With #[code data-axis="y"], the line is horizontal, at a value on the vertical axis.
+		.split
+			+example()
+				+chart({ type: 'scatter', prefix: 'anscatter', title: 'Harvest and price per variety', series: ['Harvest per tree (kg)', 'Price per kg (€)'], rows: harvestPrice })
+					.chart-annotations
+						span(data-annotation="reference" data-value="1.5" data-axis="y" data-code="only") €1.50
+
+	section
+		h3 Quadrant
+		p.small A quadrant divides a scatter chart in four. #[code data-x] and #[code data-y] set where the lines are: a number, #[code mean] or #[code median]. Each name has #[code data-corner].
+		.split
+			+example()
+				+chart({ type: 'scatter', prefix: 'anquadrant', grid: true, title: 'Varieties at the market', series: ['Share of sales (%)', 'Growth (%)'], rows: market })
+					.chart-annotations(data-code="only")
+						span(data-annotation="quadrant" data-x="10" data-y="1")
+							span(data-corner="top left") Rising
+							span(data-corner="top right") Stars
+							span(data-corner="bottom left") Fading
+							span(data-corner="bottom right") Steady
+
+	section
+		h3 Notes
+		p.small A note is a column in the table, with #[code data-note] on its header. Each cell with text is a note at its category. A row without a note has an empty cell.
+		.split
+			+example({ lines: '1' })
+				+chart({ prefix: 'annotes', title: 'Apple juice sold', unit: 'thousands of litres', series: ['Litres', { name: 'Note', attrs: { 'data-note': '', 'data-code': 'only' } }], rows: juiceNotes })
+
+	section
+		h3 Annotations on several lines
+		p.small On a chart with several lines, #[code data-series] sets the line of an annotation. The first line is #[code 1].
+		.split
+			+example()
+				+chart({ type: 'line', prefix: 'anseries', legend: true, title: 'Apples per tree', unit: 'each', series: ['North', 'South'], rows: perTreeTwo })
+					.chart-annotations
+						span(data-annotation="trend" data-series="2" data-years="9" data-code="only")
+							span.tablechart-caption A year
+							span +8%
 
 
 block append scripts

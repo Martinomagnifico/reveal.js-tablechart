@@ -56,6 +56,12 @@ block slides
 				+chart({ type: 'bar', prefix: 'barroundstack', stack: true, title: 'Apples sold', unit: 'thousands', series: ['Farm shop', 'Market'], rows: soldBy, code: 2, attrs: { style: '--tablechart-corner-radius: 6px' } })
 
 	section
+		h3 Colours by group
+		p.small If a column header has #[code data-group], the column has the group of each bar. Each bar gets the colour of its group, and the legend shows the groups.
+		.split
+			+example({ lines: '7' })
+				+chart({ type: 'bar', prefix: 'bargroups', title: 'Apples picked per tree', unit: 'kg', series: ['Picked', { name: 'Use', group: true }], rows: byUse, code: 2 })
+	section
 		h3 Step by step
 		p.small Add #[code data-fragment] to the figure to show one bar per step.
 		.split
@@ -99,7 +105,7 @@ block slides
 
 	section
 		h3 Stacked, piece by piece
-		p.small Add #[code data-fragment] to every cell. The steps go down each column of the table: the bottom layer piece by piece, then the next layer on top.
+		p.small With #[code data-fragment] on every cell, the bottom layer builds piece by piece, then the next layer.
 		.split
 			+example({ lines: '12-13,17-18' })
 				+chart({ type: 'bar', prefix: 'barscells', series: ['Farm shop', 'Market'], stack: true, title: 'Apples sold', unit: 'thousands', rows: soldBy, code: 2, cells: true })

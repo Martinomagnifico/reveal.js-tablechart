@@ -70,6 +70,52 @@
           </div>
         </section>
         <section>
+          <h3>Keyboard and legend</h3>
+          <p class="small">If the plot has focus (with the Tab key), the arrow keys go through the years, and the slide stays. If a name in the legend has focus, Space or Enter turns its line off or on.</p>
+          <div class="narrow">
+            <figure class="tablechart" data-chart="line" data-chart-keys="ttkeys" data-chart-legend="toggle">
+              <figcaption><b>Apples per tree</b><br/><span>each</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>North</th>
+                    <th>South</th>
+                    <th>East</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>2016</th>
+                    <td>41</td>
+                    <td>30</td>
+                    <td>22</td>
+                  </tr>
+                  <tr>
+                    <th>2019</th>
+                    <td>58</td>
+                    <td>39</td>
+                    <td>35</td>
+                  </tr>
+                  <tr>
+                    <th>2022</th>
+                    <td>77</td>
+                    <td>52</td>
+                    <td>41</td>
+                  </tr>
+                  <tr>
+                    <th>2025</th>
+                    <td>105</td>
+                    <td>61</td>
+                    <td>70</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+          </div>
+        </section>
+        <section>
           <h3>Always or never</h3>
           <p class="small">This chart shows all its numbers, so it has no tooltip by default. Add <code>data-chart-tooltip="true"</code> to give it one anyway, or <code>data-chart-tooltip="false"</code> to turn it off.</p>
           <div class="split">
@@ -207,6 +253,64 @@
     --tablechart-tooltip-border: 1px solid #4f9fd0;
     --tablechart-tooltip-radius: 0.6em;
 }</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Crosshair</h3>
+          <p class="small">With <code>data-chart-tooltip="crosshair"</code>, a line or area chart shows a line down through the place you point at, and one across through the nearest point, with its value on the axis.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="line" data-chart-keys="ttcross" data-chart-shape="smooth" data-chart-axis="" data-chart-grid="" data-chart-tooltip="crosshair" data-chart-values="none">
+              <figcaption><b>Rainfall at the orchard</b><br/><span>millimetres</span>
+              </figcaption>
+              <table>
+                <tbody>
+                  <tr>
+                    <th>Jan</th>
+                    <td>84</td>
+                  </tr>
+                  <tr>
+                    <th>Feb</th>
+                    <td>71</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>Mar</th>
+                    <td>76</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>Apr</th>
+                    <td>58</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>May</th>
+                    <td>61</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>Jun</th>
+                    <td>47</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>Jul</th>
+                    <td>39</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>Aug</th>
+                    <td>52</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;line&quot; data-chart-shape=&quot;smooth&quot; data-chart-axis data-chart-grid data-chart-tooltip=&quot;crosshair&quot; data-chart-values=&quot;none&quot;&gt;
+  &lt;figcaption&gt;
+    &lt;b&gt;Rainfall at the orchard&lt;/b&gt;&lt;br&gt;&lt;span&gt;millimetres&lt;/span&gt;
+  &lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;Jan&lt;/th&gt;&lt;td&gt;84&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;Feb&lt;/th&gt;&lt;td&gt;71&lt;/td&gt;&lt;/tr&gt;
+      …
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
           </div>
         </section>
         <section>

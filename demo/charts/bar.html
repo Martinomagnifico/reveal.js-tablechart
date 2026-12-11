@@ -285,6 +285,67 @@
           </div>
         </section>
         <section>
+          <h3>Colours by group</h3>
+          <p class="small">If a column header has <code>data-group</code>, the column has the group of each bar. Each bar gets the colour of its group, and the legend shows the groups.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="bar" data-chart-keys="bargroups">
+              <figcaption><b>Apples picked per tree</b><br/><span>kg</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Picked</th>
+                    <th data-group="">Use</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>Elstar</th>
+                    <td>42</td>
+                    <td>Eating</td>
+                  </tr>
+                  <tr>
+                    <th>Bramley</th>
+                    <td>65</td>
+                    <td>Cooking</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>Jonagold</th>
+                    <td>55</td>
+                    <td>Eating</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>Boskoop</th>
+                    <td>70</td>
+                    <td>Cooking</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>Cox</th>
+                    <td>38</td>
+                    <td>Eating</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="7">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;bar&quot;&gt;
+  &lt;figcaption&gt;
+    &lt;b&gt;Apples picked per tree&lt;/b&gt;&lt;br&gt;&lt;span&gt;kg&lt;/span&gt;
+  &lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Picked&lt;/th&gt;&lt;th data-group&gt;Use&lt;/th&gt;&lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;Elstar&lt;/th&gt;&lt;td&gt;42&lt;/td&gt;&lt;td&gt;Eating&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;Bramley&lt;/th&gt;&lt;td&gt;65&lt;/td&gt;&lt;td&gt;Cooking&lt;/td&gt;&lt;/tr&gt;
+      …
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
+          </div>
+        </section>
+        <section>
           <h3>Step by step</h3>
           <p class="small">Add <code>data-fragment</code> to the figure to show one bar per step.</p>
           <div class="split">
@@ -591,7 +652,7 @@
         </section>
         <section>
           <h3>Stacked, piece by piece</h3>
-          <p class="small">Add <code>data-fragment</code> to every cell. The steps go down each column of the table: the bottom layer piece by piece, then the next layer on top.</p>
+          <p class="small">With <code>data-fragment</code> on every cell, the bottom layer builds piece by piece, then the next layer.</p>
           <div class="split">
             <figure class="tablechart" data-chart="bar" data-chart-keys="barscells" data-chart-stack="">
               <figcaption><b>Apples sold</b><br/><span>thousands</span>

@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <title>Tablechart: Candlestick charts</title>
+    <meta name="author" content="Martijn De Jongh (Martino)">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../dist/reset.css">
+    <link rel="stylesheet" href="../dist/reveal.css">
+    <link rel="stylesheet" href="../dist/theme/black.css">
+    <link rel="stylesheet" href="../plugin/highlight/monokai.css">
+    <link rel="stylesheet" href="../assets/css/demo.css">
+  </head>
+  <body>
+    <div class="reveal"><a class="github-corner" href="https://github.com/martinomagnifico/reveal.js-tablechart" target="blank" title="View source on GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 55 55">
+          <path fill="currentColor" d="M27.5 11.2a16.3 16.3 0 0 0-5.1 31.7c.8.2 1.1-.3 1.1-.7v-2.8c-4.5 1-5.5-2.2-5.5-2.2-.7-1.9-1.8-2.4-1.8-2.4-1.5-1 .1-1 .1-1 1.6.1 2.5 1.7 2.5 1.7 1.5 2.5 3.8 1.8 4.7 1.4.2-1 .6-1.8 1-2.2-3.5-.4-7.3-1.8-7.3-8 0-1.8.6-3.3 1.6-4.4-.1-.5-.7-2.1.2-4.4 0 0 1.4-.4 4.5 1.7a15.6 15.6 0 0 1 8.1 0c3.1-2 4.5-1.7 4.5-1.7.9 2.3.3 4 .2 4.4 1 1 1.6 2.6 1.6 4.3 0 6.3-3.8 7.7-7.4 8 .6.6 1.1 1.6 1.1 3v4.6c0 .4.3.9 1.1.7a16.3 16.3 0 0 0-5.2-31.7"></path>
+        </svg></a>
+      <div class="slides">
+        <section class="title-slide">
+          <h1 class="title">Tablechart</h1>
+          <h3 class="subtitle">for Reveal.js: Candlestick charts</h3>
+        </section>
+        <section>
+          <h3>Candlestick chart</h3>
+          <p class="small">Each row is a candle: the open, the high, the low and the close. The body goes from the open to the close, and the wick from the low to the high. A rising candle is hollow, and a falling one is filled.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="candlestick" data-chart-keys="cdbasic">
+              <figcaption><b>The price of an orchard share</b><br/><span>euro, per day</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Open</th>
+                    <th>High</th>
+                    <th>Low</th>
+                    <th>Close</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th data-short="Mar">2 Mar</th>
+                    <td>24.00</td>
+                    <td>24.55</td>
+                    <td>23.17</td>
+                    <td>23.34</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">3 Mar</th>
+                    <td>23.26</td>
+                    <td>23.94</td>
+                    <td>23.06</td>
+                    <td>23.62</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">4 Mar</th>
+                    <td>23.69</td>
+                    <td>24.42</td>
+                    <td>23.28</td>
+                    <td>24.09</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">5 Mar</th>
+                    <td>24.13</td>
+                    <td>24.76</td>
+                    <td>23.91</td>
+                    <td>24.62</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">6 Mar</th>
+                    <td>24.68</td>
+                    <td>25.03</td>
+                    <td>24.27</td>
+                    <td>25.00</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">9 Mar</th>
+                    <td>24.99</td>
+                    <td>26.11</td>
+                    <td>24.92</td>
+                    <td>25.62</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">10 Mar</th>
+                    <td>25.63</td>
+                    <td>26.68</td>
+                    <td>25.24</td>
+                    <td>26.26</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">11 Mar</th>
+                    <td>26.29</td>
+                    <td>27.45</td>
+                    <td>26.06</td>
+                    <td>26.91</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">12 Mar</th>
+                    <td>26.86</td>
+                    <td>27.57</td>
+                    <td>26.76</td>
+                    <td>27.37</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">13 Mar</th>
+                    <td>27.31</td>
+                    <td>27.49</td>
+                    <td>26.69</td>
+                    <td>27.25</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">16 Mar</th>
+                    <td>27.27</td>
+                    <td>28.16</td>
+                    <td>27.23</td>
+                    <td>27.63</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">17 Mar</th>
+                    <td>27.56</td>
+                    <td>28.00</td>
+                    <td>27.31</td>
+                    <td>27.69</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">18 Mar</th>
+                    <td>27.60</td>
+                    <td>28.25</td>
+                    <td>27.38</td>
+                    <td>28.21</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">19 Mar</th>
+                    <td>28.17</td>
+                    <td>28.99</td>
+                    <td>27.86</td>
+                    <td>28.44</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">20 Mar</th>
+                    <td>28.34</td>
+                    <td>28.51</td>
+                    <td>28.03</td>
+                    <td>28.25</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">23 Mar</th>
+                    <td>28.22</td>
+                    <td>28.54</td>
+                    <td>27.66</td>
+                    <td>28.03</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">24 Mar</th>
+                    <td>27.95</td>
+                    <td>28.84</td>
+                    <td>27.43</td>
+                    <td>28.56</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">25 Mar</th>
+                    <td>28.60</td>
+                    <td>29.14</td>
+                    <td>28.30</td>
+                    <td>28.83</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">26 Mar</th>
+                    <td>28.89</td>
+                    <td>29.79</td>
+                    <td>28.47</td>
+                    <td>29.55</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">27 Mar</th>
+                    <td>29.47</td>
+                    <td>29.85</td>
+                    <td>29.27</td>
+                    <td>29.64</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">30 Mar</th>
+                    <td>29.60</td>
+                    <td>30.59</td>
+                    <td>29.54</td>
+                    <td>30.06</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">31 Mar</th>
+                    <td>30.15</td>
+                    <td>30.40</td>
+                    <td>29.51</td>
+                    <td>29.61</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">1 Apr</th>
+                    <td>29.48</td>
+                    <td>30.35</td>
+                    <td>29.10</td>
+                    <td>30.22</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">2 Apr</th>
+                    <td>30.11</td>
+                    <td>30.46</td>
+                    <td>30.01</td>
+                    <td>30.09</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="5">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;candlestick&quot;&gt;
+  &lt;figcaption&gt;…&lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Open&lt;/th&gt;&lt;th&gt;High&lt;/th&gt;&lt;th&gt;Low&lt;/th&gt;&lt;th&gt;Close&lt;/th&gt;&lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;2 Mar&lt;/th&gt;&lt;td&gt;24.00&lt;/td&gt;&lt;td&gt;24.55&lt;/td&gt;&lt;td&gt;23.17&lt;/td&gt;&lt;td&gt;23.34&lt;/td&gt;&lt;/tr&gt;
+      …
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Axis on the right</h3>
+          <p class="small">A candlestick chart has its numbers along the value axis. <code>data-chart-axis="right"</code> puts them on the right, as in many trading charts. <code>data-chart-grid</code> adds gridlines.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="candlestick" data-chart-keys="cdright" data-chart-axis="right" data-chart-grid="">
+              <figcaption><b>The price of an orchard share</b><br/><span>euro, per day</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Open</th>
+                    <th>High</th>
+                    <th>Low</th>
+                    <th>Close</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th data-short="Mar">2 Mar</th>
+                    <td>24.00</td>
+                    <td>24.55</td>
+                    <td>23.17</td>
+                    <td>23.34</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">3 Mar</th>
+                    <td>23.26</td>
+                    <td>23.94</td>
+                    <td>23.06</td>
+                    <td>23.62</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">4 Mar</th>
+                    <td>23.69</td>
+                    <td>24.42</td>
+                    <td>23.28</td>
+                    <td>24.09</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">5 Mar</th>
+                    <td>24.13</td>
+                    <td>24.76</td>
+                    <td>23.91</td>
+                    <td>24.62</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">6 Mar</th>
+                    <td>24.68</td>
+                    <td>25.03</td>
+                    <td>24.27</td>
+                    <td>25.00</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">9 Mar</th>
+                    <td>24.99</td>
+                    <td>26.11</td>
+                    <td>24.92</td>
+                    <td>25.62</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">10 Mar</th>
+                    <td>25.63</td>
+                    <td>26.68</td>
+                    <td>25.24</td>
+                    <td>26.26</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">11 Mar</th>
+                    <td>26.29</td>
+                    <td>27.45</td>
+                    <td>26.06</td>
+                    <td>26.91</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">12 Mar</th>
+                    <td>26.86</td>
+                    <td>27.57</td>
+                    <td>26.76</td>
+                    <td>27.37</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">13 Mar</th>
+                    <td>27.31</td>
+                    <td>27.49</td>
+                    <td>26.69</td>
+                    <td>27.25</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">16 Mar</th>
+                    <td>27.27</td>
+                    <td>28.16</td>
+                    <td>27.23</td>
+                    <td>27.63</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">17 Mar</th>
+                    <td>27.56</td>
+                    <td>28.00</td>
+                    <td>27.31</td>
+                    <td>27.69</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">18 Mar</th>
+                    <td>27.60</td>
+                    <td>28.25</td>
+                    <td>27.38</td>
+                    <td>28.21</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">19 Mar</th>
+                    <td>28.17</td>
+                    <td>28.99</td>
+                    <td>27.86</td>
+                    <td>28.44</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">20 Mar</th>
+                    <td>28.34</td>
+                    <td>28.51</td>
+                    <td>28.03</td>
+                    <td>28.25</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">23 Mar</th>
+                    <td>28.22</td>
+                    <td>28.54</td>
+                    <td>27.66</td>
+                    <td>28.03</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">24 Mar</th>
+                    <td>27.95</td>
+                    <td>28.84</td>
+                    <td>27.43</td>
+                    <td>28.56</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">25 Mar</th>
+                    <td>28.60</td>
+                    <td>29.14</td>
+                    <td>28.30</td>
+                    <td>28.83</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">26 Mar</th>
+                    <td>28.89</td>
+                    <td>29.79</td>
+                    <td>28.47</td>
+                    <td>29.55</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">27 Mar</th>
+                    <td>29.47</td>
+                    <td>29.85</td>
+                    <td>29.27</td>
+                    <td>29.64</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">30 Mar</th>
+                    <td>29.60</td>
+                    <td>30.59</td>
+                    <td>29.54</td>
+                    <td>30.06</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">31 Mar</th>
+                    <td>30.15</td>
+                    <td>30.40</td>
+                    <td>29.51</td>
+                    <td>29.61</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">1 Apr</th>
+                    <td>29.48</td>
+                    <td>30.35</td>
+                    <td>29.10</td>
+                    <td>30.22</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">2 Apr</th>
+                    <td>30.11</td>
+                    <td>30.46</td>
+                    <td>30.01</td>
+                    <td>30.09</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;candlestick&quot; data-chart-axis=&quot;right&quot; data-chart-grid&gt;
+  &lt;figcaption&gt;…&lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Open&lt;/th&gt;&lt;th&gt;High&lt;/th&gt;&lt;th&gt;Low&lt;/th&gt;&lt;th&gt;Close&lt;/th&gt;&lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;2 Mar&lt;/th&gt;&lt;td&gt;24.00&lt;/td&gt;&lt;td&gt;24.55&lt;/td&gt;&lt;td&gt;23.17&lt;/td&gt;&lt;td&gt;23.34&lt;/td&gt;&lt;/tr&gt;
+      …
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Many rows</h3>
+          <p class="small">A candle needs at least 4 pixels. If the candles do not all fit, the chart shows the last ones, and a line under it says so. The table still has all rows. With <code>data-short</code>, a month is shown once under the chart.</p>
+          <div class="narrow">
+            <figure class="tablechart" data-chart="candlestick" data-chart-keys="cdmany" data-chart-axis="right" data-chart-grid="">
+              <figcaption><b>Half a year of an orchard share</b><br/><span>euro, per day</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Open</th>
+                    <th>High</th>
+                    <th>Low</th>
+                    <th>Close</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th data-short="Mar">2 Mar</th>
+                    <td>24.00</td>
+                    <td>24.27</td>
+                    <td>23.16</td>
+                    <td>23.34</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">3 Mar</th>
+                    <td>23.21</td>
+                    <td>24.00</td>
+                    <td>22.90</td>
+                    <td>23.75</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">4 Mar</th>
+                    <td>23.74</td>
+                    <td>23.91</td>
+                    <td>23.61</td>
+                    <td>23.75</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">5 Mar</th>
+                    <td>23.81</td>
+                    <td>24.04</td>
+                    <td>23.00</td>
+                    <td>23.35</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">6 Mar</th>
+                    <td>23.45</td>
+                    <td>23.50</td>
+                    <td>23.19</td>
+                    <td>23.32</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">9 Mar</th>
+                    <td>23.39</td>
+                    <td>23.90</td>
+                    <td>23.11</td>
+                    <td>23.57</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">10 Mar</th>
+                    <td>23.49</td>
+                    <td>23.96</td>
+                    <td>23.25</td>
+                    <td>23.26</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">11 Mar</th>
+                    <td>23.17</td>
+                    <td>23.74</td>
+                    <td>23.16</td>
+                    <td>23.32</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">12 Mar</th>
+                    <td>23.28</td>
+                    <td>24.18</td>
+                    <td>23.22</td>
+                    <td>23.86</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">13 Mar</th>
+                    <td>23.90</td>
+                    <td>24.78</td>
+                    <td>23.36</td>
+                    <td>24.58</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">16 Mar</th>
+                    <td>24.44</td>
+                    <td>25.27</td>
+                    <td>23.87</td>
+                    <td>24.78</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">17 Mar</th>
+                    <td>24.72</td>
+                    <td>25.20</td>
+                    <td>23.73</td>
+                    <td>24.30</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">18 Mar</th>
+                    <td>24.37</td>
+                    <td>25.59</td>
+                    <td>24.11</td>
+                    <td>25.11</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">19 Mar</th>
+                    <td>25.03</td>
+                    <td>25.25</td>
+                    <td>24.46</td>
+                    <td>25.24</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">20 Mar</th>
+                    <td>25.34</td>
+                    <td>25.86</td>
+                    <td>25.17</td>
+                    <td>25.17</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">23 Mar</th>
+                    <td>25.22</td>
+                    <td>26.22</td>
+                    <td>24.81</td>
+                    <td>25.90</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">24 Mar</th>
+                    <td>25.90</td>
+                    <td>26.69</td>
+                    <td>25.34</td>
+                    <td>26.43</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">25 Mar</th>
+                    <td>26.58</td>
+                    <td>27.07</td>
+                    <td>26.22</td>
+                    <td>26.52</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">26 Mar</th>
+                    <td>26.44</td>
+                    <td>26.47</td>
+                    <td>25.35</td>
+                    <td>25.85</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">27 Mar</th>
+                    <td>25.73</td>
+                    <td>26.06</td>
+                    <td>25.34</td>
+                    <td>25.56</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">30 Mar</th>
+                    <td>25.56</td>
+                    <td>25.78</td>
+                    <td>24.94</td>
+                    <td>25.05</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">31 Mar</th>
+                    <td>25.07</td>
+                    <td>25.74</td>
+                    <td>25.01</td>
+                    <td>25.18</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">1 Apr</th>
+                    <td>25.32</td>
+                    <td>26.52</td>
+                    <td>24.99</td>
+                    <td>26.06</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">2 Apr</th>
+                    <td>26.02</td>
+                    <td>26.95</td>
+                    <td>25.72</td>
+                    <td>26.57</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">3 Apr</th>
+                    <td>26.51</td>
+                    <td>26.75</td>
+                    <td>25.93</td>
+                    <td>26.60</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">6 Apr</th>
+                    <td>26.62</td>
+                    <td>27.32</td>
+                    <td>26.52</td>
+                    <td>27.23</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">7 Apr</th>
+                    <td>27.37</td>
+                    <td>27.85</td>
+                    <td>26.88</td>
+                    <td>27.68</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">8 Apr</th>
+                    <td>27.64</td>
+                    <td>28.50</td>
+                    <td>27.34</td>
+                    <td>28.21</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">9 Apr</th>
+                    <td>28.13</td>
+                    <td>28.61</td>
+                    <td>27.09</td>
+                    <td>27.62</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">10 Apr</th>
+                    <td>27.54</td>
+                    <td>28.15</td>
+                    <td>27.03</td>
+                    <td>27.95</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">13 Apr</th>
+                    <td>27.93</td>
+                    <td>27.94</td>
+                    <td>27.25</td>
+                    <td>27.27</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">14 Apr</th>
+                    <td>27.29</td>
+                    <td>27.77</td>
+                    <td>26.85</td>
+                    <td>27.04</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">15 Apr</th>
+                    <td>27.08</td>
+                    <td>28.11</td>
+                    <td>26.63</td>
+                    <td>27.81</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">16 Apr</th>
+                    <td>27.71</td>
+                    <td>28.27</td>
+                    <td>27.57</td>
+                    <td>27.97</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">17 Apr</th>
+                    <td>27.90</td>
+                    <td>28.31</td>
+                    <td>27.63</td>
+                    <td>27.94</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">20 Apr</th>
+                    <td>27.88</td>
+                    <td>28.21</td>
+                    <td>27.81</td>
+                    <td>27.91</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">21 Apr</th>
+                    <td>27.95</td>
+                    <td>28.73</td>
+                    <td>27.61</td>
+                    <td>28.43</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">22 Apr</th>
+                    <td>28.35</td>
+                    <td>29.00</td>
+                    <td>28.28</td>
+                    <td>28.77</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">23 Apr</th>
+                    <td>28.79</td>
+                    <td>28.91</td>
+                    <td>28.37</td>
+                    <td>28.68</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">24 Apr</th>
+                    <td>28.80</td>
+                    <td>28.90</td>
+                    <td>28.19</td>
+                    <td>28.70</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">27 Apr</th>
+                    <td>28.80</td>
+                    <td>29.30</td>
+                    <td>28.63</td>
+                    <td>29.16</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">28 Apr</th>
+                    <td>29.08</td>
+                    <td>29.63</td>
+                    <td>28.44</td>
+                    <td>28.85</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">29 Apr</th>
+                    <td>28.87</td>
+                    <td>29.18</td>
+                    <td>28.54</td>
+                    <td>28.81</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">30 Apr</th>
+                    <td>28.88</td>
+                    <td>29.35</td>
+                    <td>27.77</td>
+                    <td>28.24</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">1 May</th>
+                    <td>28.10</td>
+                    <td>28.83</td>
+                    <td>27.73</td>
+                    <td>28.54</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">4 May</th>
+                    <td>28.39</td>
+                    <td>29.50</td>
+                    <td>27.85</td>
+                    <td>28.91</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">5 May</th>
+                    <td>28.84</td>
+                    <td>29.06</td>
+                    <td>28.13</td>
+                    <td>28.41</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">6 May</th>
+                    <td>28.56</td>
+                    <td>29.24</td>
+                    <td>28.45</td>
+                    <td>28.96</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">7 May</th>
+                    <td>28.98</td>
+                    <td>29.76</td>
+                    <td>28.79</td>
+                    <td>29.17</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">8 May</th>
+                    <td>29.04</td>
+                    <td>29.62</td>
+                    <td>28.53</td>
+                    <td>29.03</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">11 May</th>
+                    <td>28.91</td>
+                    <td>29.49</td>
+                    <td>28.39</td>
+                    <td>29.06</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">12 May</th>
+                    <td>29.06</td>
+                    <td>29.17</td>
+                    <td>28.36</td>
+                    <td>28.91</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">13 May</th>
+                    <td>28.96</td>
+                    <td>29.29</td>
+                    <td>28.29</td>
+                    <td>28.49</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">14 May</th>
+                    <td>28.53</td>
+                    <td>29.07</td>
+                    <td>28.20</td>
+                    <td>29.05</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">15 May</th>
+                    <td>29.16</td>
+                    <td>30.10</td>
+                    <td>29.07</td>
+                    <td>29.64</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">18 May</th>
+                    <td>29.55</td>
+                    <td>30.40</td>
+                    <td>29.49</td>
+                    <td>29.94</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">19 May</th>
+                    <td>30.00</td>
+                    <td>30.76</td>
+                    <td>29.80</td>
+                    <td>30.53</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">20 May</th>
+                    <td>30.53</td>
+                    <td>30.58</td>
+                    <td>29.83</td>
+                    <td>30.15</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">21 May</th>
+                    <td>30.23</td>
+                    <td>31.27</td>
+                    <td>29.66</td>
+                    <td>30.95</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">22 May</th>
+                    <td>31.07</td>
+                    <td>31.61</td>
+                    <td>30.65</td>
+                    <td>30.93</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">25 May</th>
+                    <td>30.98</td>
+                    <td>31.80</td>
+                    <td>30.89</td>
+                    <td>31.29</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">26 May</th>
+                    <td>31.41</td>
+                    <td>31.60</td>
+                    <td>30.18</td>
+                    <td>30.77</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">27 May</th>
+                    <td>30.83</td>
+                    <td>31.95</td>
+                    <td>30.83</td>
+                    <td>31.48</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">28 May</th>
+                    <td>31.33</td>
+                    <td>31.39</td>
+                    <td>31.03</td>
+                    <td>31.39</td>
+                  </tr>
+                  <tr>
+                    <th data-short="May">29 May</th>
+                    <td>31.41</td>
+                    <td>31.76</td>
+                    <td>31.26</td>
+                    <td>31.47</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">1 Jun</th>
+                    <td>31.38</td>
+                    <td>31.90</td>
+                    <td>31.35</td>
+                    <td>31.84</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">2 Jun</th>
+                    <td>31.96</td>
+                    <td>32.51</td>
+                    <td>31.65</td>
+                    <td>31.86</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">3 Jun</th>
+                    <td>31.82</td>
+                    <td>32.57</td>
+                    <td>31.53</td>
+                    <td>32.41</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">4 Jun</th>
+                    <td>32.38</td>
+                    <td>32.96</td>
+                    <td>31.76</td>
+                    <td>32.13</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">5 Jun</th>
+                    <td>32.02</td>
+                    <td>32.50</td>
+                    <td>31.63</td>
+                    <td>32.12</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">8 Jun</th>
+                    <td>32.00</td>
+                    <td>32.08</td>
+                    <td>31.47</td>
+                    <td>31.53</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">9 Jun</th>
+                    <td>31.63</td>
+                    <td>31.94</td>
+                    <td>31.33</td>
+                    <td>31.93</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">10 Jun</th>
+                    <td>31.89</td>
+                    <td>32.66</td>
+                    <td>31.83</td>
+                    <td>32.09</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">11 Jun</th>
+                    <td>32.16</td>
+                    <td>33.21</td>
+                    <td>31.82</td>
+                    <td>32.72</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">12 Jun</th>
+                    <td>32.60</td>
+                    <td>33.19</td>
+                    <td>32.13</td>
+                    <td>32.52</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">15 Jun</th>
+                    <td>32.60</td>
+                    <td>33.03</td>
+                    <td>32.38</td>
+                    <td>32.86</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">16 Jun</th>
+                    <td>33.00</td>
+                    <td>33.56</td>
+                    <td>32.70</td>
+                    <td>33.21</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">17 Jun</th>
+                    <td>33.21</td>
+                    <td>33.71</td>
+                    <td>32.98</td>
+                    <td>33.53</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">18 Jun</th>
+                    <td>33.62</td>
+                    <td>33.90</td>
+                    <td>32.72</td>
+                    <td>33.09</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">19 Jun</th>
+                    <td>33.16</td>
+                    <td>33.77</td>
+                    <td>32.96</td>
+                    <td>33.31</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">22 Jun</th>
+                    <td>33.30</td>
+                    <td>34.04</td>
+                    <td>33.22</td>
+                    <td>33.96</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">23 Jun</th>
+                    <td>33.95</td>
+                    <td>34.47</td>
+                    <td>33.70</td>
+                    <td>33.98</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">24 Jun</th>
+                    <td>33.97</td>
+                    <td>34.74</td>
+                    <td>33.46</td>
+                    <td>34.29</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">25 Jun</th>
+                    <td>34.16</td>
+                    <td>34.71</td>
+                    <td>33.82</td>
+                    <td>33.96</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">26 Jun</th>
+                    <td>33.89</td>
+                    <td>34.40</td>
+                    <td>33.29</td>
+                    <td>33.33</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">29 Jun</th>
+                    <td>33.42</td>
+                    <td>33.68</td>
+                    <td>32.91</td>
+                    <td>33.31</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jun">30 Jun</th>
+                    <td>33.16</td>
+                    <td>34.04</td>
+                    <td>33.12</td>
+                    <td>33.80</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">1 Jul</th>
+                    <td>33.76</td>
+                    <td>33.89</td>
+                    <td>33.34</td>
+                    <td>33.85</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">2 Jul</th>
+                    <td>33.78</td>
+                    <td>34.18</td>
+                    <td>33.20</td>
+                    <td>33.71</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">3 Jul</th>
+                    <td>33.76</td>
+                    <td>34.23</td>
+                    <td>33.04</td>
+                    <td>33.62</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">6 Jul</th>
+                    <td>33.69</td>
+                    <td>33.79</td>
+                    <td>33.20</td>
+                    <td>33.21</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">7 Jul</th>
+                    <td>33.08</td>
+                    <td>33.14</td>
+                    <td>31.87</td>
+                    <td>32.43</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">8 Jul</th>
+                    <td>32.48</td>
+                    <td>32.99</td>
+                    <td>32.10</td>
+                    <td>32.82</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">9 Jul</th>
+                    <td>32.68</td>
+                    <td>33.55</td>
+                    <td>32.22</td>
+                    <td>33.40</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">10 Jul</th>
+                    <td>33.49</td>
+                    <td>34.41</td>
+                    <td>33.24</td>
+                    <td>33.93</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">13 Jul</th>
+                    <td>33.86</td>
+                    <td>34.86</td>
+                    <td>33.82</td>
+                    <td>34.47</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">14 Jul</th>
+                    <td>34.41</td>
+                    <td>35.02</td>
+                    <td>34.14</td>
+                    <td>34.99</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">15 Jul</th>
+                    <td>35.10</td>
+                    <td>36.12</td>
+                    <td>34.73</td>
+                    <td>35.55</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">16 Jul</th>
+                    <td>35.47</td>
+                    <td>35.97</td>
+                    <td>35.21</td>
+                    <td>35.93</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">17 Jul</th>
+                    <td>35.99</td>
+                    <td>36.95</td>
+                    <td>35.82</td>
+                    <td>36.36</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">20 Jul</th>
+                    <td>36.33</td>
+                    <td>36.86</td>
+                    <td>35.86</td>
+                    <td>36.01</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">21 Jul</th>
+                    <td>36.10</td>
+                    <td>36.79</td>
+                    <td>35.51</td>
+                    <td>36.74</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">22 Jul</th>
+                    <td>36.61</td>
+                    <td>36.97</td>
+                    <td>36.55</td>
+                    <td>36.72</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">23 Jul</th>
+                    <td>36.62</td>
+                    <td>37.30</td>
+                    <td>36.36</td>
+                    <td>36.98</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">24 Jul</th>
+                    <td>37.01</td>
+                    <td>37.90</td>
+                    <td>36.44</td>
+                    <td>37.44</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">27 Jul</th>
+                    <td>37.37</td>
+                    <td>37.65</td>
+                    <td>37.35</td>
+                    <td>37.49</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">28 Jul</th>
+                    <td>37.56</td>
+                    <td>38.57</td>
+                    <td>37.47</td>
+                    <td>38.18</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">29 Jul</th>
+                    <td>38.08</td>
+                    <td>38.55</td>
+                    <td>37.78</td>
+                    <td>38.33</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">30 Jul</th>
+                    <td>38.38</td>
+                    <td>39.12</td>
+                    <td>37.80</td>
+                    <td>38.60</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Jul">31 Jul</th>
+                    <td>38.46</td>
+                    <td>38.65</td>
+                    <td>38.29</td>
+                    <td>38.39</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">3 Aug</th>
+                    <td>38.35</td>
+                    <td>38.43</td>
+                    <td>37.88</td>
+                    <td>38.17</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">4 Aug</th>
+                    <td>38.29</td>
+                    <td>38.50</td>
+                    <td>37.75</td>
+                    <td>38.18</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">5 Aug</th>
+                    <td>38.05</td>
+                    <td>39.05</td>
+                    <td>37.64</td>
+                    <td>38.60</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">6 Aug</th>
+                    <td>38.57</td>
+                    <td>38.86</td>
+                    <td>37.47</td>
+                    <td>38.02</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">7 Aug</th>
+                    <td>37.94</td>
+                    <td>38.79</td>
+                    <td>37.48</td>
+                    <td>38.28</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">10 Aug</th>
+                    <td>38.33</td>
+                    <td>39.52</td>
+                    <td>37.92</td>
+                    <td>39.00</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">11 Aug</th>
+                    <td>38.96</td>
+                    <td>39.78</td>
+                    <td>38.42</td>
+                    <td>39.20</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">12 Aug</th>
+                    <td>39.15</td>
+                    <td>39.33</td>
+                    <td>38.73</td>
+                    <td>38.88</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">13 Aug</th>
+                    <td>38.74</td>
+                    <td>39.30</td>
+                    <td>37.82</td>
+                    <td>38.17</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">14 Aug</th>
+                    <td>38.25</td>
+                    <td>39.20</td>
+                    <td>38.17</td>
+                    <td>38.86</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">17 Aug</th>
+                    <td>38.77</td>
+                    <td>39.19</td>
+                    <td>38.42</td>
+                    <td>38.62</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">18 Aug</th>
+                    <td>38.73</td>
+                    <td>39.01</td>
+                    <td>38.52</td>
+                    <td>38.69</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">19 Aug</th>
+                    <td>38.76</td>
+                    <td>39.72</td>
+                    <td>38.46</td>
+                    <td>39.44</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">20 Aug</th>
+                    <td>39.36</td>
+                    <td>39.66</td>
+                    <td>39.06</td>
+                    <td>39.25</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">21 Aug</th>
+                    <td>39.22</td>
+                    <td>39.58</td>
+                    <td>39.11</td>
+                    <td>39.32</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Aug">24 Aug</th>
+                    <td>39.22</td>
+                    <td>39.71</td>
+                    <td>38.94</td>
+                    <td>39.66</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+          </div>
+        </section>
+        <section>
+          <h3>Crosshair</h3>
+          <p class="small">With <code>data-chart-tooltip="crosshair"</code>, a line goes down through the candle you point at. Near the open, high, low or close, the line across goes to that value.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="candlestick" data-chart-keys="cdcross" data-chart-axis="right" data-chart-grid="" data-chart-tooltip="crosshair">
+              <figcaption><b>The price of an orchard share</b><br/><span>euro, per day</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Open</th>
+                    <th>High</th>
+                    <th>Low</th>
+                    <th>Close</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th data-short="Mar">2 Mar</th>
+                    <td>24.00</td>
+                    <td>24.55</td>
+                    <td>23.17</td>
+                    <td>23.34</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">3 Mar</th>
+                    <td>23.26</td>
+                    <td>23.94</td>
+                    <td>23.06</td>
+                    <td>23.62</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">4 Mar</th>
+                    <td>23.69</td>
+                    <td>24.42</td>
+                    <td>23.28</td>
+                    <td>24.09</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">5 Mar</th>
+                    <td>24.13</td>
+                    <td>24.76</td>
+                    <td>23.91</td>
+                    <td>24.62</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">6 Mar</th>
+                    <td>24.68</td>
+                    <td>25.03</td>
+                    <td>24.27</td>
+                    <td>25.00</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">9 Mar</th>
+                    <td>24.99</td>
+                    <td>26.11</td>
+                    <td>24.92</td>
+                    <td>25.62</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">10 Mar</th>
+                    <td>25.63</td>
+                    <td>26.68</td>
+                    <td>25.24</td>
+                    <td>26.26</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">11 Mar</th>
+                    <td>26.29</td>
+                    <td>27.45</td>
+                    <td>26.06</td>
+                    <td>26.91</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">12 Mar</th>
+                    <td>26.86</td>
+                    <td>27.57</td>
+                    <td>26.76</td>
+                    <td>27.37</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">13 Mar</th>
+                    <td>27.31</td>
+                    <td>27.49</td>
+                    <td>26.69</td>
+                    <td>27.25</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">16 Mar</th>
+                    <td>27.27</td>
+                    <td>28.16</td>
+                    <td>27.23</td>
+                    <td>27.63</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">17 Mar</th>
+                    <td>27.56</td>
+                    <td>28.00</td>
+                    <td>27.31</td>
+                    <td>27.69</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">18 Mar</th>
+                    <td>27.60</td>
+                    <td>28.25</td>
+                    <td>27.38</td>
+                    <td>28.21</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">19 Mar</th>
+                    <td>28.17</td>
+                    <td>28.99</td>
+                    <td>27.86</td>
+                    <td>28.44</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">20 Mar</th>
+                    <td>28.34</td>
+                    <td>28.51</td>
+                    <td>28.03</td>
+                    <td>28.25</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">23 Mar</th>
+                    <td>28.22</td>
+                    <td>28.54</td>
+                    <td>27.66</td>
+                    <td>28.03</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">24 Mar</th>
+                    <td>27.95</td>
+                    <td>28.84</td>
+                    <td>27.43</td>
+                    <td>28.56</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">25 Mar</th>
+                    <td>28.60</td>
+                    <td>29.14</td>
+                    <td>28.30</td>
+                    <td>28.83</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">26 Mar</th>
+                    <td>28.89</td>
+                    <td>29.79</td>
+                    <td>28.47</td>
+                    <td>29.55</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">27 Mar</th>
+                    <td>29.47</td>
+                    <td>29.85</td>
+                    <td>29.27</td>
+                    <td>29.64</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">30 Mar</th>
+                    <td>29.60</td>
+                    <td>30.59</td>
+                    <td>29.54</td>
+                    <td>30.06</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Mar">31 Mar</th>
+                    <td>30.15</td>
+                    <td>30.40</td>
+                    <td>29.51</td>
+                    <td>29.61</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">1 Apr</th>
+                    <td>29.48</td>
+                    <td>30.35</td>
+                    <td>29.10</td>
+                    <td>30.22</td>
+                  </tr>
+                  <tr>
+                    <th data-short="Apr">2 Apr</th>
+                    <td>30.11</td>
+                    <td>30.46</td>
+                    <td>30.01</td>
+                    <td>30.09</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;candlestick&quot; data-chart-axis=&quot;right&quot; data-chart-grid data-chart-tooltip=&quot;crosshair&quot;&gt;
+  &lt;figcaption&gt;…&lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Open&lt;/th&gt;&lt;th&gt;High&lt;/th&gt;&lt;th&gt;Low&lt;/th&gt;&lt;th&gt;Close&lt;/th&gt;&lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;2 Mar&lt;/th&gt;&lt;td&gt;24.00&lt;/td&gt;&lt;td&gt;24.55&lt;/td&gt;&lt;td&gt;23.17&lt;/td&gt;&lt;td&gt;23.34&lt;/td&gt;&lt;/tr&gt;
+      …
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Colours</h3>
+          <p class="small">By default, rising and falling candles have one colour, and the hollow and filled bodies set them apart. These variables set other colours.</p>
+          <div class="split">
+            <div class="greenred">
+              <figure class="tablechart" data-chart="candlestick" data-chart-keys="cdcolours">
+                <figcaption><b>The price of an orchard share</b><br/><span>euro, per day</span>
+                </figcaption>
+                <table>
+                  <thead>
+                    <tr>
+                      <th></th>
+                      <th>Open</th>
+                      <th>High</th>
+                      <th>Low</th>
+                      <th>Close</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th data-short="Mar">2 Mar</th>
+                      <td>24.00</td>
+                      <td>24.55</td>
+                      <td>23.17</td>
+                      <td>23.34</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">3 Mar</th>
+                      <td>23.26</td>
+                      <td>23.94</td>
+                      <td>23.06</td>
+                      <td>23.62</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">4 Mar</th>
+                      <td>23.69</td>
+                      <td>24.42</td>
+                      <td>23.28</td>
+                      <td>24.09</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">5 Mar</th>
+                      <td>24.13</td>
+                      <td>24.76</td>
+                      <td>23.91</td>
+                      <td>24.62</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">6 Mar</th>
+                      <td>24.68</td>
+                      <td>25.03</td>
+                      <td>24.27</td>
+                      <td>25.00</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">9 Mar</th>
+                      <td>24.99</td>
+                      <td>26.11</td>
+                      <td>24.92</td>
+                      <td>25.62</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">10 Mar</th>
+                      <td>25.63</td>
+                      <td>26.68</td>
+                      <td>25.24</td>
+                      <td>26.26</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">11 Mar</th>
+                      <td>26.29</td>
+                      <td>27.45</td>
+                      <td>26.06</td>
+                      <td>26.91</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">12 Mar</th>
+                      <td>26.86</td>
+                      <td>27.57</td>
+                      <td>26.76</td>
+                      <td>27.37</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">13 Mar</th>
+                      <td>27.31</td>
+                      <td>27.49</td>
+                      <td>26.69</td>
+                      <td>27.25</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">16 Mar</th>
+                      <td>27.27</td>
+                      <td>28.16</td>
+                      <td>27.23</td>
+                      <td>27.63</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">17 Mar</th>
+                      <td>27.56</td>
+                      <td>28.00</td>
+                      <td>27.31</td>
+                      <td>27.69</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">18 Mar</th>
+                      <td>27.60</td>
+                      <td>28.25</td>
+                      <td>27.38</td>
+                      <td>28.21</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">19 Mar</th>
+                      <td>28.17</td>
+                      <td>28.99</td>
+                      <td>27.86</td>
+                      <td>28.44</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">20 Mar</th>
+                      <td>28.34</td>
+                      <td>28.51</td>
+                      <td>28.03</td>
+                      <td>28.25</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">23 Mar</th>
+                      <td>28.22</td>
+                      <td>28.54</td>
+                      <td>27.66</td>
+                      <td>28.03</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">24 Mar</th>
+                      <td>27.95</td>
+                      <td>28.84</td>
+                      <td>27.43</td>
+                      <td>28.56</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">25 Mar</th>
+                      <td>28.60</td>
+                      <td>29.14</td>
+                      <td>28.30</td>
+                      <td>28.83</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">26 Mar</th>
+                      <td>28.89</td>
+                      <td>29.79</td>
+                      <td>28.47</td>
+                      <td>29.55</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">27 Mar</th>
+                      <td>29.47</td>
+                      <td>29.85</td>
+                      <td>29.27</td>
+                      <td>29.64</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">30 Mar</th>
+                      <td>29.60</td>
+                      <td>30.59</td>
+                      <td>29.54</td>
+                      <td>30.06</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Mar">31 Mar</th>
+                      <td>30.15</td>
+                      <td>30.40</td>
+                      <td>29.51</td>
+                      <td>29.61</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Apr">1 Apr</th>
+                      <td>29.48</td>
+                      <td>30.35</td>
+                      <td>29.10</td>
+                      <td>30.22</td>
+                    </tr>
+                    <tr>
+                      <th data-short="Apr">2 Apr</th>
+                      <td>30.11</td>
+                      <td>30.46</td>
+                      <td>30.01</td>
+                      <td>30.09</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </figure>
+            </div><style>.greenred{--tablechart-candle-up-color:#3f9d63;--tablechart-candle-down-color:#d0564a;--tablechart-candle-up-fill:#3f9d63}</style>
+            <pre><code class="css" data-trim="data-trim" data-line-numbers="2-4">.greenred {
+    --tablechart-candle-up-color: #3f9d63;
+    --tablechart-candle-down-color: #d0564a;
+    --tablechart-candle-up-fill: #3f9d63;
+}</code></pre>
+          </div>
+        </section>
+        <section>
+          <h4>That’s it!</h4>
+          <p class="small">For more about candlestick charts, see the <a href="https://martinomagnifico.github.io/tablechart/types/candlestick.html">Tablechart documentation</a>.</p>
+        </section>
+      </div>
+    </div>
+    <script src="../dist/reveal.js"></script>
+    <script src="../plugin/highlight/highlight.js"></script>
+    <script src="../plugin/tablechart/tablechart.js"></script>
+    <script>
+      Reveal.initialize({
+      	margin: 0.1, maxScale: 1.8, width: 1080, height: 700,
+      	center: true, controlsTutorial: false,
+      	plugins: [ Tablechart, RevealHighlight ]
+      });
+    </script>
+  </body>
+</html>

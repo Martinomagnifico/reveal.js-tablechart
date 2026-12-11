@@ -416,6 +416,204 @@
           </div>
         </section>
         <section>
+          <h3>Legend at the top</h3>
+          <p class="small">With <code>data-chart-legend-place="top"</code>, the legend goes between the title and the chart.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="line" data-chart-keys="linelegendtop" data-chart-legend="" data-chart-legend-place="top">
+              <figcaption><b>Apples per tree</b><br/><span>each</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>North</th>
+                    <th>South</th>
+                    <th>East</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>2016</th>
+                    <td>41</td>
+                    <td>30</td>
+                    <td>22</td>
+                  </tr>
+                  <tr>
+                    <th>2019</th>
+                    <td>58</td>
+                    <td>39</td>
+                    <td>35</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>2022</th>
+                    <td>77</td>
+                    <td>52</td>
+                    <td>41</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>2025</th>
+                    <td>105</td>
+                    <td>61</td>
+                    <td>70</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;line&quot; data-chart-legend data-chart-legend-place=&quot;top&quot;&gt;
+  &lt;figcaption&gt;
+    &lt;b&gt;Apples per tree&lt;/b&gt;&lt;br&gt;&lt;span&gt;each&lt;/span&gt;
+  &lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;
+        &lt;th&gt;&lt;/th&gt;
+        &lt;th&gt;North&lt;/th&gt;
+        &lt;th&gt;South&lt;/th&gt;
+        &lt;th&gt;East&lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;2016&lt;/th&gt;&lt;td&gt;41&lt;/td&gt;&lt;td&gt;30&lt;/td&gt;&lt;td&gt;22&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;2019&lt;/th&gt;&lt;td&gt;58&lt;/td&gt;&lt;td&gt;39&lt;/td&gt;&lt;td&gt;35&lt;/td&gt;&lt;/tr&gt;
+      …
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Legend inside the chart</h3>
+          <p class="small">With <code>data-chart-legend-place="inside"</code>, the legend goes in a corner of the chart where it touches no line, number or label.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="line" data-chart-keys="linelegendin" data-chart-legend="" data-chart-grid="" data-chart-legend-place="inside">
+              <figcaption><b>Apples per tree</b><br/><span>each</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>North</th>
+                    <th>South</th>
+                    <th>East</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>2016</th>
+                    <td>41</td>
+                    <td>30</td>
+                    <td>22</td>
+                  </tr>
+                  <tr>
+                    <th>2019</th>
+                    <td>58</td>
+                    <td>39</td>
+                    <td>35</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>2022</th>
+                    <td>77</td>
+                    <td>52</td>
+                    <td>41</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>2025</th>
+                    <td>105</td>
+                    <td>61</td>
+                    <td>70</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;line&quot; data-chart-legend data-chart-grid data-chart-legend-place=&quot;inside&quot;&gt;
+  &lt;figcaption&gt;
+    &lt;b&gt;Apples per tree&lt;/b&gt;&lt;br&gt;&lt;span&gt;each&lt;/span&gt;
+  &lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;
+        &lt;th&gt;&lt;/th&gt;
+        &lt;th&gt;North&lt;/th&gt;
+        &lt;th&gt;South&lt;/th&gt;
+        &lt;th&gt;East&lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;2016&lt;/th&gt;&lt;td&gt;41&lt;/td&gt;&lt;td&gt;30&lt;/td&gt;&lt;td&gt;22&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;2019&lt;/th&gt;&lt;td&gt;58&lt;/td&gt;&lt;td&gt;39&lt;/td&gt;&lt;td&gt;35&lt;/td&gt;&lt;/tr&gt;
+      …
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Turn lines off and on</h3>
+          <p class="small">With <code>data-chart-legend="toggle"</code>, each name in the legend is a button. If you click a name, its line goes, and the scale fits the lines that are left. The table keeps all values.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="line" data-chart-keys="linetoggle" data-chart-legend="toggle">
+              <figcaption><b>Apples per tree</b><br/><span>each</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>North</th>
+                    <th>South</th>
+                    <th>East</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>2016</th>
+                    <td>41</td>
+                    <td>30</td>
+                    <td>22</td>
+                  </tr>
+                  <tr>
+                    <th>2019</th>
+                    <td>58</td>
+                    <td>39</td>
+                    <td>35</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>2022</th>
+                    <td>77</td>
+                    <td>52</td>
+                    <td>41</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>2025</th>
+                    <td>105</td>
+                    <td>61</td>
+                    <td>70</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;line&quot; data-chart-legend=&quot;toggle&quot;&gt;
+  &lt;figcaption&gt;
+    &lt;b&gt;Apples per tree&lt;/b&gt;&lt;br&gt;&lt;span&gt;each&lt;/span&gt;
+  &lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;
+        &lt;th&gt;&lt;/th&gt;
+        &lt;th&gt;North&lt;/th&gt;
+        &lt;th&gt;South&lt;/th&gt;
+        &lt;th&gt;East&lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;2016&lt;/th&gt;&lt;td&gt;41&lt;/td&gt;&lt;td&gt;30&lt;/td&gt;&lt;td&gt;22&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;2019&lt;/th&gt;&lt;td&gt;58&lt;/td&gt;&lt;td&gt;39&lt;/td&gt;&lt;td&gt;35&lt;/td&gt;&lt;/tr&gt;
+      …
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
+          </div>
+        </section>
+        <section>
           <h3>Step by step</h3>
           <p class="small">Add <code>data-fragment</code> to the figure to show one point per step.</p>
           <div class="split">

@@ -100,7 +100,7 @@
         </section>
         <section>
           <h3>Waterfall colours</h3>
-          <p class="small">Set the colours for rising steps, falling steps and totals. The value colour variables set the colour of the number inside each bar.</p>
+          <p class="small">Set the colours for rising steps, falling steps and totals. Tablechart picks between <code>--tablechart-value-on-dark</code> and <code>--tablechart-value-on-light</code> for the number inside each bar.</p>
           <div class="split">
             <div class="warm">
               <figure class="tablechart" data-chart="waterfall" data-chart-keys="brwarm">
@@ -123,14 +123,13 @@
                   </tbody>
                 </table>
               </figure>
-            </div><style>.warm{--tablechart-up-color:#b4552d;--tablechart-down-color:#d69a52;--tablechart-total-color:#cfc4b4;--tablechart-up-value-color:#fff;--tablechart-down-value-color:#3a2312;--tablechart-total-value-color:#3a2312}</style>
-            <pre><code class="css" data-trim="data-trim" data-line-numbers="2-4">.warm {
+            </div><style>.warm{--tablechart-up-color:#b4552d;--tablechart-down-color:#d69a52;--tablechart-total-color:#cfc4b4;--tablechart-value-on-dark:#fff;--tablechart-value-on-light:#3a2312}</style>
+            <pre><code class="css" data-trim="data-trim" data-line-numbers="2-6">.warm {
     --tablechart-up-color: #b4552d;
     --tablechart-down-color: #d69a52;
     --tablechart-total-color: #cfc4b4;
-    --tablechart-up-value-color: #ffffff;
-    --tablechart-down-value-color: #3a2312;
-    --tablechart-total-value-color: #3a2312;
+    --tablechart-value-on-dark: #ffffff;
+    --tablechart-value-on-light: #3a2312;
 }</code></pre>
           </div>
         </section>
@@ -283,7 +282,7 @@
         </section>
         <section class="has-light-background" data-background-color="oldlace">
           <h3>Background</h3>
-          <p class="small">Lighter slices and lines are a mix of their colour and the background colour: that of the slide, or else that of the deck. If a chart has <code>--tablechart-surface</code>, that colour is its background.</p>
+          <p class="small">Lighter slices and lines are a mix of their colour and the background behind the chart. Set <code>--tablechart-surface</code> to override what Tablechart measures.</p>
           <div class="pair">
             <figure class="tablechart" data-chart="donut" data-chart-keys="brdeck" data-chart-aspect="0.4">
               <figcaption><b>On the slide</b><br/><span>slices mixed with the colour of the slide</span>
@@ -310,7 +309,7 @@
               </table>
             </figure>
             <figure class="tablechart" data-chart="donut" data-chart-keys="brslide" data-chart-aspect="0.4" style="--tablechart-surface: white;">
-              <figcaption><b>With --tablechart-surface: white</b><br/><span>a white background, and slices mixed with white</span>
+              <figcaption><b>With --tablechart-surface: white</b><br/><span>slices mixed with white instead</span>
               </figcaption>
               <table>
                 <tbody>
@@ -408,7 +407,7 @@
           </div>
         </section>
         <section>
-          <h3>The badge</h3>
+          <h3>Annotation labels</h3>
           <div class="split">
             <div class="pill">
               <figure class="tablechart" data-chart="column" data-chart-keys="brpill">
@@ -428,10 +427,10 @@
                 </table>
                 <div class="chart-annotations"><span data-annotation="bracket">+11%</span></div>
               </figure>
-            </div><style>.pill{--tablechart-badge-radius:.4em;--tablechart-badge-padding:.4em .8em}</style>
+            </div><style>.pill{--tablechart-label-radius:.4em;--tablechart-label-padding:.4em .8em}</style>
             <pre><code class="css" data-trim="data-trim" data-line-numbers="2-3">.pill {
-    --tablechart-badge-radius: 0.4em;
-    --tablechart-badge-padding: 0.4em 0.8em;
+    --tablechart-label-radius: 0.4em;
+    --tablechart-label-padding: 0.4em 0.8em;
 }</code></pre>
           </div>
         </section>

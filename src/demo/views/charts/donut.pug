@@ -47,6 +47,18 @@ block slides
 				+chart({ type: 'donut', prefix: 'doround', title: 'Where the crop went', unit: 'thousands of apples', rows: wentwheresmall, aspect: 0.55, attrs: { style: '--tablechart-corner-radius: 6px' } })
 
 	section
+		h3 Pie
+		p.small A pie is a donut without a hole: #[code data-chart="pie"]. If a value fits inside its slice, it goes there.
+		.split
+			+example({ lines: '1' })
+				+chart({ type: 'pie', prefix: 'dopie', title: 'Where the crop went', unit: 'thousands of apples', rows: wentwheresmall, aspect: 0.55 })
+	section
+		h3 Patterns
+		p.small With #[code data-chart-patterns], each slice gets the next pattern, so the slices differ in more than their colour.
+		.split
+			+example({ lines: '1' })
+				+chart({ type: 'donut', prefix: 'dopatterns', title: 'Where the crop went', unit: 'thousands of apples', rows: wentwheresmall, aspect: 0.55, attrs: { 'data-chart-patterns': '' } })
+	section
 		h3 Step by step
 		p.small Add #[code data-fragment] to the figure to show one slice per step.
 		.split

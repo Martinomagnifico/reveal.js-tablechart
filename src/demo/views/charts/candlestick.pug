@@ -1,0 +1,85 @@
+extends ../templates/layouts/_reveal.pug
+
+include ../slides/_mixins
+
+append variables
+	- base = '../'
+	- presentation.title = 'Tablechart: Candlestick charts'
+
+block slides
+	include ../slides/_data
+	//- Trading days of a made-up share, from Monday 2 March 2026, the same on every build.
+	-
+		var tradingDays = function (count, from) {
+			var seed = from;
+			var random = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+			var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+			var date = new Date(Date.UTC(2026, 2, 2));
+			var price = 24;
+			return Array.from({ length: count }, function () {
+				while ([0, 6].indexOf(date.getUTCDay()) !== -1) date.setUTCDate(date.getUTCDate() + 1);
+				var open = price;
+				var close = open + (random() - 0.47) * 1.4;
+				var high = Math.max(open, close) + random() * 0.6;
+				var low = Math.min(open, close) - random() * 0.6;
+				price = close + (random() - 0.5) * 0.3;
+				var row = { label: date.getUTCDate() + ' ' + months[date.getUTCMonth()], short: months[date.getUTCMonth()], values: [open, high, low, close].map(function (value) { return value.toFixed(2); }) };
+				date.setUTCDate(date.getUTCDate() + 1);
+				return row;
+			});
+		};
+	- var days = tradingDays(24, 7)
+	- var halfYear = tradingDays(126, 11)
+	- var prices = ['Open', 'High', 'Low', 'Close']
+
+	section.title-slide
+		h1.title Tablechart
+		h3.subtitle for Reveal.js: Candlestick charts
+
+	section
+		h3 Candlestick chart
+		p.small Each row is a candle: the open, the high, the low and the close. The body goes from the open to the close, and the wick from the low to the high. A rising candle is hollow, and a falling one is filled.
+		.split
+			+example({ lines: '5', code: '<figure class="tablechart" data-chart="candlestick">\n  <figcaption>…</figcaption>\n  <table>\n    <thead>\n      <tr><th></th><th>Open</th><th>High</th><th>Low</th><th>Close</th></tr>\n    </thead>\n    <tbody>\n      <tr><th>2 Mar</th><td>24.00</td><td>24.55</td><td>23.17</td><td>23.34</td></tr>\n      …\n    </tbody>\n  </table>\n</figure>' })
+				+chart({ type: 'candlestick', prefix: 'cdbasic', title: 'The price of an orchard share', unit: 'euro, per day', series: prices, rows: days })
+
+	section
+		h3 Axis on the right
+		p.small A candlestick chart has its numbers along the value axis. #[code data-chart-axis="right"] puts them on the right, as in many trading charts. #[code data-chart-grid] adds gridlines.
+		.split
+			+example({ lines: '1', code: '<figure class="tablechart" data-chart="candlestick" data-chart-axis=\"right\" data-chart-grid>\n  <figcaption>…</figcaption>\n  <table>\n    <thead>\n      <tr><th></th><th>Open</th><th>High</th><th>Low</th><th>Close</th></tr>\n    </thead>\n    <tbody>\n      <tr><th>2 Mar</th><td>24.00</td><td>24.55</td><td>23.17</td><td>23.34</td></tr>\n      …\n    </tbody>\n  </table>\n</figure>' })
+				+chart({ type: 'candlestick', prefix: 'cdright', grid: true, title: 'The price of an orchard share', unit: 'euro, per day', series: prices, rows: days, attrs: { 'data-chart-axis': 'right' } })
+
+	section
+		h3 Many rows
+		p.small A candle needs at least 4 pixels. If the candles do not all fit, the chart shows the last ones, and a line under it says so. The table still has all rows. With #[code data-short], a month is shown once under the chart.
+		.narrow
+			+chart({ type: 'candlestick', prefix: 'cdmany', grid: true, title: 'Half a year of an orchard share', unit: 'euro, per day', series: prices, rows: halfYear, attrs: { 'data-chart-axis': 'right' } })
+
+	section
+		h3 Crosshair
+		p.small With #[code data-chart-tooltip="crosshair"], a line goes down through the candle you point at. Near the open, high, low or close, the line across goes to that value.
+		.split
+			+example({ lines: '1', code: '<figure class="tablechart" data-chart="candlestick" data-chart-axis=\"right\" data-chart-grid data-chart-tooltip=\"crosshair\">\n  <figcaption>…</figcaption>\n  <table>\n    <thead>\n      <tr><th></th><th>Open</th><th>High</th><th>Low</th><th>Close</th></tr>\n    </thead>\n    <tbody>\n      <tr><th>2 Mar</th><td>24.00</td><td>24.55</td><td>23.17</td><td>23.34</td></tr>\n      …\n    </tbody>\n  </table>\n</figure>' })
+				+chart({ type: 'candlestick', prefix: 'cdcross', grid: true, title: 'The price of an orchard share', unit: 'euro, per day', series: prices, rows: days, attrs: { 'data-chart-axis': 'right', 'data-chart-tooltip': 'crosshair' } })
+
+	section
+		h3 Colours
+		p.small By default, rising and falling candles have one colour, and the hollow and filled bodies set them apart. These variables set other colours.
+		.split
+			.greenred
+				+chart({ type: 'candlestick', prefix: 'cdcolours', title: 'The price of an orchard share', unit: 'euro, per day', series: prices, rows: days })
+			+style('2-4').
+				.greenred {
+					--tablechart-candle-up-color: #3f9d63;
+					--tablechart-candle-down-color: #d0564a;
+					--tablechart-candle-up-fill: #3f9d63;
+				}
+
+	section
+		h4 That’s it!
+		p.small For more about candlestick charts, see the #[a(href="https://martinomagnifico.github.io/tablechart/types/candlestick.html") Tablechart documentation].
+
+
+block append scripts
+	include ../slides/_init

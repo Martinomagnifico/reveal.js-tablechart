@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <title>Tablechart</title>
+    <title>Tablechart for Reveal.js</title>
     <meta name="author" content="Martijn De Jongh (Martino)">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="dist/reset.css">
@@ -22,8 +22,8 @@
         <section class="title-slide">
           <h1 class="title">Tablechart</h1>
           <h3 class="subtitle">for Reveal.js</h3>
-          <div class="hero" data-chart-sequence="delay" data-chart-delay="300">
-            <figure class="tablechart" data-chart="column" data-chart-keys="herocol" data-chart-aspect="0.8">
+          <div class="hero" data-chart-sequence>
+            <figure class="tablechart" data-chart="column" data-chart-keys="herocol" data-chart-fit="fill">
               <table>
                 <tbody>
                   <tr>
@@ -41,7 +41,7 @@
                 </tbody>
               </table>
             </figure>
-            <figure class="tablechart" data-chart="donut" data-chart-keys="herodo" data-chart-aspect="0.8">
+            <figure class="tablechart" data-chart="donut" data-chart-keys="herodo" data-chart-fit="fill">
               <table>
                 <tbody>
                   <tr>
@@ -59,7 +59,7 @@
                 </tbody>
               </table>
             </figure>
-            <figure class="tablechart" data-chart="waterfall" data-chart-keys="herowf" data-chart-aspect="0.8">
+            <figure class="tablechart" data-chart="waterfall" data-chart-keys="herowf" data-chart-fit="fill">
               <table>
                 <tbody>
                   <tr data-kind="total">
@@ -85,7 +85,7 @@
           </section>
           <section>
             <p>Six main types:</p>
-            <div class="smallgrid" data-chart-sequence="delay" data-chart-delay="200">
+            <div class="smallgrid" data-chart-sequence>
               <figure class="tablechart" data-chart="column" data-chart-keys="introcolumn" data-chart-aspect="0.6">
                 <table>
                   <tbody>
@@ -506,6 +506,34 @@ Reveal.initialize({
               </figure>
             </div>
           </section>
+          <section>
+            <h3>Fill the slide</h3>
+            <p class="small">Add <code>class="r-stretch"</code> and <code>data-chart-fit="fill"</code> to make a chart as large as the room left on the slide.</p>
+            <figure class="tablechart r-stretch" data-chart="column" data-chart-keys="introfill" data-chart-axis="" data-chart-grid="" data-chart-fit="fill">
+              <figcaption><b>Apples picked</b><br/><span>thousands</span>
+              </figcaption>
+              <table>
+                <tbody>
+                  <tr>
+                    <th>Spring</th>
+                    <td>58</td>
+                  </tr>
+                  <tr>
+                    <th>Summer</th>
+                    <td>72</td>
+                  </tr>
+                  <tr>
+                    <th>Autumn</th>
+                    <td>70</td>
+                  </tr>
+                  <tr>
+                    <th>Winter</th>
+                    <td>91</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+          </section>
           <section class="has-light-background" data-background-color="#f3efe9">
             <h3>On an contrasting/inverted background</h3>
             <figure class="tablechart" data-chart="waterfall" data-chart-keys="introinverted">
@@ -553,8 +581,11 @@ Reveal.initialize({
               <li><a href="charts/waterfall.html">Waterfalls</a></li>
               <li><a href="charts/donut.html">Donuts</a></li>
               <li><a href="charts/scatter.html">Scatter charts</a></li>
+              <li><a href="charts/diverging.html">Diverging charts</a></li>
+              <li><a href="charts/candlestick.html">Candlestick charts</a></li>
               <li><a href="demo-annotations.html">Annotations</a></li>
               <li><a href="demo-tooltips.html">Tooltips</a></li>
+              <li><a href="demo-patterns.html">Patterns</a></li>
               <li><a href="demo-branding.html">Branding</a></li>
               <li><a href="demo-white.html">On white</a></li>
               <li><a href="demo-appearance.html">With Appearance</a></li>

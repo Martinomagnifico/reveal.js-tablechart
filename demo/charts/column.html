@@ -349,6 +349,136 @@
           </div>
         </section>
         <section>
+          <h3>Patterns</h3>
+          <p class="small">If series differ in colour only a little, a pattern on each one tells them apart, also in a printout in grey. <code>data-chart-patterns</code> gives each series the next pattern.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="column" data-chart-keys="colpatterns" data-chart-stack="" data-chart-patterns="">
+              <figcaption><b>Apples sold</b><br/><span>thousands</span>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Farm shop</th>
+                    <th>Market</th>
+                    <th>Online</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>2023</th>
+                    <td>64</td>
+                    <td>38</td>
+                    <td>22</td>
+                  </tr>
+                  <tr>
+                    <th>2024</th>
+                    <td>71</td>
+                    <td>45</td>
+                    <td>30</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>2025</th>
+                    <td>69</td>
+                    <td>57</td>
+                    <td>41</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;column&quot; data-chart-stack data-chart-patterns&gt;
+  &lt;figcaption&gt;
+    &lt;b&gt;Apples sold&lt;/b&gt;&lt;br&gt;&lt;span&gt;thousands&lt;/span&gt;
+  &lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;
+        &lt;th&gt;&lt;/th&gt;
+        &lt;th&gt;Farm shop&lt;/th&gt;
+        &lt;th&gt;Market&lt;/th&gt;
+        &lt;th&gt;Online&lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;2023&lt;/th&gt;&lt;td&gt;64&lt;/td&gt;&lt;td&gt;38&lt;/td&gt;&lt;td&gt;22&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;2024&lt;/th&gt;&lt;td&gt;71&lt;/td&gt;&lt;td&gt;45&lt;/td&gt;&lt;td&gt;30&lt;/td&gt;&lt;/tr&gt;
+      …
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
+          </div>
+        </section>
+        <section>
+          <h3>Columns and a line</h3>
+          <p class="small">If a column header has <code>data-chart="line"</code>, that series is a line over the columns. With <code>data-axis="right"</code>, the line gets its own value axis, for another unit.</p>
+          <div class="split">
+            <figure class="tablechart" data-chart="column" data-chart-keys="colcombo" data-chart-grid="">
+              <figcaption><b>Rain and temperature</b>
+              </figcaption>
+              <table>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Rain (mm)</th>
+                    <th data-chart="line" data-axis="right">Temperature (°C)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>Apr</th>
+                    <td>58</td>
+                    <td>11</td>
+                  </tr>
+                  <tr>
+                    <th>May</th>
+                    <td>61</td>
+                    <td>15</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>Jun</th>
+                    <td>47</td>
+                    <td>18</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>Jul</th>
+                    <td>39</td>
+                    <td>21</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>Aug</th>
+                    <td>52</td>
+                    <td>20</td>
+                  </tr>
+                  <tr data-code="skip">
+                    <th>Sep</th>
+                    <td>64</td>
+                    <td>16</td>
+                  </tr>
+                </tbody>
+              </table>
+            </figure>
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="8">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;column&quot; data-chart-grid&gt;
+  &lt;figcaption&gt;&lt;b&gt;Rain and temperature&lt;/b&gt;&lt;/figcaption&gt;
+  &lt;table&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;
+        &lt;th&gt;&lt;/th&gt;
+        &lt;th&gt;Rain (mm)&lt;/th&gt;
+        &lt;th data-chart=&quot;line&quot; data-axis=&quot;right&quot;&gt;
+          Temperature (°C)
+        &lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;th&gt;Apr&lt;/th&gt;&lt;td&gt;58&lt;/td&gt;&lt;td&gt;11&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;May&lt;/th&gt;&lt;td&gt;61&lt;/td&gt;&lt;td&gt;15&lt;/td&gt;&lt;/tr&gt;
+      …
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/figure&gt;</code></pre>
+          </div>
+        </section>
+        <section>
           <h3>Step by step</h3>
           <p class="small">Add <code>data-fragment</code> to a row to show it on a step. Rows with the same <code>data-fragment-index</code> appear together.</p>
           <div class="split">
@@ -663,7 +793,7 @@
         </section>
         <section>
           <h3>Stacked, piece by piece</h3>
-          <p class="small">Add <code>data-fragment</code> to every cell. The steps go down each column of the table: the bottom layer piece by piece, then the next layer on top.</p>
+          <p class="small">With <code>data-fragment</code> on every cell, the bottom layer builds piece by piece, then the next layer.</p>
           <div class="split">
             <figure class="tablechart" data-chart="column" data-chart-keys="colscells" data-chart-stack="">
               <figcaption><b>Apples sold</b><br/><span>thousands</span>
