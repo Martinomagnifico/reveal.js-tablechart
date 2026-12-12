@@ -1,7 +1,7 @@
  /*****************************************************************
  *
  * reveal.js-tablechart for Reveal.js 
- * Version 2.0.0
+ * Version 2.0.2
  * 
  * @link
  * https://github.com/martinomagnifico/reveal.js-tablechart
@@ -70,17 +70,25 @@ var e = "tablechart", t = [
 }, d = (e) => {
 	for (let t = e.firstElementChild; t; t = t.nextElementSibling) if (t.tagName === "TABLE") return t;
 	return Array.from(e.querySelectorAll("table")).find((e) => !e.closest(".chart-summary")) ?? null;
-}, f = {
+}, f = (e) => {
+	let t = 0;
+	for (let n of Array.from(e?.tBodies ?? [])) t += n.rows.length;
+	return t;
+}, p = (e) => {
+	let t = 0;
+	for (let n = e?.firstElementChild; n; n = n.nextElementSibling) n.tagName === "TD" && t++;
+	return t;
+}, m = {
 	enabled: !1,
 	log(...e) {
-		f.enabled && console.log("[tablechart]", ...e);
+		m.enabled && console.log("[tablechart]", ...e);
 	},
 	timed(t, n, r) {
-		if (!f.enabled) return r();
+		if (!m.enabled) return r();
 		let i = performance.now(), a = r(), o = performance.now() - i, s = d(n)?.querySelectorAll("tbody tr").length ?? 0;
-		return o > 50 ? console.warn(`[${e}] ${t} took ${o.toFixed(1)} ms for ${s} rows, more than 50 ms.`, n) : f.log(`${t} took ${o.toFixed(1)} ms for ${s} rows.`, n), a;
+		return o > 50 ? console.warn(`[${e}] ${t} took ${o.toFixed(1)} ms for ${s} rows, more than 50 ms.`, n) : m.log(`${t} took ${o.toFixed(1)} ms for ${s} rows.`, n), a;
 	}
-}, p = [], m = /^(.*?)(-?\d+(?:[.,]\d+)?)(.*)$/, h = (e) => {
+}, h = [], g = /^(.*?)(-?\d+(?:[.,]\d+)?)(.*)$/, _ = (e) => {
 	let t = e.length;
 	if (!t) return !1;
 	let n = +(e.charCodeAt(0) === 45);
@@ -93,8 +101,8 @@ var e = "tablechart", t = [
 		else return !1;
 	}
 	return r;
-}, g = (e) => {
-	if (h(e)) return {
+}, v = (e) => {
+	if (_(e)) return {
 		raw: e,
 		number: e,
 		prefix: "",
@@ -102,7 +110,7 @@ var e = "tablechart", t = [
 		missing: !1,
 		value: Number(e)
 	};
-	let t = m.exec(e);
+	let t = g.exec(e);
 	return {
 		raw: e,
 		number: t?.[2] ?? "",
@@ -111,23 +119,23 @@ var e = "tablechart", t = [
 		missing: !t,
 		value: t ? Number.parseFloat(t[2].replace(",", ".")) : 0
 	};
-}, _ = (e) => g((e?.textContent || "").trim()), v = (e) => Array.from(d(e)?.querySelector("thead tr:last-child")?.children ?? []).slice(1).flatMap((e, t) => e.hasAttribute("data-note") ? [t] : []), y = (e, t) => {
-	let n = v(e), r = d(e)?.querySelectorAll("tbody tr")[t]?.querySelectorAll("td") ?? [];
+}, y = (e) => v((e?.textContent || "").trim()), b = (e) => Array.from(d(e)?.querySelector("thead tr:last-child")?.children ?? []).slice(1).flatMap((e, t) => e.hasAttribute("data-note") ? [t] : []), x = (e) => Math.max(1, p(d(e)?.tBodies[0]?.rows[0]) - b(e).length), S = (e, t) => {
+	let n = b(e), r = d(e)?.querySelectorAll("tbody tr")[t]?.querySelectorAll("td") ?? [];
 	return n.map((e) => r[e]).find((e) => e?.textContent?.trim()) ?? null;
-}, b = (e, t = "data-i18n") => {
+}, C = (e, t = "data-i18n") => {
 	let n = d(e);
 	if (!n) return [];
-	let r = v(e), i = r.length ? new Set(r) : null, a = [], o = 0;
+	let r = b(e), i = r.length ? new Set(r) : null, a = [], o = 0;
 	for (let e = 0; e < n.tBodies.length; e++) {
 		let r = n.tBodies[e].rows;
 		for (let e = 0; e < r.length; e++) {
 			let n = r[e], s = null, c = null, l = null, u = [], d = 0;
 			for (let e = n.firstElementChild; e; e = e.nextElementSibling) {
 				let t = e.tagName;
-				t === "TH" ? s ||= e : t === "TD" && (c ||= e, i?.has(d) ? !l && e.textContent?.trim() && (l = e) : u.push(_(e)), d++);
+				t === "TH" ? s ||= e : t === "TD" && (c ||= e, i?.has(d) ? !l && e.textContent?.trim() && (l = e) : u.push(y(e)), d++);
 			}
-			u.length || u.push(_(null));
-			let f = n.hasAttributes(), m = f && n.getAttribute("data-kind") === "total", h = s !== null && s.hasAttributes(), g = u[0];
+			u.length || u.push(y(null));
+			let f = n.hasAttributes(), p = f && n.getAttribute("data-kind") === "total", m = s !== null && s.hasAttributes(), g = u[0];
 			a.push({
 				raw: g.raw,
 				number: g.number,
@@ -138,21 +146,21 @@ var e = "tablechart", t = [
 				label: (s?.textContent || "").trim(),
 				note: l ? l.textContent.trim() : null,
 				noteKey: t && l?.getAttribute(t) || null,
-				short: h && s.getAttribute("data-short") || null,
+				short: m && s.getAttribute("data-short") || null,
 				pinned: f && n.getAttribute("data-value") === "show",
-				key: t && h && s.getAttribute(t) || null,
+				key: t && m && s.getAttribute(t) || null,
 				cells: u,
-				classes: n.className ? Array.from(n.classList) : p,
-				isTotal: m,
-				sums: m && !!c && (c.hasAttribute("data-chart-total") || c.textContent?.trim() === "{total}"),
+				classes: n.className ? Array.from(n.classList) : h,
+				isTotal: p,
+				sums: p && !!c && (c.hasAttribute("data-chart-total") || c.textContent?.trim() === "{total}"),
 				slot: o++
 			});
 		}
 	}
 	return a;
-}, x = (e) => Array.from(d(e)?.querySelector("thead tr:last-child")?.children ?? []).slice(1).filter((e) => !e.hasAttribute("data-note")), S = (e) => e === "dashed" || e === "dotted" || e === "dash-dot" ? e : null, C = (e) => e === "left" || e === "middle" ? e : "right", w = (e, t, n = "data-i18n") => {
-	let r = x(e), i = Math.max(1, t, r.length);
-	return Array.from({ length: i }, (e, t) => {
+}, w = (e) => Array.from(d(e)?.querySelector("thead tr:last-child")?.children ?? []).slice(1).filter((e) => !e.hasAttribute("data-note")), T = (e) => e === "dashed" || e === "dotted" || e === "dash-dot" ? e : null, E = (e) => e === "left" || e === "middle" ? e : "right", D = (e, t, n = "data-i18n") => {
+	let r = w(e);
+	return Array.from({ length: Math.max(1, t) }, (e, t) => {
 		let i = r[t];
 		return {
 			name: (i?.textContent || "").trim(),
@@ -160,14 +168,14 @@ var e = "tablechart", t = [
 			focus: i?.getAttribute("data-kind") === "focus",
 			marker: i?.getAttribute("data-marker") ?? null,
 			pattern: i?.getAttribute("data-pattern") ?? null,
-			line: S(i?.getAttribute("data-line")),
+			line: T(i?.getAttribute("data-line")),
 			group: !!i?.hasAttribute("data-group"),
 			chart: i?.getAttribute("data-chart") === "line" ? "line" : null,
 			axis: i?.getAttribute("data-axis") === "right" ? "right" : "left",
-			side: C(i?.getAttribute("data-side"))
+			side: E(i?.getAttribute("data-side"))
 		};
 	});
-}, T = (t, n) => {
+}, O = (t, n) => {
 	if (!n) return;
 	let r = /* @__PURE__ */ new Map();
 	for (let i of t) {
@@ -180,7 +188,7 @@ var e = "tablechart", t = [
 		d(i)?.querySelectorAll("tbody th").forEach((e, r) => {
 			e.getAttribute(n) || e.setAttribute(n, `${t}-row${r + 1}`);
 		});
-		let a = x(i);
+		let a = w(i);
 		a.length > 1 && a.forEach((e, r) => {
 			e.getAttribute(n) || e.setAttribute(n, `${t}-col${r + 1}`);
 		}), a.forEach((e, r) => {
@@ -191,18 +199,18 @@ var e = "tablechart", t = [
 				a.includes(r) || a.push(r), e.getAttribute(n) || e.setAttribute(n, `${t}-group${a.indexOf(r) + 1}`);
 			});
 		});
-		let o = v(i);
+		let o = b(i);
 		d(i)?.querySelectorAll("tbody tr").forEach((e, r) => {
 			let i = e.querySelectorAll("td");
 			for (let e of o) {
 				let a = i[e];
 				a?.textContent?.trim() && !a.getAttribute(n) && a.setAttribute(n, `${t}-note${r + 1}`);
 			}
-		}), f?.log?.(`Keys for "${t}" written onto ${d(i)?.querySelectorAll("tbody th").length ?? 0} rows`);
+		}), m?.log?.(`Keys for "${t}" written onto ${d(i)?.querySelectorAll("tbody th").length ?? 0} rows`);
 	}
-}, E = (e) => e === null || typeof e == "string" || typeof e == "number", D = (e) => {
+}, k = (e) => e === null || typeof e == "string" || typeof e == "number", A = (e) => {
 	if (!e || typeof e != "object" || Array.isArray(e)) return;
-	let t = Object.entries(e), n = t.every(([, e]) => E(e) || Array.isArray(e) && e.every(E));
+	let t = Object.entries(e), n = t.every(([, e]) => k(e) || Array.isArray(e) && e.every(k));
 	if (t.length && n) return t.map(([e, t]) => Array.isArray(t) ? {
 		label: e,
 		values: t
@@ -210,56 +218,56 @@ var e = "tablechart", t = [
 		label: e,
 		value: t
 	});
-}, O = (e) => {
+}, j = (e) => {
 	let t = e && typeof e == "object" && !Array.isArray(e) ? e : null, n;
-	return n = Array.isArray(e) ? e : t?.rows ? Array.isArray(t.rows) ? t.rows : D(t.rows) : D(e), Array.isArray(n) ? {
+	return n = Array.isArray(e) ? e : t?.rows ? Array.isArray(t.rows) ? t.rows : A(t.rows) : A(e), Array.isArray(n) ? {
 		rows: n,
 		series: Array.isArray(t?.series) ? t.series.map(String) : [],
 		label: typeof t?.label == "string" ? t.label : "",
 		note: typeof t?.note == "string" ? t.note : void 0
 	} : null;
-}, k = (e) => e.values ?? [e.value ?? null], A = (e, t, n) => {
+}, M = (e) => e.values ?? [e.value ?? null], ee = (e, t, n) => {
 	let r = n?.tHead?.rows[n.tHead.rows.length - 1], i = r ? r.cells.length - 1 - r.querySelectorAll("[data-note]").length : 0;
-	return i > 0 ? i : t.length ? t.length : k(e[0]).length;
-}, j = (e) => e === null || typeof e == "string" || typeof e == "number", ee = (e, t, n) => {
+	return i > 0 ? i : t.length ? t.length : M(e[0]).length;
+}, te = (e) => e === null || typeof e == "string" || typeof e == "number", ne = (e, t, n) => {
 	if (!e.length) return "it has no rows";
-	let r = A(e, t, n);
+	let r = ee(e, t, n);
 	for (let [t, n] of e.entries()) {
 		let e = `row ${t + 1}`;
 		if (!n || typeof n != "object") return `${e} is not a row with a label and a value`;
 		if (!String(n.label ?? "").trim()) return `${e} has no name in "label"`;
-		let i = k(n);
+		let i = M(n);
 		if (i.length !== r) return `${e} ("${n.label}") has ${i.length} values, where the columns ask for ${r}`;
-		let a = i.findIndex((e) => !j(e));
+		let a = i.findIndex((e) => !te(e));
 		if (a >= 0) return `value ${a + 1} of ${e} ("${n.label}") is not a number, a text or null`;
 	}
 	return null;
-}, te = "tablechart-load-error", ne = "tablechart-load-error", re = (t, n, r, i, a) => {
-	t.querySelector(`:scope > .${te}`)?.remove();
+}, re = "tablechart-load-error", N = "tablechart-load-error", ie = (t, n, r, i, a) => {
+	t.querySelector(`:scope > .${re}`)?.remove();
 	let o = document.createElement("p");
-	o.className = te, o.setAttribute("role", "status"), o.textContent = n.loaderror, n.langattribute && o.setAttribute(n.langattribute, ne);
+	o.className = re, o.setAttribute("role", "status"), o.textContent = n.loaderror, n.langattribute && o.setAttribute(n.langattribute, N);
 	let s = t.querySelector(":scope > figcaption");
 	s ? s.after(o) : t.prepend(o);
 	let c = window.location.protocol === "file:" && i === "fetch";
 	console.warn(`[${e}] The chart data in "${r}" could not be loaded, at the ${i} step: ${a}.` + (c ? " A page opened as a file cannot fetch files; open it from a server." : ""), t);
-}, M = (e, t, n) => {
+}, ae = (e, t, n) => {
 	let r = e.createTHead().insertRow(), i = document.createElement("th");
 	i.textContent = n, r.append(i);
 	for (let e of t) {
 		let t = document.createElement("th");
 		t.textContent = e, r.append(t);
 	}
-}, N = (e, t, n) => {
+}, oe = (e, t, n) => {
 	let r = e.tHead?.rows[e.tHead.rows.length - 1];
 	if (!r || r.querySelector("[data-note]")) return;
-	let i = Math.max(...t.map((e) => k(e).length));
+	let i = Math.max(...t.map((e) => M(e).length));
 	for (; r.cells.length < i + 1;) r.append(document.createElement("th"));
 	let a = document.createElement("th");
 	a.dataset.note = "", a.textContent = n, r.append(a);
-}, ie = (e, t, n, r = document.createElement("table"), i = "Note") => {
+}, se = (e, t, n, r = document.createElement("table"), i = "Note") => {
 	for (let e of r.querySelectorAll(":scope > tbody, :scope > tfoot, :scope > tr")) e.remove();
 	let a = e.some((e) => e.note);
-	!r.tHead && (t.length || n || a) && M(r, t, n);
+	!r.tHead && (t.length || n || a) && ae(r, t, n);
 	let o = document.createElement("tbody");
 	r.append(o);
 	for (let t of e) {
@@ -267,11 +275,11 @@ var e = "tablechart", t = [
 		t.kind === "total" && (e.dataset.kind = "total");
 		let n = document.createElement("th");
 		n.textContent = String(t.label ?? ""), t.short && (n.dataset.short = t.short), e.append(n);
-		for (let n of k(t)) e.insertCell().textContent = n === null ? "" : String(n);
+		for (let n of M(t)) e.insertCell().textContent = n === null ? "" : String(n);
 		a && (e.insertCell().textContent = t.note ?? "");
 	}
-	return a && N(r, e, i), r;
-}, ae = (e, t) => {
+	return a && oe(r, e, i), r;
+}, ce = (e, t) => {
 	let n = e.getAttribute("data-chart-transform") ?? t.transform ?? "none";
 	if (n === "none" || n === "") return { name: null };
 	let r = t.transforms?.[n];
@@ -283,7 +291,7 @@ var e = "tablechart", t = [
 	constructor(e, t) {
 		super(t), this.step = e;
 	}
-}, oe = async (e) => {
+}, le = async (e) => {
 	let t;
 	try {
 		t = await fetch(e);
@@ -296,8 +304,8 @@ var e = "tablechart", t = [
 	} catch {
 		throw new P("parse", "the response is not valid JSON");
 	}
-}, se = (e, t, n) => {
-	let r = ae(e, t);
+}, ue = (e, t, n) => {
+	let r = ce(e, t);
 	if ("missing" in r) throw new P("transform", `no transform named "${r.missing}" is registered in the transforms option`);
 	if (!r.name) return n;
 	try {
@@ -305,57 +313,57 @@ var e = "tablechart", t = [
 	} catch (e) {
 		throw new P("transform", `the transform "${r.name}" threw: ${e.message}`);
 	}
-}, ce = async (e, t) => {
+}, F = async (e, t) => {
 	let n = e.getAttribute("data-chart-src");
-	e.querySelector(`:scope > .${te}`)?.remove();
+	e.querySelector(`:scope > .${re}`)?.remove();
 	let r = Array.from(e.querySelectorAll("table")).filter((e) => !e.closest(".chart-summary")), i = r.find((e) => e.tHead) ?? null;
 	try {
-		let a = O(se(e, t, await oe(n)));
+		let a = j(ue(e, t, await le(n)));
 		if (!a) throw new P("check", "it is not a list of rows, an object with rows, or names with their values");
-		let o = ee(a.rows, a.series, i);
+		let o = ne(a.rows, a.series, i);
 		if (o) throw new P("check", o);
 		for (let e of r) e !== i && e.remove();
-		let s = ie(a.rows, a.series, a.label, i ?? void 0, a.note);
+		let s = se(a.rows, a.series, a.label, i ?? void 0, a.note);
 		if (!i) {
 			let t = e.querySelector(":scope > figcaption");
 			t ? t.after(s) : e.prepend(s);
 		}
-		return s.tHead || f?.log?.(`The table from "${n}" has no header row, so a screen reader cannot name its columns.`), f?.log?.(`Read ${a.rows.length} rows from "${n}"`), !0;
+		return s.tHead || m?.log?.(`The table from "${n}" has no header row, so a screen reader cannot name its columns.`), m?.log?.(`Read ${a.rows.length} rows from "${n}"`), !0;
 	} catch (r) {
 		let i = r instanceof P ? r : new P("check", r.message);
-		return re(e, t, n, i.step, i.message), !1;
+		return ie(e, t, n, i.step, i.message), !1;
 	}
-}, le = async (e, t = u) => {
+}, I = async (e, t = u) => {
 	let n = /* @__PURE__ */ new Set(), r = e.filter((e) => e.hasAttribute("data-chart-src"));
 	return await Promise.all(r.map(async (e) => {
-		await ce(e, t) || n.add(e);
+		await F(e, t) || n.add(e);
 	})), n;
-}, ue = [
+}, de = [
 	"axis-break",
 	"trend",
 	"bracket",
 	"reference",
 	"note",
 	"quadrant"
-], F = (e) => e === "id" || e === "style" || e.startsWith("data-chart"), I = /^\s*(?:Table)?:\s+/, de = (e) => e?.tagName === "P" && I.test(e.textContent ?? ""), fe = (e) => {
+], fe = (e) => e === "id" || e === "style" || e.startsWith("data-chart"), pe = /^\s*(?:Table)?:\s+/, me = (e) => e?.tagName === "P" && pe.test(e.textContent ?? ""), he = (e) => {
 	let t = document.createElement("figcaption");
 	for (let { name: n, value: r } of Array.from(e.attributes)) t.setAttribute(n, r);
 	let n = e.firstChild;
-	n?.nodeType === Node.TEXT_NODE && (n.textContent = (n.textContent ?? "").replace(I, ""), n.textContent || n.remove());
+	n?.nodeType === Node.TEXT_NODE && (n.textContent = (n.textContent ?? "").replace(pe, ""), n.textContent || n.remove());
 	let r = Array.from(e.childNodes), i = r.findIndex((e) => e.nodeName === "BR");
 	if (t.append(...i === -1 ? r : r.slice(0, i + 1)), i !== -1 && i < r.length - 1) {
 		let e = document.createElement("span");
 		e.append(...r.slice(i + 1)), t.append(e);
 	}
 	return e.remove(), t;
-}, pe = /^\s*([a-z][\w-]*)((?:\s+[\w-]+=[^\s:]+)*)\s*(:\s*|$)/, me = (e) => {
-	let t = ye(e);
+}, ge = /^\s*([a-z][\w-]*)((?:\s+[\w-]+=[^\s:]+)*)\s*(:\s*|$)/, _e = (e) => {
+	let t = Se(e);
 	return t?.tagName === "P" ? t : e;
-}, he = (e) => {
-	let t = me(e).firstChild;
+}, ve = (e) => {
+	let t = _e(e).firstChild;
 	if (t?.nodeType !== Node.TEXT_NODE) return null;
-	let n = pe.exec(t.textContent ?? "");
-	if (!n || !ue.includes(n[1]) || !n[3] && t.nextSibling) return null;
+	let n = ge.exec(t.textContent ?? "");
+	if (!n || !de.includes(n[1]) || !n[3] && t.nextSibling) return null;
 	let r = n[2].trim().split(/\s+/).filter(Boolean).map((e) => e.split("="));
 	return {
 		name: n[1],
@@ -363,11 +371,11 @@ var e = "tablechart", t = [
 		text: t,
 		length: n[0].length
 	};
-}, ge = (e) => {
+}, ye = (e) => {
 	if (e?.tagName !== "UL" && e?.tagName !== "OL") return null;
-	let t = Array.from(e.children), n = t.map((e) => e.hasAttribute("data-annotation") ? null : he(e));
+	let t = Array.from(e.children), n = t.map((e) => e.hasAttribute("data-annotation") ? null : ve(e));
 	return !t.length || t.some((e, t) => !n[t] && !e.hasAttribute("data-annotation")) ? null : (t.forEach((e, t) => {
-		let i = n[t], a = me(e);
+		let i = n[t], a = _e(e);
 		if (a !== e && a.replaceWith(...a.childNodes), i) {
 			e.setAttribute("data-annotation", i.name);
 			for (let [t, n] of i.options) e.setAttribute(`data-${t}`, n);
@@ -378,21 +386,21 @@ var e = "tablechart", t = [
 			t === 0 && e instanceof HTMLElement && e.matches("em, i") ? (n.className = r, n.append(...e.childNodes), e.replaceWith(n)) : e.nodeType === Node.TEXT_NODE && (n.textContent = (e.textContent ?? "").trim(), e.replaceWith(n));
 		});
 	}), e.classList.add("chart-annotations"), e);
-}, _e = (e, t) => {
-	for (let { name: n, value: r } of Array.from(e.attributes)) (n === "class" || F(n)) && (t.setAttribute(n, r), e.removeAttribute(n));
-}, ve = (e) => e.map((e) => {
-	let t = e.closest("p"), n = de(t) ? t : e;
+}, be = (e, t) => {
+	for (let { name: n, value: r } of Array.from(e.attributes)) (n === "class" || fe(n)) && (t.setAttribute(n, r), e.removeAttribute(n));
+}, xe = (e) => e.map((e) => {
+	let t = e.closest("p"), n = me(t) ? t : e;
 	if (n.tagName !== "TABLE" && n.tagName !== "P") return n;
 	let r = document.createElement("figure");
-	_e(e, r), e.classList.length || e.removeAttribute("class");
-	let i = n.tagName === "TABLE" ? n : null, a = n.previousElementSibling, o = n.nextElementSibling, s = i ? de(a) ? a : de(o) ? o : null : n;
+	be(e, r), e.classList.length || e.removeAttribute("class");
+	let i = n.tagName === "TABLE" ? n : null, a = n.previousElementSibling, o = n.nextElementSibling, s = i ? me(a) ? a : me(o) ? o : null : n;
 	i && s === o && (o = o?.nextElementSibling ?? null);
-	let c = o?.classList.contains("chart-annotations") ? o : ge(o);
-	return n.replaceWith(r), s && r.append(fe(s)), i && r.append(i), c && r.append(c), f?.log?.(`A ${i ? "table" : "caption"} with chart attributes was wrapped in a new figure`), r;
-}), ye = (e) => {
+	let c = o?.classList.contains("chart-annotations") ? o : ye(o);
+	return n.replaceWith(r), s && r.append(he(s)), i && r.append(i), c && r.append(c), m?.log?.(`A ${i ? "table" : "caption"} with chart attributes was wrapped in a new figure`), r;
+}), Se = (e) => {
 	let t = Array.from(e.childNodes).filter((e) => e.nodeType === Node.ELEMENT_NODE || e.nodeType === Node.TEXT_NODE && e.textContent?.trim());
 	return t.length === 1 && t[0] instanceof HTMLElement ? t[0] : null;
-}, be = "strong, b, span.total", xe = (e) => {
+}, Ce = "strong, b, span.total", we = (e) => {
 	for (let t of e) {
 		let e = d(t);
 		if (!e) continue;
@@ -404,68 +412,68 @@ var e = "tablechart", t = [
 				let i = document.createElement("th");
 				for (let { name: e, value: t } of Array.from(r.attributes)) i.setAttribute(e, t);
 				i.append(...r.childNodes), r.replaceWith(i);
-				for (let e = ye(i); e?.matches(be); e = ye(i)) t.dataset.kind = "total", e.replaceWith(...e.childNodes);
+				for (let e = Se(i); e?.matches(Ce); e = Se(i)) t.dataset.kind = "total", e.replaceWith(...e.childNodes);
 			}
 		}
 		let n = Array.from(e.querySelector("thead tr:last-child")?.children ?? []);
-		for (let e of n.slice(1)) for (let t = ye(e); t?.matches(be); t = ye(e)) e.setAttribute("data-kind", "focus"), t.replaceWith(...t.childNodes);
+		for (let e of n.slice(1)) for (let t = Se(e); t?.matches(Ce); t = Se(e)) e.setAttribute("data-kind", "focus"), t.replaceWith(...t.childNodes);
 	}
-}, Se = (e) => {
+}, L = (e) => {
 	let t = -Infinity;
 	for (let n of e) t = Math.max(t, n);
 	return t;
-}, Ce = (e) => {
+}, Te = (e) => {
 	let t = e.indexOf("."), n = t >= 0 ? t : e.indexOf(",");
 	return n >= 0 ? e.length - n - 1 : 0;
-}, we = (e) => Number.parseFloat((e.match(/-?[\d.,]+/) || ["NaN"])[0].replace(",", ".")), L = (e) => Number(e.toPrecision(12)), Te = (e, t) => {
+}, Ee = (e) => Number.parseFloat((e.match(/-?[\d.,]+/) || ["NaN"])[0].replace(",", ".")), De = (e) => Number(e.toPrecision(12)), Oe = (e, t) => {
 	let n = e / Math.max(1, t) || 1, r = 10 ** Math.floor(Math.log10(n)), i = n / r;
-	return L((i < 1.42 ? 1 : i < 3.17 ? 2 : i < 7.08 ? 5 : 10) * r);
-}, Ee = (e, t, n) => {
+	return De((i < 1.42 ? 1 : i < 3.17 ? 2 : i < 7.08 ? 5 : 10) * r);
+}, ke = (e, t, n) => {
 	let r = [];
-	for (let i = Math.ceil(e / n - 1e-9); i * n <= t + n * 1e-9; i++) r.push(L(i * n));
+	for (let i = Math.ceil(e / n - 1e-9); i * n <= t + n * 1e-9; i++) r.push(De(i * n));
 	return r;
-}, De = (e, t = e) => {
+}, Ae = (e, t = e) => {
 	do {
 		let t = Math.round(e / 10 ** Math.floor(Math.log10(e) + 1e-9));
-		e = L(e * (t === 2 ? 2.5 : 2));
+		e = De(e * (t === 2 ? 2.5 : 2));
 	} while (Math.abs(e / t - Math.round(e / t)) > 1e-9);
 	return e;
-}, Oe = (e) => {
+}, je = (e) => {
 	let t = (e ?? "").trim().split(/\s+/).map(Number.parseFloat);
 	return t.length > 1 && t.every(Number.isFinite) ? t.sort((e, t) => e - t) : null;
-}, ke = (e, t, n) => {
+}, Me = (e, t, n) => {
 	if (n && n.length > 2) return {
 		min: n[0],
 		max: n[n.length - 1],
 		step: 0,
 		ticks: n
 	};
-	let r = n?.[0] ?? -Se(e.map((e) => -e)), i = n?.[1] ?? Se(e);
+	let r = n?.[0] ?? -L(e.map((e) => -e)), i = n?.[1] ?? L(e);
 	if (!n) {
 		let e = (i - r || Math.abs(i) || 1) * .05;
 		r -= e, i += e;
 	}
-	let a = Te(i - r, t);
+	let a = Oe(i - r, t);
 	return {
 		min: r,
 		max: i,
 		step: a,
-		ticks: Ee(r, i, a)
+		ticks: ke(r, i, a)
 	};
-}, Ae = (e, t) => {
+}, Ne = (e, t) => {
 	let { step: n, ticks: r } = e;
-	for (; n && r.length > 2 && !t(r);) n = De(n, e.step), r = Ee(e.min, e.max, n);
+	for (; n && r.length > 2 && !t(r);) n = Ae(n, e.step), r = ke(e.min, e.max, n);
 	return {
 		...e,
 		step: n,
 		ticks: r
 	};
-}, je = (e, t) => ({
+}, R = (e, t) => ({
 	value: e.values.find((e) => e[t] !== null)?.[t] ?? 0,
 	total: e.values[2]?.[t] !== null && e.values[2]?.[t] !== void 0
-}), Me = (e, t, n) => {
+}), Pe = (e, t, n) => {
 	let r = e.names.length, i = 0, a = e.names.map((a, o) => {
-		let { value: s, total: c } = je(e, o), l = i;
+		let { value: s, total: c } = R(e, o), l = i;
 		i = c ? s : i + s;
 		let u = t.empty || !!t.waiting?.(0, o), d = c && o > 0 && o === r - 1, f = c ? d ? l : n : l;
 		return u ? {
@@ -483,100 +491,8 @@ var e = "tablechart", t = [
 		from: n,
 		to: n
 	} : a[t]));
-}, Ne = [], R = (e, t = !1) => {
-	let n = d(e), r = v(e), i = r.length ? new Set(r) : null, a = 0, o = 1;
-	if (n) {
-		for (let e = 0; e < n.tBodies.length; e++) {
-			let t = n.tBodies[e].rows;
-			a += t.length;
-		}
-		let e = n.tBodies[0]?.rows[0];
-		if (e) {
-			let t = 0;
-			for (let n = e.firstElementChild; n; n = n.nextElementSibling) n.tagName === "TD" && t++;
-			let n = t - r.length;
-			n > o && (o = n);
-		}
-	}
-	let s = w(e, o, t), c = s.findIndex((e) => e.group), l = s.length, u = [], f = [];
-	for (let e = 0; e < l; e++) e === c ? u.push(-1) : (u.push(f.length), f.push(s[e]));
-	let p = f.length, m = Array(a), _ = Array(a), y = Array(a), b = t ? Array(a) : void 0, x = c >= 0 ? Array(a) : void 0, S = Array.from({ length: p }, () => Array(a).fill(null)), C = Array.from({ length: p }, () => ({
-		prefix: "",
-		suffix: "",
-		decimals: 0
-	})), T = Array(p).fill(!1);
-	if (n) {
-		let r = 0;
-		for (let o = 0; o < n.tBodies.length; o++) {
-			let s = n.tBodies[o].rows;
-			for (let n = 0; n < s.length; n++, r++) {
-				let o = s[n], l = null, d = 0, p = 0;
-				for (let n = o.firstElementChild; n; n = n.nextElementSibling) {
-					let o = n.tagName;
-					if (o === "TH") l ||= n;
-					else if (o === "TD") {
-						if (!i?.has(d)) {
-							if (p >= u.length) {
-								let n = w(e, p + 1, t);
-								for (let e = u.length; e < n.length; e++) u.push(f.length), f.push(n[e]), S.push(Array(a).fill(null)), C.push({
-									prefix: "",
-									suffix: "",
-									decimals: 0
-								}), T.push(!1);
-							}
-							let i = (n.textContent || "").trim();
-							if (p === c) x[r] = i;
-							else {
-								let e = u[p];
-								if (h(i)) {
-									S[e][r] = Number(i);
-									let t = Ce(i);
-									T[e] || (T[e] = !0), t > C[e].decimals && (C[e].decimals = t);
-								} else {
-									let t = g(i);
-									if (!t.missing) {
-										S[e][r] = t.value, T[e] || (T[e] = !0, C[e].prefix = t.prefix, C[e].suffix = t.suffix);
-										let n = Ce(t.number);
-										n > C[e].decimals && (C[e].decimals = n);
-									}
-								}
-							}
-							p++;
-						}
-						d++;
-					}
-				}
-				let v = l !== null && l.hasAttributes(), E = v && l.getAttribute("data-short") || null;
-				m[r] = E ?? (l?.textContent || "").trim();
-				let D = o.hasAttributes();
-				if (_[r] = o.className ? Array.from(o.classList) : Ne, y[r] = D && o.getAttribute("data-value") === "show", b && t) {
-					let e = v && l.getAttribute(t) || null;
-					b[r] = e ? E ? `${e}-short` : e : null;
-				}
-			}
-		}
-	}
-	return t ? {
-		names: m,
-		series: f,
-		values: S,
-		formats: C,
-		classes: _,
-		rowGroups: x,
-		pinned: y,
-		keys: b,
-		keyAttribute: t
-	} : {
-		names: m,
-		series: f,
-		values: S,
-		formats: C,
-		classes: _,
-		rowGroups: x,
-		pinned: y
-	};
-}, z = (e, t, n = 0) => {
-	if (e.waterfall) return Me(e, t, typeof n == "number" ? n : n(0));
+}, Fe = (e, t, n = 0) => {
+	if (e.waterfall) return Pe(e, t, typeof n == "number" ? n : n(0));
 	if (e.stack) return e.stack.levels(e, t);
 	let r = e.names.map(() => 0), i = e.names.map(() => 0);
 	return e.values.map((e, a) => e.map((e, o) => {
@@ -591,11 +507,11 @@ var e = "tablechart", t = [
 			to: l[o]
 		};
 	}));
-}, Pe = (e, t, n) => {
+}, Ie = (e, t, n) => {
 	let r = e.waiting;
 	return !!r && Array.from({ length: t }, (e, t) => r(t, n)).every(Boolean);
-}, Fe = (e, t, n) => e.namesInSequence && (e.empty || Pe(e, t, n)) ? 0 : 1, Ie = 4, Le = (e, t) => {
-	let n = z(e, {
+}, Le = (e, t, n) => e.namesInSequence && (e.empty || Ie(e, t, n)) ? 0 : 1, Re = 4, ze = (e, t) => {
+	let n = Fe(e, {
 		...t,
 		empty: !1,
 		waiting: void 0
@@ -624,85 +540,85 @@ var e = "tablechart", t = [
 	let a = Math.max(Math.abs(r), Math.abs(i));
 	if (e.stack) return [-a, a];
 	if (!t.floats) return [Math.min(0, r), Math.max(0, i)];
-	let o = Te(i - r || Math.abs(i) || 1, Ie), s = Math.floor(r / o - .5) * o;
+	let o = Oe(i - r || Math.abs(i) || 1, Re), s = Math.floor(r / o - .5) * o;
 	return [r >= 0 ? Math.max(0, s) : s, i];
-}, Re = .58, ze = .7, Be = .15, Ve = (e, t, n, r, i = Re) => {
-	let a = n ? 1 : Math.max(t, 1), o = Math.min(a === 1 ? e * i : e * ze / (a + (a - 1) * Be), r), s = a * o + (a - 1) * o * Be;
+}, Be = .58, Ve = .7, He = .15, z = (e, t, n, r, i = Be) => {
+	let a = n ? 1 : Math.max(t, 1), o = Math.min(a === 1 ? e * i : e * Ve / (a + (a - 1) * He), r), s = a * o + (a - 1) * o * He;
 	return {
 		size: o,
-		gap: a > 1 ? o * Be : 0,
+		gap: a > 1 ? o * He : 0,
 		at: (t) => (e - s) / 2 + t * o * 1.15
 	};
-}, B, He = /* @__PURE__ */ new WeakMap(), Ue = (e) => {
-	let t = He.get(e);
+}, Ue, We = /* @__PURE__ */ new WeakMap(), Ge = (e) => {
+	let t = We.get(e);
 	if (t) return t;
 	let n = getComputedStyle(e), r = `${n.fontWeight} ${n.fontSize} ${n.fontFamily}`;
-	return He.set(e, r), queueMicrotask(() => He.delete(e)), r;
-}, We = /* @__PURE__ */ new WeakMap(), Ge = (e, t) => {
-	let n = We.get(e) ?? /* @__PURE__ */ new Map();
-	We.set(e, n);
+	return We.set(e, r), queueMicrotask(() => We.delete(e)), r;
+}, Ke = /* @__PURE__ */ new WeakMap(), B = (e, t) => {
+	let n = Ke.get(e) ?? /* @__PURE__ */ new Map();
+	Ke.set(e, n);
 	let r = n.get(t);
 	return r || (r = document.createElement("span"), r.className = `${t} tablechart-probe`, r.setAttribute("aria-hidden", "true"), e.append(r), n.set(t, r)), r;
-}, V = (e, t) => Number.parseFloat(getComputedStyle(Ge(e, t)).fontSize), H = (e, t) => V(e, t) * 1.25, Ke = (e, t) => {
-	let n = getComputedStyle(Ge(e, t)).strokeDasharray;
+}, qe = (e, t) => Number.parseFloat(getComputedStyle(B(e, t)).fontSize), V = (e, t) => qe(e, t) * 1.25, Je = (e, t) => {
+	let n = getComputedStyle(B(e, t)).strokeDasharray;
 	return !n || n === "none" ? [] : n.split(/[\s,]+/).map(Number.parseFloat).filter(Number.isFinite);
-}, qe = /* @__PURE__ */ new Map(), Je = 200, Ye = (e) => {
+}, Ye = /* @__PURE__ */ new Map(), Xe = 200, Ze = (e) => {
 	let t = document.createElement("canvas");
-	t.width = Je, t.height = 400;
+	t.width = Xe, t.height = 400;
 	let n = t.getContext("2d", { willReadFrequently: !0 });
 	if (!n) return 0;
-	n.font = e, n.fillText("0", 0, Je);
-	let r = Math.round(Je - n.measureText("0").actualBoundingBoxAscent / 2), i = n.getImageData(0, r, Je, 1).data, a = (e) => i[4 * e + 3] >= 128, o = 0;
-	for (; o < Je && !a(o);) o++;
-	for (; o < Je && a(o);) o++;
+	n.font = e, n.fillText("0", 0, Xe);
+	let r = Math.round(Xe - n.measureText("0").actualBoundingBoxAscent / 2), i = n.getImageData(0, r, Xe, 1).data, a = (e) => i[4 * e + 3] >= 128, o = 0;
+	for (; o < Xe && !a(o);) o++;
+	for (; o < Xe && a(o);) o++;
 	let s = o;
-	for (; o < Je && !a(o);) o++;
-	return o < Je ? (o - s) / 2 / Je : 0;
-}, Xe = (e, t) => {
-	let n = getComputedStyle(Ge(e, t));
+	for (; o < Xe && !a(o);) o++;
+	return o < Xe ? (o - s) / 2 / Xe : 0;
+}, Qe = (e, t) => {
+	let n = getComputedStyle(B(e, t));
 	if (!n.fontFamily) return 0;
-	let r = `${n.fontStyle} ${n.fontWeight} ${Je}px ${n.fontFamily}`, i = qe.get(r);
+	let r = `${n.fontStyle} ${n.fontWeight} ${Xe}px ${n.fontFamily}`, i = Ye.get(r);
 	if (i !== void 0) return i;
-	let a = Ye(r);
-	return document.fonts.check(r, "0") && qe.set(r, a), a;
-}, Ze = /* @__PURE__ */ new Map(), U = (e, t, n) => {
-	if (B ??= document.createElement("canvas").getContext("2d"), !B) return e.length * 8;
-	let r = Ue(Ge(t, n)), i = `${r}|${e}`, a = Ze.get(i);
+	let a = Ze(r);
+	return document.fonts.check(r, "0") && Ye.set(r, a), a;
+}, $e = /* @__PURE__ */ new Map(), H = (e, t, n) => {
+	if (Ue ??= document.createElement("canvas").getContext("2d"), !Ue) return e.length * 8;
+	let r = Ge(B(t, n)), i = `${r}|${e}`, a = $e.get(i);
 	if (a !== void 0) return a;
-	B.font = r;
-	let o = B.measureText(e).width;
-	return Ze.set(i, o), o;
-}, Qe = /* @__PURE__ */ new Map(), $e = /* @__PURE__ */ new WeakMap(), et = (e, t, n, r) => {
-	let i = $e.get(e);
-	return i || (i = document.createElement("div"), i.setAttribute("aria-hidden", "true"), e.append(i), $e.set(e, i)), i.className = `${t} tablechart-probe`, i.style.setProperty("--_wrap", `${r}px`), i.style.removeProperty("--_break"), i.textContent = n, i;
-}, tt = (e, t, n, r) => {
-	let i = `${Ue(Ge(t, n))}|${Math.round(r)}|${e}`, a = Qe.get(i);
+	Ue.font = r;
+	let o = Ue.measureText(e).width;
+	return $e.set(i, o), o;
+}, et = /* @__PURE__ */ new Map(), tt = /* @__PURE__ */ new WeakMap(), nt = (e, t, n, r) => {
+	let i = tt.get(e);
+	return i || (i = document.createElement("div"), i.setAttribute("aria-hidden", "true"), e.append(i), tt.set(e, i)), i.className = `${t} tablechart-probe`, i.style.setProperty("--_wrap", `${r}px`), i.style.removeProperty("--_break"), i.textContent = n, i;
+}, rt = (e, t, n, r) => {
+	let i = `${Ge(B(t, n))}|${Math.round(r)}|${e}`, a = et.get(i);
 	if (a !== void 0) return a;
-	let o = et(t, n, e, r).getBoundingClientRect().height / it(t);
-	return Qe.set(i, o), o;
-}, nt = (e, t, n, r) => {
-	let i = et(t, n, e, r);
+	let o = nt(t, n, e, r).getBoundingClientRect().height / ot(t);
+	return et.set(i, o), o;
+}, it = (e, t, n, r) => {
+	let i = nt(t, n, e, r);
 	return i.style.setProperty("--_break", "normal"), i.scrollWidth <= r + .5;
-}, rt = /* @__PURE__ */ new WeakMap(), it = (e) => {
+}, at = /* @__PURE__ */ new WeakMap(), ot = (e) => {
 	for (let t = e; t instanceof HTMLElement; t = t.parentElement) if (t.offsetWidth > 0) return t.getBoundingClientRect().width / t.offsetWidth || 1;
 	return 1;
-}, at = (e, t, n = "reference", r = !1) => {
-	let i = rt.get(t);
-	i?.isConnected || (i = document.createElement("div"), i.className = "tablechart-badge tablechart-probe", t.append(i), rt.set(t, i)), i.dataset.kind = n, i.toggleAttribute("data-key", r), i.innerHTML = e;
-	let a = i.getBoundingClientRect(), o = it(t);
+}, st = (e, t, n = "reference", r = !1) => {
+	let i = at.get(t);
+	i?.isConnected || (i = document.createElement("div"), i.className = "tablechart-badge tablechart-probe", t.append(i), at.set(t, i)), i.dataset.kind = n, i.toggleAttribute("data-key", r), i.innerHTML = e;
+	let a = i.getBoundingClientRect(), o = ot(t);
 	return [a.width / o, a.height / o];
-}, ot = (e) => [e.offsetWidth, e.offsetHeight], st = (e) => Number.parseFloat(getComputedStyle(e).fontSize) * 1.3, ct = .2, lt = .7, ut = (e, t) => e.split(/\s+/).reduce((e, n) => Math.max(e, U(n, t, "tablechart-name")), 0), dt = (e, t, n, r) => {
-	let i = t - V(n, "tablechart-name") * ct, a = e.filter((e) => U(e, n, "tablechart-name") > i);
+}, ct = (e) => [e.offsetWidth, e.offsetHeight], lt = (e) => Number.parseFloat(getComputedStyle(e).fontSize) * 1.3, ut = .2, dt = .7, ft = (e, t) => e.split(/\s+/).reduce((e, n) => Math.max(e, H(n, t, "tablechart-name")), 0), pt = (e, t, n, r) => {
+	let i = t - qe(n, "tablechart-name") * ut, a = e.filter((e) => H(e, n, "tablechart-name") > i);
 	if (!a.length || i <= 0) return null;
-	let o = Math.min(1, ...a.map((e) => i / ut(e, n)));
-	if (o < r && !a.every((e) => nt(e, n, "tablechart-name", i / r))) return null;
+	let o = Math.min(1, ...a.map((e) => i / ft(e, n)));
+	if (o < r && !a.every((e) => it(e, n, "tablechart-name", i / r))) return null;
 	let s = Math.max(o, r);
 	return {
 		room: i,
 		scale: s,
-		tallest: a.reduce((e, t) => Math.max(e, tt(t, n, "tablechart-name", i / s)), 0) * s
+		tallest: a.reduce((e, t) => Math.max(e, rt(t, n, "tablechart-name", i / s)), 0) * s
 	};
-}, ft = (e, t) => new Set(e.names.flatMap((n, r) => e.values.some((e, n) => t.has(n) && e[r] !== null) ? [r] : [])), pt = (e, t = /* @__PURE__ */ new Set()) => {
+}, mt = (e, t) => new Set(e.names.flatMap((n, r) => e.values.some((e, n) => t.has(n) && e[r] !== null) ? [r] : [])), ht = (e, t = /* @__PURE__ */ new Set()) => {
 	let n = [], r = 0;
 	for (let i = 0; i < e; i++) n.push(r), t.has(i) || r++;
 	return {
@@ -710,13 +626,13 @@ var e = "tablechart", t = [
 		isOn: (e) => !t.has(e),
 		at: (e) => n[e]
 	};
-}, mt = (e, t, n, r) => t.boxes ? r ? "A stacked chart has a colour per part, so data-group does nothing." : e.series.length > 1 ? "A chart with several series has a colour per series, so data-group does nothing." : null : `A ${n} chart has no colour per group, so data-group does nothing.`, ht = "var(--tablechart-series-color, var(--tablechart-series-color-start, var(--tablechart-bar-color, currentColor)))", gt = (e, t, n, r, i) => {
+}, gt = (e, t, n, r) => t.boxes ? r ? "A stacked chart has a colour per part, so data-group does nothing." : e.series.length > 1 ? "A chart with several series has a colour per series, so data-group does nothing." : null : `A ${n} chart has no colour per group, so data-group does nothing.`, _t = "var(--tablechart-series-color, var(--tablechart-series-color-start, var(--tablechart-bar-color, currentColor)))", vt = (e, t, n, r, i) => {
 	let { rowGroups: a } = t;
 	if (!a) return {
 		data: t,
 		groups: null
 	};
-	let o = mt(t, n, r, i);
+	let o = gt(t, n, r, i);
 	o && console.warn(`[tablechart] ${o}`, e);
 	let s = [...new Set(a.filter(Boolean))];
 	if (o || s.length < 2) return {
@@ -724,7 +640,7 @@ var e = "tablechart", t = [
 		groups: null
 	};
 	let c = a.every(Boolean) ? s : [...s, ""], [l, u] = [t.series[0], t.values[0]];
-	return c.length > s.length && e.style.setProperty(`--tablechart-color-${c.length}`, ht), {
+	return c.length > s.length && e.style.setProperty(`--tablechart-color-${c.length}`, _t), {
 		groups: s.length,
 		data: {
 			...t,
@@ -739,100 +655,100 @@ var e = "tablechart", t = [
 			formats: c.map(() => t.formats[0])
 		}
 	};
-}, _t = /* @__PURE__ */ new Map(), vt = (e) => {
-	let t = document.documentElement.lang || void 0, n = `${t}|${e}`, r = _t.get(n);
+}, yt = /* @__PURE__ */ new Map(), bt = (e) => {
+	let t = document.documentElement.lang || void 0, n = `${t}|${e}`, r = yt.get(n);
 	if (r) return r;
 	let i = new Intl.NumberFormat(t, {
 		minimumFractionDigits: e,
 		maximumFractionDigits: e
 	});
-	return _t.set(n, i), i;
-}, yt = (e) => {
+	return yt.set(n, i), i;
+}, xt = (e) => {
 	let t = e.filter((e) => !e.missing);
 	return {
 		prefix: t[0]?.prefix ?? "",
 		suffix: t[0]?.suffix ?? "",
-		decimals: t.reduce((e, t) => Math.max(e, Ce(t.number)), 0)
+		decimals: t.reduce((e, t) => Math.max(e, Te(t.number)), 0)
 	};
-}, W = (e, t, n = t.decimals) => t.prefix + vt(n).format(e) + t.suffix, bt = (e) => Number(e.toPrecision(12)), xt = (e, t, n) => {
-	let r = bt(Math.floor(e / n + 1e-9) * n), i = Math.max(bt(Math.ceil(t / n - 1e-9) * n), bt(r + n));
+}, U = (e, t, n = t.decimals) => t.prefix + bt(n).format(e) + t.suffix, St = (e) => Number(e.toPrecision(12)), Ct = (e, t, n) => {
+	let r = St(Math.floor(e / n + 1e-9) * n), i = Math.max(St(Math.ceil(t / n - 1e-9) * n), St(r + n));
 	return {
 		min: r,
 		max: i,
 		step: n,
-		ticks: Ee(r, i, n)
+		ticks: ke(r, i, n)
 	};
-}, St = (e, t, n, r) => xt(e, t, Te(t - e || Math.abs(t) || 1, Math.max(n / r, 2))), Ct = (e, t, n, r) => {
-	let [i, a] = [e[0], e[e.length - 1]], o = e.length > 2 ? 0 : Te(a - i || Math.abs(a) || 1, r);
+}, wt = (e, t, n, r) => Ct(e, t, Oe(t - e || Math.abs(t) || 1, Math.max(n / r, 2))), Tt = (e, t, n, r) => {
+	let [i, a] = [e[0], e[e.length - 1]], o = e.length > 2 ? 0 : Oe(a - i || Math.abs(a) || 1, r);
 	return {
 		min: Math.min(i, t),
 		max: Math.max(a, n),
 		step: o,
-		ticks: o ? Ee(i, a, o) : e
+		ticks: o ? ke(i, a, o) : e
 	};
-}, wt = (e) => {
+}, Et = (e) => {
 	let t = 10 ** Math.floor(Math.log10(e) + 1e-9), n = Math.round(e / t);
-	return bt((n === 1 ? 2 : n === 2 ? 5 : 10) * t);
-}, Tt = (e, t, n) => {
+	return St((n === 1 ? 2 : n === 2 ? 5 : 10) * t);
+}, Dt = (e, t, n) => {
 	if (!e.step) return e.ticks;
 	let r = (r, i) => (i - r) / (e.max - e.min) * t >= (n(r) + n(i)) / 2, { step: i, ticks: a } = e;
-	for (; a.length > 2 && !a.every((e, t) => !t || r(a[t - 1], e));) i = wt(i), a = Ee(e.ticks[0] ?? e.min, e.ticks[e.ticks.length - 1] ?? e.max, i);
+	for (; a.length > 2 && !a.every((e, t) => !t || r(a[t - 1], e));) i = Et(i), a = ke(e.ticks[0] ?? e.min, e.ticks[e.ticks.length - 1] ?? e.max, i);
 	return a;
-}, Et = (e, t, n, r, i) => {
+}, Ot = (e, t, n, r, i) => {
 	let a = n;
 	for (;;) {
-		let n = Tt(a, r, i), o = n.length > 1 ? bt(n[1] - n[0]) : a.step;
+		let n = Dt(a, r, i), o = n.length > 1 ? St(n[1] - n[0]) : a.step;
 		if (o <= a.step) return {
 			...a,
 			ticks: n
 		};
-		a = xt(e, t, o);
+		a = Ct(e, t, o);
 	}
-}, Dt = (e, t, n) => {
-	let r = Te(e.max - e.min, Math.max(t / n, 2)), i = (e) => Math.abs(e / r - Math.round(e / r)) < 1e-9;
+}, kt = (e, t, n) => {
+	let r = Oe(e.max - e.min, Math.max(t / n, 2)), i = (e) => Math.abs(e / r - Math.round(e / r)) < 1e-9;
 	return r > e.step && i(e.min) && i(e.max) ? {
 		...e,
 		step: r,
-		ticks: Ee(e.min, e.max, r)
+		ticks: ke(e.min, e.max, r)
 	} : e;
-}, Ot = 1e-9, kt = (e) => {
-	let t = 10 ** Math.floor(Math.log10(e) + Ot), n = Math.round(e / t * 10) / 10;
+}, At = 1e-9, jt = (e) => {
+	let t = 10 ** Math.floor(Math.log10(e) + At), n = Math.round(e / t * 10) / 10;
 	return Number(((n < 2 ? 2 : n < 2.5 ? 2.5 : n < 5 ? 5 : 10) * t).toPrecision(12));
-}, At = (e, t) => [Math.max(0, Math.ceil(-Math.min(0, ...e) / t - Ot)), Math.max(0, Math.ceil(Math.max(0, ...e) / t - Ot))], jt = (e, t, n) => {
+}, Mt = (e, t) => [Math.max(0, Math.ceil(-Math.min(0, ...e) / t - At)), Math.max(0, Math.ceil(Math.max(0, ...e) / t - At))], Nt = (e, t, n) => {
 	let r = Number((-e * n).toPrecision(12)), i = Number((t * n).toPrecision(12));
 	return {
 		min: r,
 		max: i,
 		step: n,
-		ticks: Ee(r, i, n)
+		ticks: ke(r, i, n)
 	};
-}, Mt = (e, t) => {
-	let n = Math.max(2, e.ticks.length - 1), r = Te(Math.max(0, ...t) - Math.min(0, ...t) || 1, n), [i, a] = At(t, r);
-	return jt(i, Math.max(a, 1), r);
-}, Nt = (e, t) => {
+}, Pt = (e, t) => {
+	let n = Math.max(2, e.ticks.length - 1), r = Oe(Math.max(0, ...t) - Math.min(0, ...t) || 1, n), [i, a] = Mt(t, r);
+	return Nt(i, Math.max(a, 1), r);
+}, Ft = (e, t) => {
 	let n = t.length ? t : [0, 1], r = -e.min / e.step, i = e.max / e.step, a = (e) => Math.abs(e - Math.round(e)) < 1e-6;
 	if (!e.step || e.min > 0 || e.max < 0 || !a(r) || !a(i)) return {
 		left: e,
-		right: Mt(e, n),
+		right: Pt(e, n),
 		aligned: !1
 	};
-	let [o, s] = [Math.round(r), Math.round(i)], c = Math.max(1, o + s), l = Te(Math.max(0, ...n) - Math.min(0, ...n) || 1, c);
+	let [o, s] = [Math.round(r), Math.round(i)], c = Math.max(1, o + s), l = Oe(Math.max(0, ...n) - Math.min(0, ...n) || 1, c);
 	for (let t = 0; t < 40; t++) {
-		let [t, r] = At(n, l), i = Math.max(o, t), a = Math.max(s, r, 1);
+		let [t, r] = Mt(n, l), i = Math.max(o, t), a = Math.max(s, r, 1);
 		if (i + a <= c + 1) return {
-			left: jt(i, a, e.step),
-			right: jt(i, a, l),
+			left: Nt(i, a, e.step),
+			right: Nt(i, a, l),
 			aligned: !0
 		};
-		l = kt(l);
+		l = jt(l);
 	}
 	return {
 		left: e,
-		right: Mt(e, n),
+		right: Pt(e, n),
 		aligned: !1
 	};
-}, Pt = (e) => {
-	let t = e / 10 ** Math.floor(Math.log10(e) + Ot);
+}, It = (e) => {
+	let t = e / 10 ** Math.floor(Math.log10(e) + At);
 	return [
 		1,
 		2,
@@ -841,21 +757,21 @@ var e = "tablechart", t = [
 		5,
 		10
 	].some((e) => Math.abs(t - e) < 1e-6);
-}, Ft = (e, t) => {
+}, Lt = (e, t) => {
 	let n = [];
 	for (let r = 1; r <= 20; r++) {
 		let i = Number(((e.max - e.min) / r).toPrecision(12)), a = Number(((t.max - t.min) / r).toPrecision(12)), o = Math.abs(e.min / i - Math.round(e.min / i)) < 1e-6;
-		Pt(i) && Pt(a) && o && n.push(r);
+		It(i) && It(a) && o && n.push(r);
 	}
 	return n;
-}, It = (e, t) => {
+}, Rt = (e, t) => {
 	if (e.min !== 0 || t.some((e) => e < 0)) return null;
-	let n = Math.max(0, ...t) || 1, r = Te(n, 5);
+	let n = Math.max(0, ...t) || 1, r = Oe(n, 5);
 	return {
 		left: e,
-		right: jt(0, Math.max(1, Math.ceil(n / r - Ot)), r)
+		right: Nt(0, Math.max(1, Math.ceil(n / r - At)), r)
 	};
-}, Lt = (e, t, n) => {
+}, zt = (e, t, n) => {
 	let r = [];
 	for (let n of [
 		5,
@@ -863,128 +779,128 @@ var e = "tablechart", t = [
 		6,
 		3
 	]) {
-		let i = e(n), a = Nt(i, t);
+		let i = e(n), a = Ft(i, t);
 		if (!a.aligned) continue;
 		r.push(a);
-		let o = It(i, t);
+		let o = Rt(i, t);
 		o && r.push(o);
 	}
-	if (!r.length) return Nt(e(5), t);
-	let i = (e) => Ft(e.left, e.right).filter((e) => e >= 2 && e <= 10).length, a = r.reduce((e, t) => i(t) > i(e) ? t : e), o = Math.max(1, Math.floor(n + Ot)), s = Ft(a.left, a.right).filter((e) => e <= o).at(-1) ?? 1, c = Number(((a.left.max - a.left.min) / s).toPrecision(12)), l = Number(((a.right.max - a.right.min) / s).toPrecision(12));
+	if (!r.length) return Ft(e(5), t);
+	let i = (e) => Lt(e.left, e.right).filter((e) => e >= 2 && e <= 10).length, a = r.reduce((e, t) => i(t) > i(e) ? t : e), o = Math.max(1, Math.floor(n + At)), s = Lt(a.left, a.right).filter((e) => e <= o).at(-1) ?? 1, c = Number(((a.left.max - a.left.min) / s).toPrecision(12)), l = Number(((a.right.max - a.right.min) / s).toPrecision(12));
 	return {
 		left: {
 			...a.left,
 			step: c,
-			ticks: Ee(a.left.min, a.left.max, c)
+			ticks: ke(a.left.min, a.left.max, c)
 		},
 		right: {
 			...a.right,
 			step: l,
-			ticks: Ee(a.right.min, a.right.max, l)
+			ticks: ke(a.right.min, a.right.max, l)
 		},
 		aligned: !0
 	};
-}, Rt = (e, t) => e.right?.has(t) ?? !1, zt = (e, t, n) => e.series.flatMap((e, r) => Rt(t, r) === n && !t.off.has(r) ? [r] : []), Bt = (e, t, n) => ({
+}, Bt = (e, t) => e.right?.has(t) ?? !1, Vt = (e, t, n) => e.series.flatMap((e, r) => Bt(t, r) === n && !t.off.has(r) ? [r] : []), Ht = (e, t, n) => ({
 	...t,
-	off: new Set(e.series.flatMap((e, r) => t.off.has(r) || Rt(t, r) !== n ? [r] : []))
-}), Vt = (e, t) => t.flatMap((t) => e.values[t].flatMap((e) => e === null ? [] : [e])), Ht = (e) => {
+	off: new Set(e.series.flatMap((e, r) => t.off.has(r) || Bt(t, r) !== n ? [r] : []))
+}), Ut = (e, t) => t.flatMap((t) => e.values[t].flatMap((e) => e === null ? [] : [e])), Wt = (e) => {
 	let t = e.some((e) => e < 0), n = e.some((e) => e > 0) || !t;
 	return (e) => (e >= 0 || t) && (e <= 0 || n);
-}, Ut = (e, t, n, r, i) => {
-	let [a, o] = Le(e, Bt(e, t, !1)), s = (e) => xt(a, o, Te(o - a || Math.abs(o) || 1, e)), c = Vt(e, zt(e, t, !0)), { left: l, right: u, aligned: d } = t.scale ? Nt(Ct(t.scale, a, o, n), c) : Lt(s, c, n), f = Tt(l, r, i);
+}, Gt = (e, t, n, r, i) => {
+	let [a, o] = ze(e, Ht(e, t, !1)), s = (e) => Ct(a, o, Oe(o - a || Math.abs(o) || 1, e)), c = Ut(e, Vt(e, t, !0)), { left: l, right: u, aligned: d } = t.scale ? Ft(Tt(t.scale, a, o, n), c) : zt(s, c, n), f = Dt(l, r, i);
 	return {
 		left: l,
 		right: u,
 		leftTicks: f,
-		rightTicks: d ? u.ticks.filter((e, t) => f.includes(l.ticks[t])) : Tt(u, r, i)
+		rightTicks: d ? u.ticks.filter((e, t) => f.includes(l.ticks[t])) : Dt(u, r, i)
 	};
-}, Wt = /* @__PURE__ */ new WeakMap(), Gt = (e) => Wt.get(e), Kt = (e, t) => {
-	t === null ? Wt.delete(e) : Wt.set(e, t);
-}, G = (e, t) => (e instanceof Element ? getComputedStyle(e) : e).getPropertyValue(t).trim(), K = (e, t, n, r) => {
-	let i = getComputedStyle(e), a = (G(i, n) || r).match(/^(\d+(?:\.\d+)?)(px|%|em|rem)$/);
+}, Kt = /* @__PURE__ */ new WeakMap(), qt = (e) => Kt.get(e), Jt = (e, t) => {
+	t === null ? Kt.delete(e) : Kt.set(e, t);
+}, W = (e, t) => (e instanceof Element ? getComputedStyle(e) : e).getPropertyValue(t).trim(), G = (e, t, n, r) => {
+	let i = getComputedStyle(e), a = (W(i, n) || r).match(/^(\d+(?:\.\d+)?)(px|%|em|rem)$/);
 	if (!a) return null;
 	let o = Number(a[1]);
 	return a[2] === "%" ? o / 100 * l : o * (a[2] === "em" ? Number.parseFloat(i.fontSize) : a[2] === "rem" ? Number.parseFloat(getComputedStyle(document.documentElement).fontSize) : 1) * t;
-}, qt = (e, t) => {
-	let n = K(e, t, "--tablechart-height", "none");
+}, Yt = (e, t) => {
+	let n = G(e, t, "--tablechart-height", "none");
 	if (n !== null) return [n, n];
-	let r = K(e, t, "--tablechart-min-height", "200px") ?? 0, i = K(e, t, "--tablechart-max-height", "none") ?? Infinity, a = Gt(e);
+	let r = G(e, t, "--tablechart-min-height", "200px") ?? 0, i = G(e, t, "--tablechart-max-height", "none") ?? Infinity, a = qt(e);
 	if (a === void 0) return [r, i];
 	let o = Math.min(i, a * t);
 	return [Math.min(r, o), o];
-}, Jt = (e, t, n) => K(e, t, getComputedStyle(e).getPropertyValue(n).trim() ? n : "--tablechart-corner-radius", "0px") ?? 0, Yt = (e, t, n) => {
+}, Xt = (e, t, n) => G(e, t, getComputedStyle(e).getPropertyValue(n).trim() ? n : "--tablechart-corner-radius", "0px") ?? 0, Zt = (e, t, n) => {
 	let r = e.getAttribute(t);
 	return r === null ? !!n : r !== "false";
-}, Xt = [
+}, Qt = [
 	"straight",
 	"step",
 	"smooth"
-], Zt = (e, t) => {
+], $t = (e, t) => {
 	let n = e.dataset.chartShape;
-	return n && Xt.includes(n) ? n : Xt.includes(t.shape) ? t.shape : "straight";
-}, Qt = (e, t) => {
+	return n && Qt.includes(n) ? n : Qt.includes(t.shape) ? t.shape : "straight";
+}, en = (e, t) => {
 	let n = e.getAttribute("data-chart-animate");
 	return n === "false" ? !1 : n === "grow" || n === "sweep" || n === "changes" ? n : t.animate;
-}, $t = (e, t) => !!t.animate && e.getAttribute("data-chart-animate") !== "false", en = (e, t) => $t(e, t) && Qt(e, t) !== "changes", tn = [
+}, tn = (e, t) => !!t.animate && e.getAttribute("data-chart-animate") !== "false", nn = (e, t) => tn(e, t) && en(e, t) !== "changes", rn = [
 	"static",
 	"relative",
 	"sticky"
-], nn = (e, t = 1) => e.getBoundingClientRect().bottom + Number.parseFloat(getComputedStyle(e).marginBottom) * t, rn = (e) => {
+], an = (e, t = 1) => e.getBoundingClientRect().bottom + Number.parseFloat(getComputedStyle(e).marginBottom) * t, on = (e) => {
 	let t = getComputedStyle(e);
-	return t.display !== "none" && tn.includes(t.position);
-}, an = /* @__PURE__ */ new WeakMap(), on = /* @__PURE__ */ new WeakMap(), sn = /* @__PURE__ */ new WeakMap(), cn = /* @__PURE__ */ new WeakMap(), ln = (e) => e instanceof HTMLElement ? on.get(e) : void 0, un = 20, dn = 4, fn = (e, t) => {
-	an.set(e, t);
-}, pn = (e) => {
-	let t = getComputedStyle(e), n = e.getBoundingClientRect(), r = e.offsetHeight ? n.height / e.offsetHeight : 1, i = n.bottom - (Number.parseFloat(t.borderBottomWidth) + Number.parseFloat(t.paddingBottom)) * r, a = Array.from(e.children).filter(rn);
-	return a.length ? (Math.max(...a.map((e) => nn(e, r))) - i) / r : 0;
-}, mn = (e) => {
+	return t.display !== "none" && rn.includes(t.position);
+}, sn = /* @__PURE__ */ new WeakMap(), cn = /* @__PURE__ */ new WeakMap(), ln = /* @__PURE__ */ new WeakMap(), un = /* @__PURE__ */ new WeakMap(), dn = (e) => e instanceof HTMLElement ? cn.get(e) : void 0, fn = 20, pn = 4, mn = (e, t) => {
+	sn.set(e, t);
+}, hn = (e) => {
+	let t = getComputedStyle(e), n = e.getBoundingClientRect(), r = e.offsetHeight ? n.height / e.offsetHeight : 1, i = n.bottom - (Number.parseFloat(t.borderBottomWidth) + Number.parseFloat(t.paddingBottom)) * r, a = Array.from(e.children).filter(on);
+	return a.length ? (Math.max(...a.map((e) => an(e, r))) - i) / r : 0;
+}, gn = (e) => {
 	let t = getComputedStyle(e);
 	return e.clientWidth - Number.parseFloat(t.paddingLeft) - Number.parseFloat(t.paddingRight);
-}, hn = (e, t, n) => {
-	let r = mn(e), i = (sn.get(e) ?? r) - t.plot.clientWidth * (1 - (n ?? 1));
+}, _n = (e, t, n) => {
+	let r = gn(e), i = (ln.get(e) ?? r) - t.plot.clientWidth * (1 - (n ?? 1));
 	if (n === null || i >= r - 1) {
-		if (!sn.has(e) && Gt(e) === void 0) return;
-		sn.delete(e), e.removeAttribute("data-fitted"), e.style.removeProperty("--_fit-width"), Kt(e, null);
-	} else sn.set(e, i), e.setAttribute("data-fitted", ""), e.style.setProperty("--_fit-width", `${i}px`), Kt(e, Math.max(un, t.plotHeight() * n));
+		if (!ln.has(e) && qt(e) === void 0) return;
+		ln.delete(e), e.removeAttribute("data-fitted"), e.style.removeProperty("--_fit-width"), Jt(e, null);
+	} else ln.set(e, i), e.setAttribute("data-fitted", ""), e.style.setProperty("--_fit-width", `${i}px`), Jt(e, Math.max(fn, t.plotHeight() * n));
 	t.again();
-}, gn = (e, t) => {
-	for (let n = 0; n < dn; n++) {
-		let n = pn(e);
+}, vn = (e, t) => {
+	for (let n = 0; n < pn; n++) {
+		let n = hn(e);
 		if (Math.abs(n) <= 1) return;
-		on.set(e, Math.max(un, (on.get(e) ?? t.plotHeight()) - n)), t.again();
+		cn.set(e, Math.max(fn, (cn.get(e) ?? t.plotHeight()) - n)), t.again();
 	}
-}, _n = (e, t) => {
+}, yn = (e, t) => {
 	let n = `${e.clientWidth}x${e.clientHeight}`;
-	if (cn.get(e) === n) return;
-	cn.delete(e);
-	for (let n = 0; n < dn; n++) {
-		let n = pn(e);
-		if (n <= 1 && (n >= -1 || !sn.has(e))) break;
+	if (un.get(e) === n) return;
+	un.delete(e);
+	for (let n = 0; n < pn; n++) {
+		let n = hn(e);
+		if (n <= 1 && (n >= -1 || !ln.has(e))) break;
 		let r = t.plotHeight();
 		if (!r) return;
 		let i = t.plot.offsetHeight;
-		if (hn(e, t, Math.max(un, r - n) / r), n > 1 && t.plot.offsetHeight === i) {
-			hn(e, t, null);
+		if (_n(e, t, Math.max(fn, r - n) / r), n > 1 && t.plot.offsetHeight === i) {
+			_n(e, t, null);
 			break;
 		}
 	}
-	let r = pn(e);
-	r > 1 && cn.set(e, n), f.enabled && r > 1 && console.warn(`[tablechart] This chart cannot get small enough for its figure: ${Math.round(r)}px too high.`, e);
-}, vn = (e) => {
-	let t = an.get(e);
-	if (t && t.plot.clientWidth && !G(e, "--tablechart-height")) {
-		if (e.getAttribute("data-chart-fit") === "fill") return hn(e, t, null), gn(e, t);
-		on.delete(e), _n(e, t);
+	let r = hn(e);
+	r > 1 && un.set(e, n), m.enabled && r > 1 && console.warn(`[tablechart] This chart cannot get small enough for its figure: ${Math.round(r)}px too high.`, e);
+}, bn = (e) => {
+	let t = sn.get(e);
+	if (t && t.plot.clientWidth && !W(e, "--tablechart-height")) {
+		if (e.getAttribute("data-chart-fit") === "fill") return _n(e, t, null), vn(e, t);
+		cn.delete(e), yn(e, t);
 	}
-}, yn = /* @__PURE__ */ new Set(), bn = /* @__PURE__ */ new WeakSet(), xn = /* @__PURE__ */ new WeakMap(), Sn = /* @__PURE__ */ new Set(), Cn = (e) => {
-	yn.has(e) || (yn.add(e), requestAnimationFrame(() => {
-		yn.delete(e), e.isConnected && vn(e);
+}, xn = /* @__PURE__ */ new Set(), Sn = /* @__PURE__ */ new WeakSet(), Cn = /* @__PURE__ */ new WeakMap(), wn = /* @__PURE__ */ new Set(), Tn = (e) => {
+	xn.has(e) || (xn.add(e), requestAnimationFrame(() => {
+		xn.delete(e), e.isConnected && bn(e);
 	}));
-}, wn = null, Tn = !1, En = (e) => {
-	e.hasAttribute("data-chart-fit") && (wn ??= new ResizeObserver((e) => {
-		for (let { target: t, contentRect: n } of e) xn.get(t) !== n.height && (xn.set(t, n.height), Cn(t));
-	}), bn.has(e) || (bn.add(e), Sn.add(e), wn.observe(e)), Tn || (Tn = !0, document.fonts?.ready.then(() => Sn.forEach((e) => e.isConnected && Cn(e)))), Cn(e));
-}, Dn = {
+}, En = null, Dn = !1, On = (e) => {
+	e.hasAttribute("data-chart-fit") && (En ??= new ResizeObserver((e) => {
+		for (let { target: t, contentRect: n } of e) Cn.get(t) !== n.height && (Cn.set(t, n.height), Tn(t));
+	}), Sn.has(e) || (Sn.add(e), wn.add(e), En.observe(e)), Dn || (Dn = !0, document.fonts?.ready.then(() => wn.forEach((e) => e.isConnected && Tn(e)))), Tn(e));
+}, kn = {
 	heights: [200, Infinity],
 	nameMax: { share: .4 },
 	pointRadius: 3,
@@ -1000,46 +916,46 @@ var e = "tablechart", t = [
 		most: 12,
 		ease: ""
 	}
-}, On = (e) => {
-	let t = G(e, "--tablechart-name-max");
-	if (/^\d+(\.\d+)?%$/.test(t)) return { share: Number.parseFloat(t) / 100 };
-	let n = t ? K(e, 1, "--tablechart-name-max", "40%") : null;
-	return n === null ? Dn.nameMax : { pixels: n };
-}, kn = (e) => {
-	let t = G(e, "--tablechart-slice-gap");
-	return t ? Number.parseFloat(t) || 0 : Dn.sliceGap;
 }, An = (e) => {
-	let t = (K(e, 1, "--tablechart-marker-size", "10px") ?? 10) / 2;
+	let t = W(e, "--tablechart-name-max");
+	if (/^\d+(\.\d+)?%$/.test(t)) return { share: Number.parseFloat(t) / 100 };
+	let n = t ? G(e, 1, "--tablechart-name-max", "40%") : null;
+	return n === null ? kn.nameMax : { pixels: n };
+}, jn = (e) => {
+	let t = W(e, "--tablechart-slice-gap");
+	return t ? Number.parseFloat(t) || 0 : kn.sliceGap;
+}, Mn = (e) => {
+	let t = (G(e, 1, "--tablechart-marker-size", "10px") ?? 10) / 2;
 	return {
 		radius: t,
-		least: (K(e, 1, "--tablechart-bubble-min", "") ?? t * 1.2) / 2,
-		most: (K(e, 1, "--tablechart-bubble-max", "24px") ?? 24) / 2,
-		ease: G(e, "--tablechart-animation-marker-ease")
+		least: (G(e, 1, "--tablechart-bubble-min", "") ?? t * 1.2) / 2,
+		most: (G(e, 1, "--tablechart-bubble-max", "24px") ?? 24) / 2,
+		ease: W(e, "--tablechart-animation-marker-ease")
 	};
-}, jn = (e) => {
-	let t = G(e, "--tablechart-height").match(/^(\d+(?:\.\d+)?)%$/);
+}, Nn = (e) => {
+	let t = W(e, "--tablechart-height").match(/^(\d+(?:\.\d+)?)%$/);
 	return t ? Number(t[1]) / 100 : void 0;
-}, Mn = (e) => ({
-	room: jn(e) ?? (Number.parseFloat(G(e, "--_room")) || void 0),
-	heights: jn(e) === void 0 ? qt(e, 1) : [0, Infinity],
-	ownMost: jn(e) === void 0 ? K(e, 1, "--tablechart-height", "none") ?? K(e, 1, "--tablechart-max-height", "none") ?? void 0 : void 0,
-	fill: ln(e),
-	nameMax: On(e),
-	nameGap: K(e, 1, "--tablechart-name-gap", "") ?? void 0,
-	tickLength: K(e, 1, "--tablechart-tick-length", "") ?? void 0,
-	pointRadius: (K(e, 1, "--tablechart-marker-size", "6px") ?? 6) / 2,
-	barMax: K(e, 1, "--tablechart-bar-max", "60px") || Infinity,
-	stackGap: K(e, 1, "--tablechart-stack-gap", "1px") || 0,
-	barRadius: Jt(e, 1, "--tablechart-bar-radius"),
-	legendInset: K(e, 1, "--tablechart-legend-inset", "8px") ?? 8,
-	sliceGap: kn(e),
-	sliceRadius: Jt(e, 1, "--tablechart-slice-radius"),
-	scatter: An(e)
-}), Nn = (e, t, n, r, i) => {
+}, Pn = (e) => ({
+	room: Nn(e) ?? (Number.parseFloat(W(e, "--_room")) || void 0),
+	heights: Nn(e) === void 0 ? Yt(e, 1) : [0, Infinity],
+	ownMost: Nn(e) === void 0 ? G(e, 1, "--tablechart-height", "none") ?? G(e, 1, "--tablechart-max-height", "none") ?? void 0 : void 0,
+	fill: dn(e),
+	nameMax: An(e),
+	nameGap: G(e, 1, "--tablechart-name-gap", "") ?? void 0,
+	tickLength: G(e, 1, "--tablechart-tick-length", "") ?? void 0,
+	pointRadius: (G(e, 1, "--tablechart-marker-size", "6px") ?? 6) / 2,
+	barMax: G(e, 1, "--tablechart-bar-max", "60px") || Infinity,
+	stackGap: G(e, 1, "--tablechart-stack-gap", "1px") || 0,
+	barRadius: Xt(e, 1, "--tablechart-bar-radius"),
+	legendInset: G(e, 1, "--tablechart-legend-inset", "8px") ?? 8,
+	sliceGap: jn(e),
+	sliceRadius: Xt(e, 1, "--tablechart-slice-radius"),
+	scatter: Mn(e)
+}), Fn = (e, t, n, r, i) => {
 	if (!r) return e / t * n;
 	let { lo: a, hi: o, gap: s, share: c } = r, l = n * c, u = (n - l - i) / (a + (t - o)), d = l / (o - a);
 	return e <= a ? e * u : e <= s ? a * u + (e - a) * d : e <= o ? a * u + (e - a) * d + i : a * u + l + i + (e - o) * u;
-}, Pn = (e) => {
+}, In = (e) => {
 	let { from: t, to: n, size: r, ceiling: i, extent: a, depth: o, breakable: s, segments: c } = e, l = [];
 	if (t === null && n === null) return {
 		squeeze: null,
@@ -1065,10 +981,10 @@ var e = "tablechart", t = [
 		squeeze: null,
 		problems: l
 	};
-}, Fn = .013, In = 8, Ln = /* @__PURE__ */ new Set(), Rn = (e, t, n, r) => {
+}, Ln = .013, Rn = 8, zn = /* @__PURE__ */ new Set(), Bn = (e, t, n, r) => {
 	let i = e.cut;
 	if (!i || i.from === null && i.to === null) return null;
-	let { squeeze: a, problems: o } = Pn({
+	let { squeeze: a, problems: o } = In({
 		from: i.from,
 		to: i.to,
 		size: i.size,
@@ -1078,53 +994,53 @@ var e = "tablechart", t = [
 		breakable: !0,
 		segments: []
 	});
-	for (let e of o) Ln.has(e) || (Ln.add(e), console.warn(`[tablechart] ${e}`));
-	let s = i.gap, c = s ? "share" in s ? e.width * s.share : s.pixels : Math.max(e.width * Fn, In);
+	for (let e of o) zn.has(e) || (zn.add(e), console.warn(`[tablechart] ${e}`));
+	let s = i.gap, c = s ? "share" in s ? e.width * s.share : s.pixels : Math.max(e.width * Ln, Rn);
 	return a && {
 		squeeze: a,
 		gap: c
 	};
-}, zn = ({ squeeze: e, gap: t }, n, r, i, a) => (o) => r + a * Nn(o, n, i, e, t), Bn = (e, t) => !e || t <= e.squeeze.lo || t >= e.squeeze.hi, Vn = (e, t) => ["tablechart-value", ...e.classes[t] ?? []].join(" "), Hn = (e, t, n) => H(n, Vn(e, t)), Un = (e, t, n, r, i) => U(W(r, e.formats[t]), i, Vn(e, n)), Wn = (e) => e.names.flatMap((t, n) => e.classes[n]?.length ? [n] : []), Gn = (e, t) => Wn(e).reduce((n, r) => Math.max(n, Hn(e, r, t)), 0), Kn = (e, t, n) => Wn(e).reduce((r, i) => {
-	let a = e.values.map((e) => e[i] ?? 0), o = t ? a.reduce((e, t) => e + Math.max(t, 0), 0) : 0, s = a.map((t, r) => Un(e, r, i, t, n));
-	return Math.max(r, o ? Un(e, 0, i, o, n) : 0, ...s);
-}, 0), qn = .38, Jn = 2, Yn = ({ fill: e, room: t, heights: n }, r, i = qn) => {
+}, Vn = ({ squeeze: e, gap: t }, n, r, i, a) => (o) => r + a * Fn(o, n, i, e, t), Hn = (e, t) => !e || t <= e.squeeze.lo || t >= e.squeeze.hi, Un = (e, t) => ["tablechart-value", ...e.classes[t] ?? []].join(" "), Wn = (e, t, n) => V(n, Un(e, t)), Gn = (e, t, n, r, i) => H(U(r, e.formats[t]), i, Un(e, n)), Kn = (e) => e.names.flatMap((t, n) => e.classes[n]?.length ? [n] : []), qn = (e, t) => Kn(e).reduce((n, r) => Math.max(n, Wn(e, r, t)), 0), Jn = (e, t, n) => Kn(e).reduce((r, i) => {
+	let a = e.values.map((e) => e[i] ?? 0), o = t ? a.reduce((e, t) => e + Math.max(t, 0), 0) : 0, s = a.map((t, r) => Gn(e, r, i, t, n));
+	return Math.max(r, o ? Gn(e, 0, i, o, n) : 0, ...s);
+}, 0), Yn = .38, Xn = 2, Zn = ({ fill: e, room: t, heights: n }, r, i = Yn) => {
 	if (e !== void 0) return [e, e];
 	let a = t || i, [o, s] = n, c = o === s ? s : Math.min(r * a, s);
 	return [Math.min(Math.max(r * a, o), s), c];
-}, Xn = 3 / 1.3, Zn = 9 / 1.3, Qn = (e, t, n = 0, r = !1) => {
+}, Qn = 3 / 1.3, $n = 9 / 1.3, er = (e, t, n = 0, r = !1) => {
 	let i = e.formats[n] ?? {
 		prefix: "",
 		suffix: "",
 		decimals: 0
-	}, a = r ? e.formats.reduce((e, t) => Math.max(e, t.decimals), 0) : 0, o = t.reduce((e, t) => Math.max(e, Ce(String(t))), a);
-	return (t) => W(e.stack ? Math.abs(t) : t, i, o);
-}, $n = (e, t, n, r) => e.filter(n).reduce((e, n) => Math.max(e, U(t(n), r, "tablechart-tick")), 0) + 8, er = (e, t, n) => {
+	}, a = r ? e.formats.reduce((e, t) => Math.max(e, t.decimals), 0) : 0, o = t.reduce((e, t) => Math.max(e, Te(String(t))), a);
+	return (t) => U(e.stack ? Math.abs(t) : t, i, o);
+}, tr = (e, t, n, r) => e.filter(n).reduce((e, n) => Math.max(e, H(t(n), r, "tablechart-tick")), 0) + 8, nr = (e, t, n) => {
 	let r = (t - n) / (e.max - e.min);
 	return (n) => t - (n - e.min) * r;
-}, tr = (e, t, n) => ({
+}, rr = (e, t, n) => ({
 	min: e * n,
 	max: t * n || 1,
 	step: 0,
 	ticks: []
-}), nr = .9, rr = (e, t) => {
-	let [n, r] = Le(e, t);
+}), ir = .9, ar = (e, t) => {
+	let [n, r] = ze(e, t);
 	return t.agreed ? [Math.min(n, t.agreed.low), Math.max(r, t.agreed.high)] : [n, r];
-}, ir = (e, t, n, r, i, a) => {
-	let [o, s] = rr(e, t);
+}, or = (e, t, n, r, i, a) => {
+	let [o, s] = ar(e, t);
 	if (t.scale) {
-		let n = Vt(e, e.series.flatMap((e, n) => t.off.has(n) ? [] : [n])), c = t.openFoot ? n.reduce((e, t) => Math.min(e, t), Infinity) : o, l = Ct(t.scale, c, s, Math.max(r / (a * Xn), 2));
+		let n = Ut(e, e.series.flatMap((e, n) => t.off.has(n) ? [] : [n])), c = t.openFoot ? n.reduce((e, t) => Math.min(e, t), Infinity) : o, l = Tt(t.scale, c, s, Math.max(r / (a * Qn), 2));
 		return {
 			...l,
-			ticks: Tt(l, i, () => a * nr)
+			ticks: Dt(l, i, () => a * ir)
 		};
 	}
-	if (!n && !t.grid && !t.floats) return tr(o, s, 1.02);
-	let c = St(o, s, r, a * Xn);
-	return n || t.grid ? Et(o, s, c, i, () => a * 1.2) : c;
-}, ar = (e, t, n, r, i, a) => {
-	let o = zt(e, t, !0), s = Qn(e, n.rightTicks, o[0]), c = Ht(Vt(e, o)), l = (n) => e.series.flatMap((e, r) => Rt(t, r) === n ? [e.name] : []).join(", "), u = $n(n.rightTicks, s, c, a);
+	if (!n && !t.grid && !t.floats) return rr(o, s, 1.02);
+	let c = wt(o, s, r, a * Qn);
+	return n || t.grid ? Ot(o, s, c, i, () => a * 1.2) : c;
+}, sr = (e, t, n, r, i, a) => {
+	let o = Vt(e, t, !0), s = er(e, n.rightTicks, o[0]), c = Wt(Ut(e, o)), l = (n) => e.series.flatMap((e, r) => Bt(t, r) === n ? [e.name] : []).join(", "), u = tr(n.rightTicks, s, c, a);
 	return {
-		at: er(n.right, r, i),
+		at: nr(n.right, r, i),
 		low: n.right.min,
 		high: n.right.max,
 		ticks: n.rightTicks,
@@ -1133,27 +1049,27 @@ var e = "tablechart", t = [
 		room: u,
 		titles: [l(!1), l(!0)]
 	};
-}, or = (e, t) => {
-	let [n, r] = Le(e, t);
+}, cr = (e, t) => {
+	let [n, r] = ze(e, t);
 	return {
 		low: n,
 		high: r
 	};
-}, sr = (e, t, n) => {
-	let r = st(n), [i, a] = Yn(t.css ?? Dn, t.width, t.aspect), o = Math.max(i, t.agreed?.plot ?? 0), s = t.css?.nameGap ?? 7, c = o + s + H(n, "tablechart-name"), l = (t.right?.size ?? 0) > 0, [u, d] = [zt(e, t, !1), zt(e, t, !0)], f = l && u.length > 0 && d.length > 0, p = l ? u.length || !d.length ? "left" : "right" : t.axis, m = !t.floats && Le(e, t)[0] < 0 ? H(n, "tablechart-value") + 4 : 0, h = f ? H(n, "tablechart-axis-title") + 4 : 0, g = {
-		...or(e, t),
+}, lr = (e, t, n) => {
+	let r = lt(n), [i, a] = Zn(t.css ?? kn, t.width, t.aspect), o = Math.max(i, t.agreed?.plot ?? 0), s = t.css?.nameGap ?? 7, c = o + s + V(n, "tablechart-name"), l = (t.right?.size ?? 0) > 0, [u, d] = [Vt(e, t, !1), Vt(e, t, !0)], f = l && u.length > 0 && d.length > 0, p = l ? u.length || !d.length ? "left" : "right" : t.axis, m = !t.floats && ze(e, t)[0] < 0 ? V(n, "tablechart-value") + 4 : 0, h = f ? V(n, "tablechart-axis-title") + 4 : 0, g = {
+		...cr(e, t),
 		plot: i,
-		above: (t.unnumbered ? r / 2 : Math.max(r * 1.4, t.headroom ?? 0, Gn(e, n) + 4)) + h + (t.outerRoom ?? 0) + (t.noteRoom ?? 0),
-		below: Jn + m + (t.footroom ?? 0)
-	}, [_, v] = [o - Math.max(g.below, t.agreed?.below ?? 0), Math.max(g.above, t.agreed?.above ?? 0)], y = f ? Ut(e, t, Math.max(a / (r * Xn), 2), _ - v, () => r * 1.2) : null, b = y?.left ?? ir(e, l ? {
-		...Bt(e, t, p === "right"),
+		above: (t.unnumbered ? r / 2 : Math.max(r * 1.4, t.headroom ?? 0, qn(e, n) + 4)) + h + (t.outerRoom ?? 0) + (t.noteRoom ?? 0),
+		below: Xn + m + (t.footroom ?? 0)
+	}, [_, v] = [o - Math.max(g.below, t.agreed?.below ?? 0), Math.max(g.above, t.agreed?.above ?? 0)], y = f ? Gt(e, t, Math.max(a / (r * Qn), 2), _ - v, () => r * 1.2) : null, b = y?.left ?? or(e, l ? {
+		...Ht(e, t, p === "right"),
 		scale: p === "right" ? void 0 : t.scale
-	} : t, !!p, c, _ - v, r), x = y || b.min !== 0 ? null : Rn(t, b.max, ...Le(e, t)), S = (y?.leftTicks ?? b.ticks).filter((e) => Bn(x, e)), C = Qn(e, S, l ? (p === "right" ? d : u)[0] ?? 0 : 0, t.floats), w = f ? Ht(Vt(e, u)) : () => !0, T = y && ar(e, t, y, _, v, n), E = p ? $n(S, C, w, n) : 0, [D, O] = p === "right" ? [0, t.width - E] : [E, t.width - (T?.room ?? t.endRoom ?? 0)], k = x ? zn(x, b.max, _, _ - v, -1) : er(b, _, v), A = (e) => T && Rt(t, e) ? T.at : k, j = S.filter((e) => Bn(x, e)), ee = e.names.some((t, n) => n > 0 && t === e.names[n - 1]) ? null : dt(e.names, (O - D) / pt(e.names.length, t.hidden).count, n, lt), te = Math.max(H(n, "tablechart-name"), ee?.tallest ?? 0);
+	} : t, !!p, c, _ - v, r), x = y || b.min !== 0 ? null : Bn(t, b.max, ...ze(e, t)), S = (y?.leftTicks ?? b.ticks).filter((e) => Hn(x, e)), C = er(e, S, l ? (p === "right" ? d : u)[0] ?? 0 : 0, t.floats), w = f ? Wt(Ut(e, u)) : () => !0, T = y && sr(e, t, y, _, v, n), E = p ? tr(S, C, w, n) : 0, [D, O] = p === "right" ? [0, t.width - E] : [E, t.width - (T?.room ?? t.endRoom ?? 0)], k = x ? Vn(x, b.max, _, _ - v, -1) : nr(b, _, v), A = (e) => T && Bt(t, e) ? T.at : k, j = S.filter((e) => Hn(x, e)), M = e.names.some((t, n) => n > 0 && t === e.names[n - 1]) ? null : pt(e.names, (O - D) / ht(e.names.length, t.hidden).count, n, dt), ee = Math.max(V(n, "tablechart-name"), M?.tallest ?? 0);
 	return {
 		width: t.width,
-		height: o + s + te,
+		height: o + s + ee,
 		line: r,
-		nameRow: te,
+		nameRow: ee,
 		start: _,
 		end: v,
 		low: b.min,
@@ -1174,22 +1090,22 @@ var e = "tablechart", t = [
 		needs: f || x ? void 0 : g,
 		cut: x
 	};
-}, cr = .5, lr = (e, t, n, r) => {
-	let i = H(n, "tablechart-value") * 1.1, a = e.grouped ? 1 : e.series.length, o = a > 1 && !t.stacked ? i * (a + .15 * (a - 1)) / .7 : t.stacked ? i / (t.barFill ?? .58) : i;
-	return Math.max(o, H(n, "tablechart-name") * 1.2, r * 1.1);
-}, ur = (e, t, n, r, i = 0, a = cr) => {
-	let o = st(n), s = t.css?.fill ?? Math.max(Yn(t.css ?? Dn, t.width, a)[0], e.names.length * lr(e, t, n, i)), c = s + (t.axis ? o * 1.4 : 0), [l, u] = rr(e, t), d = e.formats[0] ?? {
+}, ur = .5, dr = (e, t, n, r) => {
+	let i = V(n, "tablechart-value") * 1.1, a = e.grouped ? 1 : e.series.length, o = a > 1 && !t.stacked ? i * (a + .15 * (a - 1)) / .7 : t.stacked ? i / (t.barFill ?? .58) : i;
+	return Math.max(o, V(n, "tablechart-name") * 1.2, r * 1.1);
+}, fr = (e, t, n, r, i = 0, a = ur) => {
+	let o = lt(n), s = t.css?.fill ?? Math.max(Zn(t.css ?? kn, t.width, a)[0], e.names.length * dr(e, t, n, i)), c = s + (t.axis ? o * 1.4 : 0), [l, u] = ar(e, t), d = e.formats[0] ?? {
 		prefix: "",
 		suffix: "",
 		decimals: 0
-	}, f = Math.max(U(W(u, d), n, "tablechart-value"), Kn(e, !!t.stacked, n)) + o, p = t.width - f - (t.outerRoom ?? 0), m = St(l, u, t.width, o * Zn), h = e.stack ? Dt(m, t.width, o * Zn) : m, g = Qn(e, t.scale && t.scale.length > 2 ? t.scale : h.ticks), _ = (e) => U(g(e), n, "tablechart-tick") + 8, v = (e) => {
+	}, f = Math.max(H(U(u, d), n, "tablechart-value"), Jn(e, !!t.stacked, n)) + o, p = t.width - f - (t.outerRoom ?? 0), m = wt(l, u, t.width, o * $n), h = e.stack ? kt(m, t.width, o * $n) : m, g = er(e, t.scale && t.scale.length > 2 ? t.scale : h.ticks), _ = (e) => H(g(e), n, "tablechart-tick") + 8, v = (e) => {
 		if (!t.scale) return y(e);
-		let n = Ct(t.scale, l, u, Math.max(t.width / (o * Zn), 2));
+		let n = Tt(t.scale, l, u, Math.max(t.width / (o * $n), 2));
 		return {
 			...n,
-			ticks: Tt(n, p - e, _)
+			ticks: Dt(n, p - e, _)
 		};
-	}, y = (e) => t.axis || t.grid ? Et(l, u, h, p - e, _) : tr(l, u, 1), b = l < 0 && !e.stack ? U(W(l, d), n, "tablechart-value") + 12 : 0, x = (e) => (l - e.min) / (e.max - e.min), S = ((e) => Math.max(r, (b + r - x(e) * p) / (1 - x(e))))(v(r)), C = v(S), w = C.min === 0 ? Rn(t, C.max, l, u) : null, T = C.ticks.filter((e) => Bn(w, e)), E = (p - S) / (C.max - C.min), D = w ? zn(w, C.max, S, p - S, 1) : (e) => S + (e - C.min) * E, O = T;
+	}, y = (e) => t.axis || t.grid ? Ot(l, u, h, p - e, _) : rr(l, u, 1), b = l < 0 && !e.stack ? H(U(l, d), n, "tablechart-value") + 12 : 0, x = (e) => (l - e.min) / (e.max - e.min), S = ((e) => Math.max(r, (b + r - x(e) * p) / (1 - x(e))))(v(r)), C = v(S), w = C.min === 0 ? Bn(t, C.max, l, u) : null, T = C.ticks.filter((e) => Hn(w, e)), E = (p - S) / (C.max - C.min), D = w ? Vn(w, C.max, S, p - S, 1) : (e) => S + (e - C.min) * E, O = T;
 	return {
 		width: t.width,
 		height: c,
@@ -1212,14 +1128,14 @@ var e = "tablechart", t = [
 		second: null,
 		across: !0,
 		needs: w ? void 0 : {
-			...or(e, t),
+			...cr(e, t),
 			plot: s,
 			above: 0,
 			below: 0
 		},
 		cut: w
 	};
-}, dr = (e) => e.data?.place === "inside", fr = (e, t) => t.some((e) => e.length) ? {
+}, pr = (e) => e.data?.place === "inside", mr = (e, t) => t.some((e) => e.length) ? {
 	...e,
 	marks: e.marks.map((e) => {
 		let n = e.class.split(" "), r = (t[e.source?.row ?? -1] ?? []).filter((e) => !n.includes(e));
@@ -1228,7 +1144,7 @@ var e = "tablechart", t = [
 			class: `${e.class} ${r.join(" ")}`
 		} : e;
 	})
-} : e, pr = (e, t) => e[0] < t[0] + t[2] && t[0] < e[0] + e[2] && e[1] < t[1] + t[3] && t[1] < e[1] + e[3], mr = (e, t) => e[0] >= t[0] && e[1] >= t[1] && e[0] + e[2] <= t[0] + t[2] && e[1] + e[3] <= t[1] + t[3], hr = (e, t, n) => {
+} : e, hr = (e, t) => e[0] < t[0] + t[2] && t[0] < e[0] + e[2] && e[1] < t[1] + t[3] && t[1] < e[1] + e[3], gr = (e, t) => e[0] >= t[0] && e[1] >= t[1] && e[0] + e[2] <= t[0] + t[2] && e[1] + e[3] <= t[1] + t[3], _r = (e, t, n) => {
 	if (e.length > 400) return e.map(() => null);
 	let r = 1;
 	for (let t of e) for (let [, , e, n] of t) r = Math.max(r, e, n);
@@ -1238,12 +1154,12 @@ var e = "tablechart", t = [
 		return a;
 	}, o = (e) => {
 		for (let t of a(e)) i.get(t)?.push(e) ?? i.set(t, [e]);
-	}, s = (e) => mr(e, n) && a(e).every((t) => !i.get(t)?.some((t) => pr(e, t)));
+	}, s = (e) => gr(e, n) && a(e).every((t) => !i.get(t)?.some((t) => hr(e, t)));
 	return t.forEach(o), e.map((e) => {
 		let t = e.findIndex(s);
 		return t < 0 ? null : (o(e[t]), t);
 	});
-}, gr = [
+}, vr = [
 	1,
 	.95,
 	.9,
@@ -1253,37 +1169,37 @@ var e = "tablechart", t = [
 	.7,
 	.65,
 	.6
-], _r = (e, t, n) => gr.find((r) => {
+], yr = (e, t, n) => vr.find((r) => {
 	let i = e(r);
-	return i.length <= 400 && hr(i.map((e) => [e]), t, n).every((e) => e !== null);
-}) ?? null, vr = (e, t, n, r) => [
+	return i.length <= 400 && _r(i.map((e) => [e]), t, n).every((e) => e !== null);
+}) ?? null, br = (e, t, n, r) => [
 	e - n / 2,
 	t - r / 2,
 	n,
 	r
-], yr = (e) => ({
+], xr = (e) => ({
 	...e,
 	opacity: 0
-}), br = (e, t, n) => e[0] + e[2] + n <= t[0] || t[0] + t[2] + n <= e[0] || e[1] + e[3] <= t[1] || t[1] + t[3] <= e[1], xr = (e, t = 0, n = 4) => {
+}), Sr = (e, t, n) => e[0] + e[2] + n <= t[0] || t[0] + t[2] + n <= e[0] || e[1] + e[3] <= t[1] || t[1] + t[3] <= e[1], Cr = (e, t = 0, n = 4) => {
 	let r = (t) => {
-		let r = e.flatMap((r, i) => i >= t && i % t === 0 ? [!br(e[i - t], r, n)] : []);
+		let r = e.flatMap((r, i) => i >= t && i % t === 0 ? [!Sr(e[i - t], r, n)] : []);
 		return r.length ? r.filter(Boolean).length / r.length : 0;
 	}, i = 1;
 	for (; i < e.length && r(i) > t;) i++;
 	return i;
-}, Sr = (e, t, n) => {
-	let r = xr(e.map((e) => vr(e.x, e.y, t(e), n)));
-	return e.map((e, t) => t % r ? yr(e) : e);
-}, Cr = (e, t, n) => {
+}, wr = (e, t, n) => {
+	let r = Cr(e.map((e) => br(e.x, e.y, t(e), n)));
+	return e.map((e, t) => t % r ? xr(e) : e);
+}, Tr = (e, t, n) => {
 	let r = e.reduce((e, n) => Math.min(e, t / n), 1);
 	return r >= n ? r : 0;
-}, wr = (e) => `--n:${e}; --m: var(--_muted-${e + 1}, 0); --palette: var(--tablechart-color-${e + 1});`, Tr = (e) => e < 12 ? "" : wr(e), Er = (e, t) => {
+}, K = (e) => `--n:${e}; --m: var(--_muted-${e + 1}, 0); --palette: var(--tablechart-color-${e + 1});`, Er = (e) => e < 12 ? "" : K(e), Dr = (e, t) => {
 	let n = e.keys?.[t];
 	return n && e.keyAttribute ? { translation: [e.keyAttribute, n] } : {};
-}, Dr = (e, t) => {
+}, Or = (e, t) => {
 	let n = e.series[t]?.key;
 	return n && e.keyAttribute ? { translation: [e.keyAttribute, n] } : {};
-}, Or = (e, t, n, r, i, a, o = "") => ({
+}, kr = (e, t, n, r, i, a, o = "") => ({
 	kind: "text",
 	key: e,
 	class: e.startsWith("name") ? "tablechart-name" : "tablechart-value",
@@ -1294,7 +1210,7 @@ var e = "tablechart", t = [
 	text: i,
 	opacity: a,
 	frame: e.startsWith("name")
-}), kr = .3, Ar = (e) => {
+}), Ar = .3, jr = (e) => {
 	let t = [];
 	return e.forEach((n, r) => {
 		let i = t.at(-1);
@@ -1303,51 +1219,51 @@ var e = "tablechart", t = [
 			length: 1
 		});
 	}), t;
-}, jr = (e) => {
+}, Mr = (e) => {
 	let t = e.reduce((e, { length: t }) => Math.max(e, t), 1);
 	return e.length <= 2 ? e : e.filter(({ length: n }, r) => r > 0 && r < e.length - 1 || n >= t / 2);
-}, Mr = (e, t, n, r, i, a, o = 0, s = H(a, "tablechart-name")) => {
-	let c = H(a, "tablechart-name"), l = r - s, u = pt(e.names.length, t.hidden), d = o + n * u.count, f = e.names.flatMap((e, t) => u.isOn(t) ? [{
+}, Nr = (e, t, n, r, i, a, o = 0, s = V(a, "tablechart-name")) => {
+	let c = V(a, "tablechart-name"), l = r - s, u = ht(e.names.length, t.hidden), d = o + n * u.count, f = e.names.flatMap((e, t) => u.isOn(t) ? [{
 		name: e,
 		row: t
-	}] : []), p = jr(Ar(f.map(({ name: e }) => e)).map(({ row: e, length: t }) => ({
+	}] : []), p = Mr(jr(f.map(({ name: e }) => e)).map(({ row: e, length: t }) => ({
 		row: f[e].row,
 		length: t
-	}))), m = V(a, "tablechart-name"), h = p.map(({ row: t }) => U(e.names[t], a, "tablechart-name")), g = p.every(({ length: e }) => e === 1) ? dt(p.map(({ row: t }) => e.names[t]), n, a, lt) : null, _ = (e) => !!g && h[e] * g.scale > g.room, v = g ? g.scale : Cr(p.map(({ length: e }, t) => (h[t] + m * ct) / e), n, lt), y = v || 1, b = p.map(({ row: r, length: i }, s) => {
-		let f = g && _(s) ? g.room : h[s] * y, p = g && _(s) ? tt(e.names[r], a, "tablechart-name", g.room / g.scale) * g.scale : c * y, v = g && _(s) ? `--_wrap: ${Math.round(g.room * 100) / 100}px; --_align: center; --_break: normal;` : "", b = l + p / 2, x = f / 2, S = o + (u.at(r) + .5) * n + (i > 1 ? m * kr + x : 0), C = Math.min(Math.max(S, o + x), d - x);
+	}))), m = qe(a, "tablechart-name"), h = p.map(({ row: t }) => H(e.names[t], a, "tablechart-name")), g = p.every(({ length: e }) => e === 1) ? pt(p.map(({ row: t }) => e.names[t]), n, a, dt) : null, _ = (e) => !!g && h[e] * g.scale > g.room, v = g ? g.scale : Tr(p.map(({ length: e }, t) => (h[t] + m * ut) / e), n, dt), y = v || 1, b = p.map(({ row: r, length: i }, s) => {
+		let f = g && _(s) ? g.room : h[s] * y, p = g && _(s) ? rt(e.names[r], a, "tablechart-name", g.room / g.scale) * g.scale : c * y, v = g && _(s) ? `--_wrap: ${Math.round(g.room * 100) / 100}px; --_align: center; --_break: normal;` : "", b = l + p / 2, x = f / 2, S = o + (u.at(r) + .5) * n + (i > 1 ? m * Ar + x : 0), C = Math.min(Math.max(S, o + x), d - x);
 		return {
-			...Or(`name|${r}`, r, C, b, e.names[r], Fe(t, e.series.length, r), v),
+			...kr(`name|${r}`, r, C, b, e.names[r], Le(t, e.series.length, r), v),
 			fit: y < 1 ? y : void 0,
 			source: { row: r },
-			...Er(e, r)
+			...Dr(e, r)
 		};
 	}), x = e.names.flatMap((t, r) => u.isOn(r) ? [] : [{
-		...Or(`name|${r}`, r, o + u.at(r) * n, l + c / 2, t, 0),
+		...kr(`name|${r}`, r, o + u.at(r) * n, l + c / 2, t, 0),
 		source: { row: r },
-		...Er(e, r)
+		...Dr(e, r)
 	}]);
-	return [...v ? b : Sr(b, (e) => U(e.text, a, "tablechart-name"), i), ...x];
-}, Nr = (e, t, n, r = Dn) => {
-	let { nameMax: i } = r, a = "pixels" in i ? i.pixels : t * i.share, o = e.names.reduce((e, t) => Math.max(e, U(t, n, "tablechart-name")), 0), s = Math.min(o, a), c = r.nameGap ?? 8;
+	return [...v ? b : wr(b, (e) => H(e.text, a, "tablechart-name"), i), ...x];
+}, Pr = (e, t, n, r = kn) => {
+	let { nameMax: i } = r, a = "pixels" in i ? i.pixels : t * i.share, o = e.names.reduce((e, t) => Math.max(e, H(t, n, "tablechart-name")), 0), s = Math.min(o, a), c = r.nameGap ?? 8;
 	return {
 		gutter: s + c + 4,
 		widest: s,
 		gap: c
 	};
-}, Pr = (e, t, n, r, i) => {
-	let a = pt(e.names.length, t.hidden), o = H(i, "tablechart-name") * 1.1, s = n >= o ? 1 : Math.ceil(o / n);
+}, Fr = (e, t, n, r, i) => {
+	let a = ht(e.names.length, t.hidden), o = V(i, "tablechart-name") * 1.1, s = n >= o ? 1 : Math.ceil(o / n);
 	return e.names.map((o, c) => {
-		let l = (a.at(c) + (a.isOn(c) ? .5 : 0)) * n, u = U(o, i, "tablechart-name"), d = u > r.widest + .5, f = d ? r.widest : u, p = d ? `--_wrap: ${Math.round(r.widest * 100) / 100}px;` : "", m = !!Fe(t, e.series.length, c) && a.isOn(c) && a.at(c) % s === 0;
+		let l = (a.at(c) + (a.isOn(c) ? .5 : 0)) * n, u = H(o, i, "tablechart-name"), d = u > r.widest + .5, f = d ? r.widest : u, p = d ? `--_wrap: ${Math.round(r.widest * 100) / 100}px;` : "", m = !!Le(t, e.series.length, c) && a.isOn(c) && a.at(c) % s === 0;
 		return {
-			...Or(`name|${c}`, c, r.gutter - r.gap - f / 2, l, o, +!!m, p),
+			...kr(`name|${c}`, c, r.gutter - r.gap - f / 2, l, o, +!!m, p),
 			source: { row: c },
-			...Er(e, c)
+			...Dr(e, c)
 		};
 	});
-}, Fr = (e, t, n) => e.names.reduce((e, r) => U(r, n, "tablechart-name") > t.widest + .5 ? Math.max(e, tt(r, n, "tablechart-name", t.widest)) : e, 0), Ir = 2e3, Lr = 2, Rr = (e, t, n) => {
-	let r = Math.floor(Ir / Math.max(t, 1)), i = Math.floor(n / Lr);
+}, Ir = (e, t, n) => e.names.reduce((e, r) => H(r, n, "tablechart-name") > t.widest + .5 ? Math.max(e, rt(r, n, "tablechart-name", t.widest)) : e, 0), Lr = 2e3, Rr = 2, zr = (e, t, n) => {
+	let r = Math.floor(Lr / Math.max(t, 1)), i = Math.floor(n / Rr);
 	return Math.ceil(e / Math.max(1, Math.min(r, i)));
-}, zr = (e) => e === null ? -1 : Math.abs(e), Br = (e, t, n) => {
+}, Br = (e) => e === null ? -1 : Math.abs(e), Vr = (e, t, n) => {
 	if (n <= 1) return e;
 	let r = e.names.length, i = e.values.length, a = Math.ceil(r / n), o = Array(a);
 	for (let t = 0; t < a; t++) o[t] = e.names[t * n];
@@ -1361,7 +1277,7 @@ var e = "tablechart", t = [
 				for (let r = 0; r < c.length; r++) {
 					let i = e.values[c[r]][t];
 					if (e.grouped) {
-						let e = zr(i);
+						let e = Br(i);
 						e > n && (n = e);
 					} else i !== null && (n += Math.abs(i));
 				}
@@ -1384,9 +1300,9 @@ var e = "tablechart", t = [
 	let s = e.values.map((e) => {
 		let t = Array(a);
 		for (let i = 0; i < a; i++) {
-			let a = i * n, o = Math.min(a + n, r), s = a, c = zr(e[a]);
+			let a = i * n, o = Math.min(a + n, r), s = a, c = Br(e[a]);
 			for (let t = a + 1; t < o; t++) {
-				let n = zr(e[t]);
+				let n = Br(e[t]);
 				n > c && (c = n, s = t);
 			}
 			t[i] = e[s];
@@ -1399,10 +1315,10 @@ var e = "tablechart", t = [
 		names: o,
 		values: s
 	};
-}, Vr = 1, Hr = (e, t) => {
-	let n = Math.max(1, Math.floor(t / Vr));
+}, Hr = 1, Ur = (e, t) => {
+	let n = Math.max(1, Math.floor(t / Hr));
 	return e > n * 2 ? Math.ceil(e / n) : 1;
-}, Ur = (e, t, n) => {
+}, Wr = (e, t, n) => {
 	if (n <= 1) return e;
 	let r = e.names.length, i = e.values.length, a = Math.ceil(r / n), o = a * 2, s = Array(o);
 	for (let t = 0; t < a; t++) {
@@ -1456,7 +1372,7 @@ var e = "tablechart", t = [
 		values: c
 	};
 };
-function Wr(e, t) {
+function Gr(e, t) {
 	let n = e.length;
 	if (n < 2) return e.map(() => 0);
 	let r = (n) => (t[n + 1] - t[n]) / (e[n + 1] - e[n] || 1), i = Array(n).fill(0);
@@ -1473,14 +1389,14 @@ function Wr(e, t) {
 	};
 	return i[0] = a(0, 1, i[1]), i[n - 1] = a(n - 2, n - 1, i[n - 2]), i;
 }
-var Gr = 64, Kr = .0625, qr = (e, t, n, r, i, a) => {
+var Kr = 64, qr = .0625, Jr = (e, t, n, r, i, a) => {
 	let o = i - n, s = a - r, c = o * o + s * s;
 	if (!c) return (e - n) ** 2 + (t - r) ** 2;
 	let l = s * (e - n) - o * (t - r);
 	return l * l / c;
-}, Jr = (e, t, n) => {
+}, Yr = (e, t, n) => {
 	let r = e.length;
-	if (r <= Gr) return e;
+	if (r <= Kr) return e;
 	let i = new Uint8Array(r);
 	i[0] = 1, i[r - 1] = 1;
 	let a = [[0, r - 1]];
@@ -1492,14 +1408,14 @@ var Gr = 64, Kr = .0625, qr = (e, t, n, r, i, a) => {
 			n[c]
 		], p = 0, m = -1;
 		for (let i = r + 1; i < o; i++) {
-			let r = e[i], a = qr(t[r], n[r], l, u, d, f);
+			let r = e[i], a = Jr(t[r], n[r], l, u, d, f);
 			a <= p || (p = a, m = i);
 		}
-		p > Kr && m >= 0 && (i[m] = 1, a.push([r, m], [m, o]));
+		p > qr && m >= 0 && (i[m] = 1, a.push([r, m], [m, o]));
 	}
 	return e.filter((e, t) => i[t]);
-}, q = (e) => String(Math.round(e * 1e3) / 1e3), Yr = (e, t, n) => e + (t - e) * n, Xr = (e, t) => {
-	let [n, r, i, a] = e, o = (e, n) => [Yr(e[0], n[0], t), Yr(e[1], n[1], t)], [s, c, l] = [
+}, q = (e) => String(Math.round(e * 1e3) / 1e3), Xr = (e, t, n) => e + (t - e) * n, Zr = (e, t) => {
+	let [n, r, i, a] = e, o = (e, n) => [Xr(e[0], n[0], t), Xr(e[1], n[1], t)], [s, c, l] = [
 		o(n, r),
 		o(r, i),
 		o(i, a)
@@ -1510,14 +1426,14 @@ var Gr = 64, Kr = .0625, qr = (e, t, n, r, i, a) => {
 		u,
 		o(u, d)
 	];
-}, Zr = ([e, t]) => `${q(e)},${q(t)}`, Qr = (e, t, n, r = Infinity) => {
-	let i = n ? Wr(e, t) : null, a = "";
+}, Qr = ([e, t]) => `${q(e)},${q(t)}`, $r = (e, t, n, r = Infinity) => {
+	let i = n ? Gr(e, t) : null, a = "";
 	for (let n = 1; n < e.length; n++) {
 		let [o, s] = [e[n], t[n]], [c, l] = [e[n - 1], t[n - 1]];
 		if (c >= r) break;
 		let u = o > r ? (r - c) / (o - c) : 1;
 		if (!i) {
-			a += `L${q(Yr(c, o, u))},${q(Yr(l, s, u))}`;
+			a += `L${q(Xr(c, o, u))},${q(Xr(l, s, u))}`;
 			continue;
 		}
 		let d = (o - c) / 3, f = [
@@ -1525,142 +1441,142 @@ var Gr = 64, Kr = .0625, qr = (e, t, n, r, i, a) => {
 			[c + d, l + i[n - 1] * d],
 			[o - d, s - i[n] * d],
 			[o, s]
-		], [, p, m, h] = u < 1 ? Xr(f, u) : f;
-		a += `C${Zr(p)} ${Zr(m)} ${Zr(h)}`;
+		], [, p, m, h] = u < 1 ? Zr(f, u) : f;
+		a += `C${Qr(p)} ${Qr(m)} ${Qr(h)}`;
 	}
 	return a;
-}, $r = (e) => {
+}, ei = (e) => {
 	let t = [[]];
 	return e.xs.forEach((n, r) => {
 		e.gaps[r] ? t[t.length - 1].length && t.push([]) : t[t.length - 1].push(r);
 	}), t.filter((e) => e.length > 1);
-}, ei = 2, ti = (e, t) => {
+}, ti = 2, ni = (e, t) => {
 	if (e.length <= 2) return e;
-	let n = [e[0]], r = Math.round(t[e[0]] * ei);
+	let n = [e[0]], r = Math.round(t[e[0]] * ti);
 	for (let i = 1; i < e.length - 1; i++) {
-		let a = Math.round(t[e[i]] * ei);
+		let a = Math.round(t[e[i]] * ti);
 		a !== r && (n.push(e[i]), r = a);
 	}
 	return n.push(e[e.length - 1]), n;
-}, ni = (e) => e.reveal === void 0 || e.reveal >= 1 || e.bottoms ? Infinity : Yr(e.xs[0] ?? 0, e.xs[e.xs.length - 1] ?? 0, e.reveal), ri = (e, t) => {
-	let n = e.flat ? t : ti(t, e.xs), r = !e.flat && !e.smooth, i = r ? Jr(n, e.xs, e.tops) : n, a = i.map((t) => e.xs[t]), o = i.map((t) => e.tops[t]), s = ni(e);
+}, ri = (e) => e.reveal === void 0 || e.reveal >= 1 || e.bottoms ? Infinity : Xr(e.xs[0] ?? 0, e.xs[e.xs.length - 1] ?? 0, e.reveal), ii = (e, t) => {
+	let n = e.flat ? t : ni(t, e.xs), r = !e.flat && !e.smooth, i = r ? Yr(n, e.xs, e.tops) : n, a = i.map((t) => e.xs[t]), o = i.map((t) => e.tops[t]), s = ri(e);
 	if (a[0] > s) return "";
-	let c = `M${q(a[0])},${q(o[0])}${Qr(a, o, e.smooth, s)}`;
+	let c = `M${q(a[0])},${q(o[0])}${$r(a, o, e.smooth, s)}`;
 	if (!e.bottoms) return c;
-	let l = (r ? Jr(n, e.xs, e.bottoms) : n).slice().reverse(), u = l.map((t) => e.xs[t]), d = l.map((t) => e.bottoms?.[t] ?? 0);
-	return `${c}L${q(u[0])},${q(d[0])}${Qr(u, d, e.smooth)}Z`;
-}, ii = .35, ai = 1e-6, oi = (e, t, n) => {
+	let l = (r ? Yr(n, e.xs, e.bottoms) : n).slice().reverse(), u = l.map((t) => e.xs[t]), d = l.map((t) => e.bottoms?.[t] ?? 0);
+	return `${c}L${q(u[0])},${q(d[0])}${$r(u, d, e.smooth)}Z`;
+}, ai = .35, oi = 1e-6, si = (e, t, n) => {
 	let r = Math.min(e - t, 1);
-	return r <= ai ? {
+	return r <= oi ? {
 		up: 0,
 		across: 0
 	} : n ? {
-		up: Math.min(r / ii, 1),
-		across: Math.max((r - ii) / .65, 0)
+		up: Math.min(r / ai, 1),
+		across: Math.max((r - ai) / .65, 0)
 	} : {
 		up: 1,
 		across: r
 	};
-}, si = (e) => e.xs.length / 2 * Math.min(e.reveal ?? 1, 1), ci = (e, t) => {
-	let n = si(e), r = "";
+}, ci = (e) => e.xs.length / 2 * Math.min(e.reveal ?? 1, 1), li = (e, t) => {
+	let n = ci(e), r = "";
 	for (let i = 0; i + 1 < t.length; i += 2) {
-		let [a, o] = [t[i], t[i + 1]], [s, c] = [e.tops[a], i ? e.tops[t[i - 1]] : e.tops[a]], { up: l, across: u } = oi(n, a / 2, s !== c);
-		if (!l || (r += `${i ? "L" : "M"}${q(e.xs[a])},${q(Yr(c, s, l))}`, !u)) break;
-		r += `L${q(Yr(e.xs[a], e.xs[o], u))},${q(s)}`;
+		let [a, o] = [t[i], t[i + 1]], [s, c] = [e.tops[a], i ? e.tops[t[i - 1]] : e.tops[a]], { up: l, across: u } = si(n, a / 2, s !== c);
+		if (!l || (r += `${i ? "L" : "M"}${q(e.xs[a])},${q(Xr(c, s, l))}`, !u)) break;
+		r += `L${q(Xr(e.xs[a], e.xs[o], u))},${q(s)}`;
 	}
 	return r;
-}, li = (e) => {
+}, ui = (e) => {
 	if (!e.flat || e.reveal === void 0 || e.reveal >= 1) return e.reveal;
-	let t = si(e), n = Math.floor(t + ai);
-	return (n + oi(t, n, n > 0 && n < e.tops.length / 2 && e.tops[n * 2] !== e.tops[n * 2 - 1]).across) / (e.xs.length / 2);
-}, ui = (e) => $r(e).map((t) => e.flat && !e.bottoms ? ci(e, t) : ri(e, t)).join(""), di = 2 * Math.PI, fi = (e, t, n, r) => `${q(e + Math.sin(r) * n)},${q(t - Math.cos(r) * n)}`, pi = ({ cx: e, cy: t, inner: n, outer: r, start: i, span: a }) => {
+	let t = ci(e), n = Math.floor(t + oi);
+	return (n + si(t, n, n > 0 && n < e.tops.length / 2 && e.tops[n * 2] !== e.tops[n * 2 - 1]).across) / (e.xs.length / 2);
+}, di = (e) => ei(e).map((t) => e.flat && !e.bottoms ? li(e, t) : ii(e, t)).join(""), fi = 2 * Math.PI, pi = (e, t, n, r) => `${q(e + Math.sin(r) * n)},${q(t - Math.cos(r) * n)}`, mi = ({ cx: e, cy: t, inner: n, outer: r, start: i, span: a }) => {
 	if (a <= 0) return "";
-	if (a >= di - 1e-6) return pi({
+	if (a >= fi - 1e-6) return mi({
 		cx: e,
 		cy: t,
 		inner: n,
 		outer: r,
 		start: i,
-		span: di / 2
-	}) + pi({
+		span: fi / 2
+	}) + mi({
 		cx: e,
 		cy: t,
 		inner: n,
 		outer: r,
-		start: i + di / 2,
-		span: di / 2
+		start: i + fi / 2,
+		span: fi / 2
 	});
-	let o = i + a, s = +(a > Math.PI), c = `M${fi(e, t, r, i)}A${q(r)},${q(r)} 0 ${s} 1 ${fi(e, t, r, o)}`;
-	return n <= 0 ? `${c}L${q(e)},${q(t)}Z` : `${c}L${fi(e, t, n, o)}A${q(n)},${q(n)} 0 ${s} 0 ${fi(e, t, n, i)}Z`;
-}, mi = 4, hi = (e) => e < 0 ? -1 : 1, gi = ({ x1: e, y1: t, y2: n }, { x: r, y: i, bend: a, upright: o }) => {
+	let o = i + a, s = +(a > Math.PI), c = `M${pi(e, t, r, i)}A${q(r)},${q(r)} 0 ${s} 1 ${pi(e, t, r, o)}`;
+	return n <= 0 ? `${c}L${q(e)},${q(t)}Z` : `${c}L${pi(e, t, n, o)}A${q(n)},${q(n)} 0 ${s} 0 ${pi(e, t, n, i)}Z`;
+}, hi = 4, gi = (e) => e < 0 ? -1 : 1, _i = ({ x1: e, y1: t, y2: n }, { x: r, y: i, bend: a, upright: o }) => {
 	if (o) {
-		let t = hi(e - r), o = Math.max(0, Math.min(mi, Math.abs(e - r) / 2, a - i, n - a));
+		let t = gi(e - r), o = Math.max(0, Math.min(hi, Math.abs(e - r) / 2, a - i, n - a));
 		return `M${q(e)},${q(n)}V${q(a + o)}Q${q(e)},${q(a)} ${q(e - t * o)},${q(a)}H${q(r + t * o)}Q${q(r)},${q(a)} ${q(r)},${q(a - o)}V${q(i)}`;
 	}
-	let s = hi(i - t), c = Math.max(0, Math.min(mi, Math.abs(i - t) / 2, a - e, r - a));
+	let s = gi(i - t), c = Math.max(0, Math.min(hi, Math.abs(i - t) / 2, a - e, r - a));
 	return `M${q(e)},${q(t)}H${q(a - c)}Q${q(a)},${q(t)} ${q(a)},${q(t + s * c)}V${q(i - s * c)}Q${q(a)},${q(i)} ${q(a + c)},${q(i)}H${q(r)}`;
-}, _i = ({ x: e, y: t, width: n, height: r, radius: i = 0, base: a = "bottom" }) => {
+}, vi = ({ x: e, y: t, width: n, height: r, radius: i = 0, base: a = "bottom" }) => {
 	let [o, s] = a === "left" || a === "right" ? [Math.max(r, 0), Math.max(n, 0)] : [Math.max(n, 0), Math.max(r, 0)], c = Math.max(0, Math.min(i, o / 2, (s + i) / 2)), l = (i, o) => a === "bottom" ? `${q(e + i)},${q(t + r - o)}` : a === "top" ? `${q(e + i)},${q(t + o)}` : a === "left" ? `${q(e + o)},${q(t + i)}` : `${q(e + n - o)},${q(t + i)}`, u = +(a === "bottom" || a === "left"), d = s - c, f = d >= 0 ? 0 : c - Math.sqrt(Math.max(c * c - d * d, 0)), p = (e, t) => `A${q(c)},${q(c)} 0 0 ${u} ${l(e, t)}`, [m, h] = d >= 0 ? [`L${l(0, d)}`, `L${l(o, 0)}`] : ["", ""];
 	return `M${l(f, 0)}${m}${p(c, s)}L${l(o - c, s)}${p(o - f, Math.max(d, 0))}${h}`;
-}, vi = 2 * Math.PI, yi = (e) => String(Math.round(e * 100) / 100), bi = ([e, t]) => `${yi(e)},${yi(t)}`, xi = (e, t, { angle: n, side: r }, i, a) => [e + Math.sin(n) * i + Math.cos(n) * a * r, t - Math.cos(n) * i + Math.sin(n) * a * r], Si = (e, t, n) => (t[0] - e[0]) * (n[1] - e[1]) - (t[1] - e[1]) * (n[0] - e[0]) > 0, Ci = (e, t, n, r, i, a, o) => {
+}, yi = 2 * Math.PI, bi = (e) => String(Math.round(e * 100) / 100), xi = ([e, t]) => `${bi(e)},${bi(t)}`, Si = (e, t, { angle: n, side: r }, i, a) => [e + Math.sin(n) * i + Math.cos(n) * a * r, t - Math.cos(n) * i + Math.sin(n) * a * r], Ci = (e, t, n) => (t[0] - e[0]) * (n[1] - e[1]) - (t[1] - e[1]) * (n[0] - e[0]) > 0, wi = (e, t, n, r, i, a, o) => {
 	let s = o ? i - a : i + a, c = Math.sqrt(s ** 2 - (r + a) ** 2);
 	if (!(c > 0)) return null;
-	let l = xi(e, t, n, c, r + a), u = [e + (l[0] - e) * i / s, t + (l[1] - t) * i / s];
+	let l = Si(e, t, n, c, r + a), u = [e + (l[0] - e) * i / s, t + (l[1] - t) * i / s];
 	return [
-		xi(e, t, n, c, r),
+		Si(e, t, n, c, r),
 		u,
 		l
 	];
-}, wi = (e, t, [n, r]) => Math.atan2(n - e, t - r), Ti = (e, t) => {
-	let n = ((t - e) % vi + vi) % vi;
-	return n > vi - 1e-6 ? 0 : n;
-}, Ei = (e, t, n, r) => `A${yi(e)},${yi(e)} 0 ${+(n > Math.PI)} ${+!!r} ${bi(t)}`, Di = (e, t, n, r) => e > 0 ? `A${yi(e)},${yi(e)} 0 0 ${+!!Si(t, n, r)} ${bi(r)}` : "", Oi = (e, t, n, r, i, a) => {
+}, Ti = (e, t, [n, r]) => Math.atan2(n - e, t - r), Ei = (e, t) => {
+	let n = ((t - e) % yi + yi) % yi;
+	return n > yi - 1e-6 ? 0 : n;
+}, Di = (e, t, n, r) => `A${bi(e)},${bi(e)} 0 ${+(n > Math.PI)} ${+!!r} ${xi(t)}`, Oi = (e, t, n, r) => e > 0 ? `A${bi(e)},${bi(e)} 0 0 ${+!!Ci(t, n, r)} ${xi(r)}` : "", ki = (e, t, n, r, i, a) => {
 	if (a < Math.PI) {
 		let r = n.angle + a / 2, o = i / Math.sin(a / 2);
 		return [[e + Math.sin(r) * o, t - Math.cos(r) * o]];
 	}
-	return [xi(e, t, r, 0, i), xi(e, t, n, 0, i)];
-}, ki = (e) => {
+	return [Si(e, t, r, 0, i), Si(e, t, n, 0, i)];
+}, Ai = (e) => {
 	let { cx: t, cy: n, inner: r, outer: i, start: a, span: o } = e, s = (e.gap ?? 0) / 2;
 	if (o <= 0) return "";
-	if (o >= vi - 1e-6 || !s && !e.corner) return pi(e);
+	if (o >= yi - 1e-6 || !s && !e.corner) return mi(e);
 	let c = {
 		angle: a,
 		side: 1
 	}, l = {
 		angle: a + o,
 		side: -1
-	}, u = Math.sin(Math.min(o / 2, Math.PI / 2)), d = (i * u - s) / (1 + u), f = r > s && u < 1 ? (r * u - s) / (1 - u) : Infinity, p = e.corner ?? 0, m = Math.max(0, Math.min(p, (i - r) / 2, d)), h = Math.max(0, Math.min(p * r / i, (i - r) / 2, f)), g = Ci(t, n, c, s, i, m, !0), _ = Ci(t, n, l, s, i, m, !0);
+	}, u = Math.sin(Math.min(o / 2, Math.PI / 2)), d = (i * u - s) / (1 + u), f = r > s && u < 1 ? (r * u - s) / (1 - u) : Infinity, p = e.corner ?? 0, m = Math.max(0, Math.min(p, (i - r) / 2, d)), h = Math.max(0, Math.min(p * r / i, (i - r) / 2, f)), g = wi(t, n, c, s, i, m, !0), _ = wi(t, n, l, s, i, m, !0);
 	if (!g || !_) return "";
-	let v = Ti(wi(t, n, g[1]), wi(t, n, _[1]));
+	let v = Ei(Ti(t, n, g[1]), Ti(t, n, _[1]));
 	if (v > o) return "";
-	let y = `M${bi(g[1])}${Ei(i, _[1], v, !0)}${Di(m, _[2], _[1], _[0])}`, b = r > s ? Ci(t, n, l, s, r, h, !1) : null, x = r > s ? Ci(t, n, c, s, r, h, !1) : null, S = b && x ? Ti(wi(t, n, x[1]), wi(t, n, b[1])) : Infinity;
-	if (b && x && S <= o) y += `L${bi(b[0])}${Di(h, b[2], b[0], b[1])}${Ei(r, x[1], S, !1)}`, y += `${Di(h, x[2], x[1], x[0])}`;
+	let y = `M${xi(g[1])}${Di(i, _[1], v, !0)}${Oi(m, _[2], _[1], _[0])}`, b = r > s ? wi(t, n, l, s, r, h, !1) : null, x = r > s ? wi(t, n, c, s, r, h, !1) : null, S = b && x ? Ei(Ti(t, n, x[1]), Ti(t, n, b[1])) : Infinity;
+	if (b && x && S <= o) y += `L${xi(b[0])}${Oi(h, b[2], b[0], b[1])}${Di(r, x[1], S, !1)}`, y += `${Oi(h, x[2], x[1], x[0])}`;
 	else {
-		let e = Oi(t, n, c, l, s, o);
+		let e = ki(t, n, c, l, s, o);
 		if (o < Math.PI && Math.hypot(e[0][0] - t, e[0][1] - n) >= i - m) return "";
-		y += e.map((e) => `L${bi(e)}`).join("");
+		y += e.map((e) => `L${xi(e)}`).join("");
 	}
-	return `${y}L${bi(g[0])}${Di(m, g[2], g[0], g[1])}Z`;
-}, J = (e) => String(Math.round(e * 10) / 10), Ai = (e) => e < 0 ? -1 : 1, ji = 5, Mi = ({ x1: e, y1: t, x2: n, y2: r }, { at: i, across: a }) => {
+	return `${y}L${xi(g[0])}${Oi(m, g[2], g[0], g[1])}Z`;
+}, J = (e) => String(Math.round(e * 10) / 10), ji = (e) => e < 0 ? -1 : 1, Mi = 5, Ni = ({ x1: e, y1: t, x2: n, y2: r }, { at: i, across: a }) => {
 	if (a) {
 		let [a, o, s] = [
-			Ai(i - e),
-			Ai(n - i),
-			Ai(r - t)
-		], c = Math.max(0, Math.min(ji, Math.abs(i - e), Math.abs(n - i), Math.abs(r - t) / 2));
+			ji(i - e),
+			ji(n - i),
+			ji(r - t)
+		], c = Math.max(0, Math.min(Mi, Math.abs(i - e), Math.abs(n - i), Math.abs(r - t) / 2));
 		return `M${J(e)},${J(t)}H${J(i - a * c)}Q${J(i)},${J(t)} ${J(i)},${J(t + s * c)}V${J(r - s * c)}Q${J(i)},${J(r)} ${J(i + o * c)},${J(r)}H${J(n)}`;
 	}
 	let [o, s, c] = [
-		Ai(i - t),
-		Ai(r - i),
-		Ai(n - e)
-	], l = Math.max(0, Math.min(ji, Math.abs(i - t), Math.abs(r - i), Math.abs(n - e) / 2));
+		ji(i - t),
+		ji(r - i),
+		ji(n - e)
+	], l = Math.max(0, Math.min(Mi, Math.abs(i - t), Math.abs(r - i), Math.abs(n - e) / 2));
 	return `M${J(e)},${J(t)}V${J(i - o * l)}Q${J(e)},${J(i)} ${J(e + c * l)},${J(i)}H${J(n - c * l)}Q${J(n)},${J(i)} ${J(n)},${J(i + s * l)}V${J(r)}`;
-}, Ni = ({ x1: e, y1: t, x2: n, y2: r }, i) => {
+}, Pi = ({ x1: e, y1: t, x2: n, y2: r }, i) => {
 	let a = Math.hypot(n - e, r - t) || 1, [o, s] = [-(r - t) / a, (n - e) / a];
 	return `M${J(n)},${J(r)}L${J(e + o * i)},${J(t + s * i)}L${J(e - o * i)},${J(t - s * i)}Z`;
-}, Pi = ([e, t], [n, r], [i, a], o, s) => {
+}, Fi = ([e, t], [n, r], [i, a], o, s) => {
 	let c = (e, t, n) => [e + i * n, t + a * n];
 	if (!o) return [c(e, t, s), c(n, r, s)];
 	let l = Math.hypot(n - e, r - t) * .08;
@@ -1670,53 +1586,53 @@ var Gr = 64, Kr = .0625, qr = (e, t, n, r, i, a) => {
 		2,
 		3
 	].map((i) => c(e + (n - e) * i / 3, t + (r - t) * i / 3, s + (i % 2 ? -l : l)));
-}, Fi = (e) => e.map(([e, t], n) => `${n ? "L" : "M"}${J(e)},${J(t)}`).join(""), Ii = ({ x1: e, y1: t, x2: n, y2: r }, { gap: i, zigzag: a, band: o, inline: s }) => {
-	if (s) return Li([e, t], [n, r], i / 2, o);
-	let c = Math.abs(n - e) >= Math.abs(r - t) ? [0, Ai(n - e)] : [-Ai(r - t), 0], l = Pi([e, t], [n, r], c, a, -i / 2), u = Pi([e, t], [n, r], c, a, i / 2);
-	return o ? `${Fi([...l, ...u.reverse()])}Z` : Fi(l) + Fi(u);
-}, Li = ([e, t], [n, r], i, a) => {
+}, Ii = (e) => e.map(([e, t], n) => `${n ? "L" : "M"}${J(e)},${J(t)}`).join(""), Li = ({ x1: e, y1: t, x2: n, y2: r }, { gap: i, zigzag: a, band: o, inline: s }) => {
+	if (s) return Ri([e, t], [n, r], i / 2, o);
+	let c = Math.abs(n - e) >= Math.abs(r - t) ? [0, ji(n - e)] : [-ji(r - t), 0], l = Fi([e, t], [n, r], c, a, -i / 2), u = Fi([e, t], [n, r], c, a, i / 2);
+	return o ? `${Ii([...l, ...u.reverse()])}Z` : Ii(l) + Ii(u);
+}, Ri = ([e, t], [n, r], i, a) => {
 	let o = Math.hypot(n - e, r - t) || 1, [s, c] = [-(r - t) / o, (n - e) / o], l = (i, a) => [e + (n - e) * i + s * a, t + (r - t) * i + c * a];
-	return a ? `${Fi([
+	return a ? `${Ii([
 		l(0, -i),
 		l(1, -i),
 		l(1, i),
 		l(0, i)
-	])}Z` : Fi([
+	])}Z` : Ii([
 		l(0, 0),
 		l(.25, i),
 		l(.75, -i),
 		l(1, 0)
 	]);
-}, Ri = "http://www.w3.org/2000/svg", zi = {
+}, zi = "http://www.w3.org/2000/svg", Bi = {
 	box: "rect",
 	run: "path",
 	point: "circle",
 	segment: "path",
 	arc: "path",
 	text: "div"
-}, Bi = (e) => e.kind === "box" && e.radius !== void 0 ? "path" : e.kind === "point" && e.shape !== "circle" ? e.shape === "square" ? "rect" : "path" : zi[e.kind], Vi = /* @__PURE__ */ new WeakMap(), Hi = /* @__PURE__ */ new WeakMap(), Ui = /* @__PURE__ */ new WeakMap(), Wi = 0, Gi = /* @__PURE__ */ new WeakMap(), Ki = /* @__PURE__ */ new WeakMap(), qi = 0, Ji = 1e5, Yi = (e, t) => {
-	let n = Ki.get(e) ?? /* @__PURE__ */ new Map();
-	Ki.set(e, n);
+}, Vi = (e) => e.kind === "box" && e.radius !== void 0 ? "path" : e.kind === "point" && e.shape !== "circle" ? e.shape === "square" ? "rect" : "path" : Bi[e.kind], Hi = /* @__PURE__ */ new WeakMap(), Ui = /* @__PURE__ */ new WeakMap(), Wi = /* @__PURE__ */ new WeakMap(), Gi = 0, Ki = /* @__PURE__ */ new WeakMap(), qi = /* @__PURE__ */ new WeakMap(), Ji = 0, Yi = 1e5, Xi = (e, t) => {
+	let n = qi.get(e) ?? /* @__PURE__ */ new Map();
+	qi.set(e, n);
 	let r = n.get(t);
-	return r || (r = document.createElementNS(Ri, "mask"), Zi(r, {
-		id: `tf-mask-${++qi}`,
+	return r || (r = document.createElementNS(zi, "mask"), Qi(r, {
+		id: `tf-mask-${++Ji}`,
 		maskUnits: "userSpaceOnUse",
 		x: -1e5,
 		y: -1e5,
-		width: 2 * Ji,
-		height: 2 * Ji
+		width: 2 * Yi,
+		height: 2 * Yi
 	}), e.prepend(r), n.set(t, r)), r;
-}, Xi = (e) => {
-	let t = e.kind === "text" ? document.createElement("div") : document.createElementNS(Ri, Bi(e)), { series: n, row: r } = e.source ?? {};
+}, Zi = (e) => {
+	let t = e.kind === "text" ? document.createElement("div") : document.createElementNS(zi, Vi(e)), { series: n, row: r } = e.source ?? {};
 	return n !== void 0 && t.setAttribute("data-series", String(n + 1)), r !== void 0 && t.setAttribute("data-row", String(r + 1)), t;
-}, Y = (e) => Math.round(e * 1e3) / 1e3, Zi = (e, t) => {
+}, Y = (e) => Math.round(e * 1e3) / 1e3, Qi = (e, t) => {
 	for (let [n, r] of Object.entries(t)) {
 		let t = typeof r == "number" ? String(Y(r)) : r;
 		e.getAttribute(n) !== t && e.setAttribute(n, t);
 	}
-}, Qi = (e, t, n) => {
+}, $i = (e, t, n) => {
 	e.getPropertyValue(t) !== n && (n ? e.setProperty(t, n) : e.removeProperty(t));
-}, $i = ({ x: e, y: t, clip: n, size: r, hang: i }) => {
+}, ea = ({ x: e, y: t, clip: n, size: r, hang: i }) => {
 	let [[a, o, s, c], [l, u]] = [n ?? [
 		0,
 		0,
@@ -1729,11 +1645,11 @@ var Gr = 64, Kr = .0625, qr = (e, t, n, r, i, a) => {
 		a - (e - l / 2)
 	].map(Y);
 	return i && ([d[1], d[3]] = [-l, -l]), d.some((e) => e > 0) ? `inset(${d.map((e) => `${e}px`).join(" ")})` : "";
-}, ea = ([e, t, n, r = 1]) => `rgb(${[
+}, ta = ([e, t, n, r = 1]) => `rgb(${[
 	e,
 	t,
 	n
-].map(Math.round).join(" ")} / ${Y(r)})`, ta = ({ x: e, y: t, size: n, shape: r }) => {
+].map(Math.round).join(" ")} / ${Y(r)})`, na = ({ x: e, y: t, size: n, shape: r }) => {
 	if (r === "circle") return {
 		cx: e,
 		cy: t,
@@ -1751,60 +1667,60 @@ var Gr = 64, Kr = .0625, qr = (e, t, n, r, i, a) => {
 	}
 	let i = n * 1.2;
 	return { d: `M${Y(e)},${Y(t - i)}L${Y(e + i)},${Y(t)}L${Y(e)},${Y(t + i)}L${Y(e - i)},${Y(t)}Z` };
-}, na = (e) => e.kind === "box" ? e.radius === void 0 ? {
+}, ra = (e) => e.kind === "box" ? e.radius === void 0 ? {
 	x: e.x,
 	y: e.y,
 	width: Math.max(e.width, 0),
 	height: Math.max(e.height, 0)
-} : { d: _i(e) } : e.kind === "run" ? { d: ui(e) || "M0,0" } : e.kind === "arc" ? { d: ki(e) || "M0,0" } : e.kind === "segment" && e.elbow ? { d: gi(e, e.elbow) } : e.kind === "segment" && e.bracket ? { d: Mi(e, e.bracket) } : e.kind === "segment" && e.arrow ? { d: Ni(e, e.arrow) } : e.kind === "segment" && e.cut ? { d: Ii(e, e.cut) } : e.kind === "segment" ? { d: `M${Y(e.x1)},${Y(e.y1)}L${Y(e.x2)},${Y(e.y2)}` } : ta(e), ra = (e, t) => {
+} : { d: vi(e) } : e.kind === "run" ? { d: di(e) || "M0,0" } : e.kind === "arc" ? { d: Ai(e) || "M0,0" } : e.kind === "segment" && e.elbow ? { d: _i(e, e.elbow) } : e.kind === "segment" && e.bracket ? { d: Ni(e, e.bracket) } : e.kind === "segment" && e.arrow ? { d: Pi(e, e.arrow) } : e.kind === "segment" && e.cut ? { d: Li(e, e.cut) } : e.kind === "segment" ? { d: `M${Y(e.x1)},${Y(e.y1)}L${Y(e.x2)},${Y(e.y2)}` } : na(e), ia = (e, t) => {
 	if (t === void 0 && !e.clipPath) return;
 	let n = t ?? 1, r = n <= 0 ? 10 : n >= 1 ? -10 : 0;
-	Qi(e, "clip-path", `inset(-10px calc(${Y((1 - n) * 100)}% + ${r}px) -10px -10px)`);
-}, ia = (e, t, n, r) => {
+	$i(e, "clip-path", `inset(-10px calc(${Y((1 - n) * 100)}% + ${r}px) -10px -10px)`);
+}, aa = (e, t, n, r) => {
 	if (n.fade === void 0) return;
-	let i = Ui.get(t);
-	i || (i = document.createElementNS(Ri, "linearGradient"), Zi(i, {
-		id: `tf-fade-${++Wi}`,
+	let i = Wi.get(t);
+	i || (i = document.createElementNS(zi, "linearGradient"), Qi(i, {
+		id: `tf-fade-${++Gi}`,
 		x1: 0,
 		x2: 0,
 		y1: 0,
 		y2: 1
-	}), e.prepend(i), Ui.set(t, i)), Qi(t.style, "fill", `url("#${i.id}")`);
+	}), e.prepend(i), Wi.set(t, i)), $i(t.style, "fill", `url("#${i.id}")`);
 	let a = n.source?.series;
-	if (a !== void 0 && Zi(i, { "data-series": a + 1 }), i.getAttribute("style") !== sa(n) && i.setAttribute("style", sa(n)), r?.kind === "run" && r.fade === n.fade && i.firstChild) return;
+	if (a !== void 0 && Qi(i, { "data-series": a + 1 }), i.getAttribute("style") !== ca(n) && i.setAttribute("style", ca(n)), r?.kind === "run" && r.fade === n.fade && i.firstChild) return;
 	let o = [
 		...n.fade > 0 ? [[0, !1]] : [],
 		[n.fade, !0],
 		...n.fade < 1 ? [[1, !1]] : []
 	];
 	i.innerHTML = o.map(([e, t]) => `<stop class="tablechart-area-stop" offset="${Y(e)}"${t ? " data-faded" : ""}/>`).join("");
-}, aa = (e, { over: t, overInk: n }) => {
-	Qi(e, "--_over", t && n ? String(Y(t)) : ""), Qi(e, "--_over-ink", t && n ? ea(n.ink) : ""), Qi(e, "--_over-through", t && n ? ea(n.through) : "");
-}, oa = (e, t, n) => {
+}, oa = (e, { over: t, overInk: n }) => {
+	$i(e, "--_over", t && n ? String(Y(t)) : ""), $i(e, "--_over-ink", t && n ? ta(n.ink) : ""), $i(e, "--_over-through", t && n ? ta(n.through) : "");
+}, sa = (e, t, n) => {
 	for (let r of Object.keys(n?.data ?? {})) t.data?.[r] === void 0 && e.removeAttribute(`data-${r}`);
 	for (let [n, r] of Object.entries(t.data ?? {})) e.getAttribute(`data-${n}`) !== r && e.setAttribute(`data-${n}`, r);
-}, sa = ({ style: e, source: t }) => {
+}, ca = ({ style: e, source: t }) => {
 	let n = t?.series;
-	return n === void 0 ? e : e.replace(wr(n), Tr(n)).trim();
-}, ca = (e, t, n) => {
-	t.getAttribute("class") !== n.class && t.setAttribute("class", n.class), oa(t, n, Hi.get(t)), Gi.get(t) !== n.style && (t.setAttribute("style", sa(n)), Gi.set(t, n.style));
+	return n === void 0 ? e : e.replace(K(n), Er(n)).trim();
+}, la = (e, t, n) => {
+	t.getAttribute("class") !== n.class && t.setAttribute("class", n.class), sa(t, n, Ui.get(t)), Ki.get(t) !== n.style && (t.setAttribute("style", ca(n)), Ki.set(t, n.style));
 	let r = t.style, i = Y(n.opacity);
-	Qi(r, "opacity", i > 0 && i < 1 ? String(i) : ""), t.hasAttribute("data-hidden") !== !i && t.toggleAttribute("data-hidden", !i), n.kind === "segment" && n.ink && Qi(r, "--_border", ea(n.ink)), n.mask ? Zi(t, { mask: `url(#${Yi(e, n.mask).id})` }) : t.hasAttribute("mask") && t.removeAttribute("mask"), n.kind === "segment" && ua(r, n), n.kind === "run" && ia(e, t, n, Hi.get(t)), n.kind === "text" ? (n.markup ? ma(t, n) : n.hang && da.test(n.text) ? fa(t, n.text) : (t.textContent !== n.text || t.firstElementChild) && (t.textContent = n.text), n.translation && t.getAttribute(n.translation[0]) !== n.translation[1] && t.setAttribute(...n.translation), Qi(r, "--_text-size", n.fit && n.fit !== 1 ? String(Math.round(n.fit * 1e3) / 1e3) : ""), Qi(r, "--_halo", n.halo ? String(Y(n.halo)) : ""), aa(r, n), Qi(r, "--_x", String(Y(n.x))), Qi(r, "--_y", String(Y(n.y))), Qi(r, "clip-path", n.clip && n.size ? $i(n) : "")) : (Zi(t, na(n)), n.kind === "run" && n.bottoms && ra(r, li(n)));
-}, la = ({ x1: e, y1: t, x2: n, y2: r, bracket: i }) => i ? i.across ? Math.abs(i.at - e) + Math.abs(r - t) + Math.abs(n - i.at) : Math.abs(i.at - t) + Math.abs(n - e) + Math.abs(r - i.at) : Math.hypot(n - e, r - t), ua = (e, t) => {
+	$i(r, "opacity", i > 0 && i < 1 ? String(i) : ""), t.hasAttribute("data-hidden") !== !i && t.toggleAttribute("data-hidden", !i), n.kind === "segment" && n.ink && $i(r, "--_border", ta(n.ink)), n.mask ? Qi(t, { mask: `url(#${Xi(e, n.mask).id})` }) : t.hasAttribute("mask") && t.removeAttribute("mask"), n.kind === "segment" && da(r, n), n.kind === "run" && aa(e, t, n, Ui.get(t)), n.kind === "text" ? (n.markup ? ha(t, n) : n.hang && fa.test(n.text) ? pa(t, n.text) : (t.textContent !== n.text || t.firstElementChild) && (t.textContent = n.text), n.translation && t.getAttribute(n.translation[0]) !== n.translation[1] && t.setAttribute(...n.translation), $i(r, "--_text-size", n.fit && n.fit !== 1 ? String(Math.round(n.fit * 1e3) / 1e3) : ""), $i(r, "--_halo", n.halo ? String(Y(n.halo)) : ""), oa(r, n), $i(r, "--_x", String(Y(n.x))), $i(r, "--_y", String(Y(n.y))), $i(r, "clip-path", n.clip && n.size ? ea(n) : "")) : (Qi(t, ra(n)), n.kind === "run" && n.bottoms && ia(r, ui(n)));
+}, ua = ({ x1: e, y1: t, x2: n, y2: r, bracket: i }) => i ? i.across ? Math.abs(i.at - e) + Math.abs(r - t) + Math.abs(n - i.at) : Math.abs(i.at - t) + Math.abs(n - e) + Math.abs(r - i.at) : Math.hypot(n - e, r - t), da = (e, t) => {
 	if (t.draw === void 0) {
 		e.strokeDasharray &&= "";
 		return;
 	}
-	let n = Math.ceil(la(t)) + 2;
-	Qi(e, "stroke-dasharray", `${Y(t.draw * n)}px ${n}px`);
-}, da = /^[-\u2212](?=\d)/, fa = (e, t) => {
+	let n = Math.ceil(ua(t)) + 2;
+	$i(e, "stroke-dasharray", `${Y(t.draw * n)}px ${n}px`);
+}, fa = /^[-\u2212](?=\d)/, pa = (e, t) => {
 	if (e.textContent === t && e.firstElementChild) return;
 	let n = document.createElement("span");
 	n.className = "tablechart-hang", n.textContent = t[0], e.replaceChildren(n, t.slice(1));
-}, pa = /* @__PURE__ */ new WeakMap(), ma = (e, { text: t, bracket: n, open: r = 1 }) => {
+}, ma = /* @__PURE__ */ new WeakMap(), ha = (e, { text: t, bracket: n, open: r = 1 }) => {
 	let i = n ? `${n[0]}<span class="tablechart-bracket">${n[1]}</span>${n[2]}` : t, a = e.style;
-	pa.get(e) !== i && (e.innerHTML = i, pa.set(e, i)), Qi(a, "--_bracket", n ? `${Y(n[3])}px` : ""), Qi(a, "--_open", n && r !== 1 ? String(Y(r)) : "");
-}, ha = (e, t, n) => {
+	ma.get(e) !== i && (e.innerHTML = i, ma.set(e, i)), $i(a, "--_bracket", n ? `${Y(n[3])}px` : ""), $i(a, "--_open", n && r !== 1 ? String(Y(r)) : "");
+}, ga = (e, t, n) => {
 	let r = !0, i = [];
 	for (let a = 0; a < t.length; a++) {
 		let o = n.get(t[a].key);
@@ -1821,9 +1737,9 @@ var Gr = 64, Kr = .0625, qr = (e, t, n, r, i, a) => {
 		let n = i[t];
 		(n.parentNode !== e || n.nextSibling !== a) && e.insertBefore(n, a), a = n;
 	}
-}, ga = (e, t) => {
-	let n = Vi.get(e.svg) ?? /* @__PURE__ */ new Map();
-	Vi.set(e.svg, n), (e.svg.getAttribute("width") !== String(t.width) || e.svg.getAttribute("height") !== String(t.height)) && (Zi(e.svg, {
+}, _a = (e, t) => {
+	let n = Hi.get(e.svg) ?? /* @__PURE__ */ new Map();
+	Hi.set(e.svg, n), (e.svg.getAttribute("width") !== String(t.width) || e.svg.getAttribute("height") !== String(t.height)) && (Qi(e.svg, {
 		viewBox: `0 0 ${t.width} ${t.height}`,
 		width: t.width,
 		height: t.height
@@ -1832,46 +1748,46 @@ var Gr = 64, Kr = .0625, qr = (e, t, n, r, i, a) => {
 	for (let a of t.marks) {
 		r.add(a.key);
 		let t = n.get(a.key);
-		(t || a.opacity) && (t || (t = Xi(a), n.set(a.key, t), i = !0), Hi.get(t) !== a && (ca(e.svg, t, a), Hi.set(t, a)));
+		(t || a.opacity) && (t || (t = Zi(a), n.set(a.key, t), i = !0), Ui.get(t) !== a && (la(e.svg, t, a), Ui.set(t, a)));
 	}
-	for (let [e, t] of n) r.has(e) || (t.remove(), Ui.get(t)?.remove(), n.delete(e));
+	for (let [e, t] of n) r.has(e) || (t.remove(), Wi.get(t)?.remove(), n.delete(e));
 	if (i) {
-		ha(e.layer, t.marks.filter((e) => e.kind === "text"), n), ha(e.svg, t.marks.filter((e) => e.kind !== "text" && !e.into), n);
-		for (let r of new Set(t.marks.flatMap((e) => e.into ? [e.into] : []))) ha(Yi(e.svg, r), t.marks.filter((e) => e.into === r), n);
+		ga(e.layer, t.marks.filter((e) => e.kind === "text"), n), ga(e.svg, t.marks.filter((e) => e.kind !== "text" && !e.into), n);
+		for (let r of new Set(t.marks.flatMap((e) => e.into ? [e.into] : []))) ga(Xi(e.svg, r), t.marks.filter((e) => e.into === r), n);
 	}
-}, _a = null, va = (e) => {
-	if (_a ??= document.createElement("canvas").getContext("2d", { willReadFrequently: !0 }), !_a) return [
+}, va = null, ya = (e) => {
+	if (va ??= document.createElement("canvas").getContext("2d", { willReadFrequently: !0 }), !va) return [
 		0,
 		0,
 		0,
 		1
 	];
-	_a.clearRect(0, 0, 1, 1), _a.fillStyle = e, _a.fillRect(0, 0, 1, 1);
-	let [t, n, r, i] = _a.getImageData(0, 0, 1, 1).data;
+	va.clearRect(0, 0, 1, 1), va.fillStyle = e, va.fillRect(0, 0, 1, 1);
+	let [t, n, r, i] = va.getImageData(0, 0, 1, 1).data;
 	return [
 		t,
 		n,
 		r,
 		i / 255
 	];
-}, ya = (e, t) => {
+}, ba = (e, t) => {
 	let n = document.createElement("span");
 	n.style.color = t, e.append(n);
-	let r = va(getComputedStyle(n).color);
+	let r = ya(getComputedStyle(n).color);
 	return n.remove(), r;
-}, ba = ([e, t, n, r = 1], i) => [
+}, xa = ([e, t, n, r = 1], i) => [
 	e,
 	t,
 	n
-].map((e, t) => e * r + i[t] * (1 - r)), xa = (e) => `rgb(${e.slice(0, 3).join(" ")})`, Sa = [
+].map((e, t) => e * r + i[t] * (1 - r)), Sa = (e) => `rgb(${e.slice(0, 3).join(" ")})`, Ca = [
 	"start",
 	"end",
 	"tip",
 	"base"
-], Ca = (e, t, n) => {
+], wa = (e, t, n) => {
 	let r = n === "from" ? "to" : "from";
 	return t.find((t) => t !== e && t.row === e.row && t.place === e.place && Math.abs(t.to - t.from) > .5 && Math.abs(t[r] - e[n]) < .5);
-}, wa = (e, t) => t.some((t) => t.series > e.series && t.row === e.row && t.place === e.place && Math.abs(t.from - e.to) < .5), Ta = (e, t) => t.some((t) => t !== e && t.row === e.row && t.place === e.place && Math.abs(t.to - e.from) < .5), Ea = (e) => !!e && e.opacity > 0 && Math.abs(e.to - e.from) > .5, Da = (e, t, n, r, i, [a, o, s, c]) => {
+}, Ta = (e, t) => t.some((t) => t.series > e.series && t.row === e.row && t.place === e.place && Math.abs(t.from - e.to) < .5), Ea = (e, t) => t.some((t) => t !== e && t.row === e.row && t.place === e.place && Math.abs(t.to - e.from) < .5), Da = (e) => !!e && e.opacity > 0 && Math.abs(e.to - e.from) > .5, Oa = (e, t, n, r, i, [a, o, s, c]) => {
 	let [l, u, d, f] = i ? [
 		a,
 		o,
@@ -1896,20 +1812,20 @@ var Gr = 64, Kr = .0625, qr = (e, t, n, r, i, a) => {
 		x2: d,
 		y2: f
 	};
-}, Oa = (e, t, n, r, i, a) => {
-	let o = (e) => ba(n, r.fills?.[e] ?? [
+}, ka = (e, t, n, r, i, a) => {
+	let o = (e) => xa(n, r.fills?.[e] ?? [
 		0,
 		0,
 		0
-	]), [s, c] = [o(e.series), o(t?.series ?? e.series)], l = s.slice(0, 3).map((e, t) => (e + c[t]) / 2), u = Ea(e) && Ea(t) ? e.opacity : 0;
-	return i.map((t, n) => Da(`border|${e.series}|${e.row}|bridge${n}`, l, e.row, u, r.across, [
+	]), [s, c] = [o(e.series), o(t?.series ?? e.series)], l = s.slice(0, 3).map((e, t) => (e + c[t]) / 2), u = Da(e) && Da(t) ? e.opacity : 0;
+	return i.map((t, n) => Oa(`border|${e.series}|${e.row}|bridge${n}`, l, e.row, u, r.across, [
 		a,
 		t,
 		e.to,
 		t
 	]));
-}, ka = (e, t) => e.flatMap((n) => {
-	let r = t.outline !== void 0, i = r ? t.outline : t.inks[n.series], [a, o] = [Ca(n, e, "from"), Ca(n, e, "to")], s = Math.sign(n.to - n.from) || -1, c = t.width / 2, l = Ea(n) ? n.opacity : 0, u = [n.place + t.width, n.place + n.thickness - t.width];
+}, Aa = (e, t) => e.flatMap((n) => {
+	let r = t.outline !== void 0, i = r ? t.outline : t.inks[n.series], [a, o] = [wa(n, e, "from"), wa(n, e, "to")], s = Math.sign(n.to - n.from) || -1, c = t.width / 2, l = Da(n) ? n.opacity : 0, u = [n.place + t.width, n.place + n.thickness - t.width];
 	if (!i) return [];
 	let d = n.to - s * n.cut, [f, p] = [n.place + c, n.place + n.thickness - c], m = {
 		start: [
@@ -1936,8 +1852,8 @@ var Gr = 64, Kr = .0625, qr = (e, t, n, r, i, a) => {
 			n.from + s * c,
 			u[1]
 		]
-	}, h = (t) => t === "base" && r ? n.floats && !Ta(n, e) ? n.opacity : 0 : t === "base" ? n.floats || Ea(a) ? l : 0 : r ? t === "tip" && wa(n, e) ? 0 : n.opacity : l, g = Sa.map((e) => Da(`border|${n.series}|${n.row}|${e}`, i, n.row, h(e), t.across, m[e]));
-	return r ? [...g, ...Oa(n, o, i, t, [f, p], d)] : g;
+	}, h = (t) => t === "base" && r ? n.floats && !Ea(n, e) ? n.opacity : 0 : t === "base" ? n.floats || Da(a) ? l : 0 : r ? t === "tip" && Ta(n, e) ? 0 : n.opacity : l, g = Ca.map((e) => Oa(`border|${n.series}|${n.row}|${e}`, i, n.row, h(e), t.across, m[e]));
+	return r ? [...g, ...ka(n, o, i, t, [f, p], d)] : g;
 }), X = {
 	mainTRC: 2.4,
 	get mainTRCencode() {
@@ -1969,13 +1885,13 @@ var Gr = 64, Kr = .0625, qr = (e, t, n, r, i, a) => {
 	},
 	mOffsetOut: .312865795870758
 };
-function Aa(e, t, n = -1) {
+function ja(e, t, n = -1) {
 	let r = [0, 1.1];
 	if (isNaN(e) || isNaN(t) || Math.min(e, t) < r[0] || Math.max(e, t) > r[1]) return 0;
 	let i = 0, a = 0, o = "BoW";
 	return e = e > X.blkThrs ? e : e + (X.blkThrs - e) ** +X.blkClmp, t = t > X.blkThrs ? t : t + (X.blkThrs - t) ** +X.blkClmp, Math.abs(t - e) < X.deltaYmin ? 0 : (t > e ? (i = (t ** +X.normBG - e ** +X.normTXT) * X.scaleBoW, a = i < X.loClip ? 0 : i - X.loBoWoffset) : (o = "WoB", i = (t ** +X.revBG - e ** +X.revTXT) * X.scaleWoB, a = i > -X.loClip ? 0 : i + X.loWoBoffset), n < 0 ? a * 100 : n == 0 ? Math.round(Math.abs(a) * 100) + "<sub>" + o + "</sub>" : Number.isInteger(n) ? (a * 100).toFixed(n) : 0);
 }
-function ja(e = [
+function Ma(e = [
 	0,
 	0,
 	0
@@ -1985,15 +1901,15 @@ function ja(e = [
 	}
 	return X.sRco * t(e[0]) + X.sGco * t(e[1]) + X.sBco * t(e[2]);
 }
-var Ma = ([e, t, n]) => {
+var Na = ([e, t, n]) => {
 	let r = (e) => {
 		let t = e / 255;
 		return t <= .03928 ? t / 12.92 : ((t + .055) / 1.055) ** 2.4;
 	};
 	return .2126 * r(e) + .7152 * r(t) + .0722 * r(n);
-}, Na = {
+}, Pa = {
 	measure: (e, t) => {
-		let [n, r] = [Ma(e), Ma(t)].sort((e, t) => t - e);
+		let [n, r] = [Na(e), Na(t)].sort((e, t) => t - e);
 		return (n + .05) / (r + .05);
 	},
 	part: 3,
@@ -2002,57 +1918,57 @@ var Ma = ([e, t, n]) => {
 	large: 3,
 	goal: 5,
 	isLarge: (e, t) => e >= 24 || e >= 18.66 && t >= 700
-}, Pa = {
-	measure: (e, t) => Aa(ja(e), ja(t)),
+}, Fa = {
+	measure: (e, t) => ja(Ma(e), Ma(t)),
 	part: 30,
 	thin: 45,
 	text: 60,
 	large: 45,
 	goal: 60,
 	isLarge: (e, t) => e >= 36 || e >= 24 && t >= 700
-}, Z = (e, t, n) => Math.abs(e.measure(t, n)), Fa = (e) => getComputedStyle(e).getPropertyValue("--tablechart-contrast-wcag").trim() === "3" ? Pa : Na, Ia = (e) => {
+}, Z = (e, t, n) => Math.abs(e.measure(t, n)), Ia = (e) => getComputedStyle(e).getPropertyValue("--tablechart-contrast-wcag").trim() === "3" ? Fa : Pa, La = (e) => {
 	let t = e / 255;
 	return t <= .04045 ? t / 12.92 : ((t + .055) / 1.055) ** 2.4;
-}, La = (e) => {
+}, Ra = (e) => {
 	let t = e <= .0031308 ? e * 12.92 : 1.055 * e ** (1 / 2.4) - .055;
 	return Math.round(Math.min(Math.max(t, 0), 1) * 255);
-}, Ra = ([e, t, n]) => {
+}, za = ([e, t, n]) => {
 	let [r, i, a] = [
 		e,
 		t,
 		n
-	].map(Ia), o = Math.cbrt(.4122214708 * r + .5363325363 * i + .0514459929 * a), s = Math.cbrt(.2119034982 * r + .6806995451 * i + .1073969566 * a), c = Math.cbrt(.0883024619 * r + .2817188376 * i + .6299787005 * a);
+	].map(La), o = Math.cbrt(.4122214708 * r + .5363325363 * i + .0514459929 * a), s = Math.cbrt(.2119034982 * r + .6806995451 * i + .1073969566 * a), c = Math.cbrt(.0883024619 * r + .2817188376 * i + .6299787005 * a);
 	return [
 		.2104542553 * o + .793617785 * s - .0040720468 * c,
 		1.9779984951 * o - 2.428592205 * s + .4505937099 * c,
 		.0259040371 * o + .7827717662 * s - .808675766 * c
 	];
-}, za = ([e, t, n]) => {
+}, Ba = ([e, t, n]) => {
 	let r = (e + .3963377774 * t + .2158037573 * n) ** 3, i = (e - .1055613458 * t - .0638541728 * n) ** 3, a = (e - .0894841775 * t - 1.291485548 * n) ** 3;
 	return [
 		4.0767416621 * r - 3.3077115913 * i + .2309699292 * a,
 		-1.2684380046 * r + 2.6097574011 * i - .3413193965 * a,
 		-.0041960863 * r - .7034186147 * i + 1.707614701 * a
-	].map(La);
-}, Ba = (e) => {
-	let t = e.map(Ra);
+	].map(Ra);
+}, Va = (e) => {
+	let t = e.map(za);
 	return [
 		0,
 		1,
 		2
 	].map((e) => t.reduce((t, n) => t + n[e], 0) / t.length);
-}, Va = (e, t, n, r) => {
-	let [, i, a] = Ba(e), o = za([
-		Ra(t)[0],
+}, Ha = (e, t, n, r) => {
+	let [, i, a] = Va(e), o = Ba([
+		za(t)[0],
 		i,
 		a
 	]);
 	for (let t = 1; t <= 20; t++) {
 		let i = t / 20;
-		if (e.every((e) => Z(r, ba([...o, i], e), n) >= r.part)) return [...o, i];
+		if (e.every((e) => Z(r, xa([...o, i], e), n) >= r.part)) return [...o, i];
 	}
 	return [...o, 1];
-}, Ha = (e, t, n, r, i, a, o = 0) => {
+}, Ua = (e, t, n, r, i, a, o = 0) => {
 	let s = Math.sign(t(r) - t(n)), [c, l] = [t(n), t(r) - s * Math.min(o, Math.abs(t(r) - t(n)) / 2)], [u, d] = [Math.min(c, l), Math.abs(l - c)];
 	return e ? {
 		x: u,
@@ -2065,7 +1981,7 @@ var Ma = ([e, t, n]) => {
 		width: a,
 		height: d
 	};
-}, Ua = (e, t, n, r) => {
+}, Wa = (e, t, n, r) => {
 	let [i, a] = t ? [n, r] : [r, n], [o, s] = [i(e.x), a(e.y)];
 	return {
 		x: o,
@@ -2073,7 +1989,7 @@ var Ma = ([e, t, n]) => {
 		width: Math.max(0, i(e.x + e.width) - o),
 		height: Math.max(0, a(e.y + e.height) - s)
 	};
-}, Wa = (e, t, n, r, i, a, o) => {
+}, Ga = (e, t, n, r, i, a, o) => {
 	let [s, c] = a ? [e.x, e.x + e.width] : [e.y, e.y + e.height], l = i >= r ? c : s, [u, d] = a ? [e.y, e.height] : [e.x, e.width];
 	return {
 		series: t,
@@ -2085,12 +2001,12 @@ var Ma = ([e, t, n]) => {
 		thickness: d,
 		opacity: o
 	};
-}, Ga = (e, t, n) => {
+}, Ka = (e, t, n) => {
 	let r = t.filter((e) => n[e]);
 	if (!e?.method || !r.length) return null;
 	let i = r.find((e) => n[e]?.length === 3);
-	return i === void 0 ? Va(t.map((t) => e.fills[t]), e.text, e.surface, e.method) : n[i];
-}, Ka = (e) => {
+	return i === void 0 ? Ha(t.map((t) => e.fills[t]), e.text, e.surface, e.method) : n[i];
+}, qa = (e) => {
 	let t = e.length, n = e.reduce((e, t) => e + t.x, 0) / t, r = e.reduce((e, t) => e + t.y, 0) / t, i = e.reduce((e, t) => e + (t.x - n) ** 2, 0), a = i ? e.reduce((e, t) => e + (t.x - n) * (t.y - r), 0) / i : 0, o = (e) => r + a * (e - n), s = t > 2 ? Math.sqrt(e.reduce((e, t) => e + (t.y - o(t.x)) ** 2, 0) / (t - 2)) : 0, c = i ? s / Math.sqrt(i) : 0;
 	return {
 		at: o,
@@ -2098,7 +2014,7 @@ var Ma = ([e, t, n]) => {
 		tValue: c ? a / c : a ? Infinity : 0,
 		count: t
 	};
-}, qa = [
+}, Ja = [
 	12.71,
 	4.3,
 	3.18,
@@ -2114,31 +2030,31 @@ var Ma = ([e, t, n]) => {
 	2.16,
 	2.14,
 	2.13
-], Ja = (e) => qa[e - 1] ?? (e < 30 ? 2.1 : 2), Ya = (e) => {
+], Ya = (e) => Ja[e - 1] ?? (e < 30 ? 2.1 : 2), Xa = (e) => {
 	let t = e.map((e) => e.y), n = Math.min(...t), r = Math.max(...t), i = n < 0 && r > 0, a = r - n || 1;
 	return {
 		mean: t.reduce((e, t) => e + t, 0) / t.length,
 		share: (e, t) => e / (i ? a : Math.abs(t) || a) * 100
 	};
-}, Xa = (e, t = 5, n = 25) => {
+}, Za = (e, t = 5, n = 25) => {
 	if (e.length < 4) return null;
-	let { mean: r, share: i } = Ya(e), a = (t) => e.filter((e) => Math.abs(i(e.y - t(e.x), t(e.x))) > n), o = (t) => t.length <= e.length / 5, s = Ka(e), c = a(s.at);
-	c.length && o(c) && (s = Ka(e.filter((e) => !c.includes(e))), c = a(s.at)), o(c) || (s = Ka(e), c = []);
-	let l = s.at, u = e[0], d = e[e.length - 1], f = i(l(d.x) - l(u.x), r), p = Math.abs(s.tValue) >= Ja(s.count - 2), m = Math.abs(i(s.spread, r)) < t, h = Math.abs(f) < t ? "flat" : f > 0 ? "up" : "down", g = h === "flat" ? m ? "flat" : "unclear" : p ? h : "unclear";
+	let { mean: r, share: i } = Xa(e), a = (t) => e.filter((e) => Math.abs(i(e.y - t(e.x), t(e.x))) > n), o = (t) => t.length <= e.length / 5, s = qa(e), c = a(s.at);
+	c.length && o(c) && (s = qa(e.filter((e) => !c.includes(e))), c = a(s.at)), o(c) || (s = qa(e), c = []);
+	let l = s.at, u = e[0], d = e[e.length - 1], f = i(l(d.x) - l(u.x), r), p = Math.abs(s.tValue) >= Ya(s.count - 2), m = Math.abs(i(s.spread, r)) < t, h = Math.abs(f) < t ? "flat" : f > 0 ? "up" : "down", g = h === "flat" ? m ? "flat" : "unclear" : p ? h : "unclear";
 	return {
 		course: g,
 		line: l,
 		outside: g === "unclear" ? [] : c
 	};
-}, Za = (e) => e.flatMap((e, t) => e === null ? [] : [t]), Qa = (e, t, n = []) => {
-	let r = Za(e);
+}, Qa = (e) => e.flatMap((e, t) => e === null ? [] : [t]), $a = (e, t, n = []) => {
+	let r = Qa(e);
 	if (!r.length) return [];
 	let i = (t) => e[t] ?? 0, a = (e) => r.reduce((t, n) => e(n, t) ? n : t), o = {
 		last: () => r.slice(-1),
 		first: () => r.slice(0, 1),
 		highest: () => [a((e, t) => i(e) > i(t))],
 		lowest: () => [a((e, t) => i(e) < i(t))],
-		outliers: () => Xa(r.map((e) => ({
+		outliers: () => Za(r.map((e) => ({
 			x: e,
 			y: i(e)
 		})))?.outside.map((e) => e.x) ?? []
@@ -2150,20 +2066,20 @@ var Ma = ([e, t, n]) => {
 		"outliers"
 	];
 	return [...r.filter((e) => n[e]), ...s.filter((e) => t.includes(e)).flatMap((e) => o[e]())];
-}, $a = (e) => new Map([...new Set(e)].map((e, t) => [e, t])), eo = (e, t, n) => $a(Qa(e, t, n)), to = (e, t, n) => {
-	let r = (t) => Math.abs(e[t] ?? 0), i = Za(e).sort((e, t) => r(t) - r(e) || e - t);
-	return $a([...Qa(e, t ? [
+}, eo = (e) => new Map([...new Set(e)].map((e, t) => [e, t])), to = (e, t, n) => eo($a(e, t, n)), no = (e, t, n) => {
+	let r = (t) => Math.abs(e[t] ?? 0), i = Qa(e).sort((e, t) => r(t) - r(e) || e - t);
+	return eo([...$a(e, t ? [
 		"highest",
 		"lowest",
 		"outliers"
 	] : ["highest", "lowest"], n), ...i]);
-}, no = 4, ro = (e, t, n) => t.flatMap((t) => e.values[t].flatMap((r) => r === null ? [] : [U(W(r, e.formats[t]), n, "tablechart-value")])), io = (e, t, n) => Math.max(0, ...ro(e, t, n)), ao = (e, t, n, r) => ro(e, t, n).every((e) => e <= r - 4), oo = (e, t, n, r, i, a, o) => {
+}, ro = (e, t, n) => t.flatMap((t) => e.values[t].flatMap((r) => r === null ? [] : [H(U(r, e.formats[t]), n, "tablechart-value")])), io = (e, t, n) => Math.max(0, ...ro(e, t, n)), ao = (e, t, n, r) => ro(e, t, n).every((e) => e <= r - 4), oo = (e, t, n, r, i, a, o) => {
 	let s = r ? -1 : 1;
-	return e ? [t(n) + (6 + a / 2) * s, i] : [i, t(n) - (no + o / 2) * s];
+	return e ? [t(n) + (6 + a / 2) * s, i] : [i, t(n) - (4 + o / 2) * s];
 }, so = (e, t, n) => {
 	let r = n.inks?.[e]?.[t], i = r && (e >= 12 || r !== n.plainInks?.[e]) ? ` --_ink: ${r};` : "";
 	return {
-		style: `${wr(e)}${i}`,
+		style: `${K(e)}${i}`,
 		data: n.patterns?.[e] && n.halos ? {
 			place: "inside",
 			"on-pattern": ""
@@ -2176,7 +2092,7 @@ var Ma = ([e, t, n]) => {
 		anchor: [e, n]
 	};
 	if (Math.abs(n - t) < r * 1.6) return [a];
-	let o = (no + r / 2) * Math.sign(t - n), [s, c] = [{
+	let o = (4 + r / 2) * Math.sign(t - n), [s, c] = [{
 		x: e,
 		y: n + o,
 		anchor: [e, n]
@@ -2203,24 +2119,24 @@ var Ma = ([e, t, n]) => {
 	let o = [t(i), t(e.squeeze.lo)], s = [t(e.squeeze.hi), t(a)];
 	return Math.abs(o[1] - o[0]) > Math.abs(s[1] - s[0]) ? o : s;
 }, go = (e, { series: t, row: n, value: r, from: i, to: a, at: o, box: s, middle: c, size: l }) => {
-	let { within: u, widest: d, shows: f, important: p, data: m, ask: h, layer: g, across: _, fit: v, underLine: y } = e, b = W(r ?? 0, m.formats[t]), x = Vn(m, n), S = U(b, g, x) * v, C = m.classes[n]?.length ? H(g, x) : e.height, w = Math.abs(o(a) - o(i)), T = e.inside && (h.stacked || w >= C * 1.6), [E, D] = [Math.round(S), Math.round(C)], O = u && !h.stacked && !T && r !== null && (_ ? w >= E * 1.5 && D <= l : w >= D * 1.6 && E <= l - 4), k = !h.stacked || (_ ? w >= E * 1.5 && D <= l : w >= D * 1.6 && E <= l - 4), A = r !== null && !h.off.has(t) && !h.empty && !h.waiting?.(t, n) && k && f.parts(n), j = T ? co(c, o(i), o(a), C, h.valueAlign) : h.stacked && y ? lo(c, o(i), o(a), C, h.valueAlign) : void 0, [ee, te] = ho(e.cut, o, i, a), ne = mo({
+	let { within: u, widest: d, shows: f, important: p, data: m, ask: h, layer: g, across: _, fit: v, underLine: y } = e, b = U(r ?? 0, m.formats[t]), x = Un(m, n), S = H(b, g, x) * v, C = m.classes[n]?.length ? V(g, x) : e.height, w = Math.abs(o(a) - o(i)), T = e.inside && (h.stacked || w >= C * 1.6), [E, D] = [Math.round(S), Math.round(C)], O = u && !h.stacked && !T && r !== null && (_ ? w >= E * 1.5 && D <= l : w >= D * 1.6 && E <= l - 4), k = !h.stacked || (_ ? w >= E * 1.5 && D <= l : w >= D * 1.6 && E <= l - 4), A = r !== null && !h.off.has(t) && !h.empty && !h.waiting?.(t, n) && k && f.parts(n), j = T ? co(c, o(i), o(a), C, h.valueAlign) : h.stacked && y ? lo(c, o(i), o(a), C, h.valueAlign) : void 0, [M, ee] = ho(e.cut, o, i, a), te = mo({
 		across: _,
-		foot: ee,
-		end: te,
+		foot: M,
+		end: ee,
 		thickness: l,
 		width: S,
 		height: C * v,
 		widest: d,
 		align: h.stacked || m.waterfall ? h.valueAlign ?? "center" : h.valueAlign
-	}), re = _ ? [ne, c] : [c, ne], [M, N] = h.stacked || O ? re : j ? [j[0].x, j[0].y] : oo(_, o, a, (r ?? 0) < 0, c, S, C * v), ie = h.stacked || O ? [M, N] : _ ? [o(a), c] : j?.[0].anchor ?? [c, o(a)], ae = j ? {
+	}), ne = _ ? [te, c] : [c, te], [re, N] = h.stacked || O ? ne : j ? [j[0].x, j[0].y] : oo(_, o, a, (r ?? 0) < 0, c, S, C * v), ie = h.stacked || O ? [re, N] : _ ? [o(a), c] : j?.[0].anchor ?? [c, o(a)], ae = j ? {
 		places: j,
 		rank: 2,
 		...T && (!h.valueAlign || h.valueAlign === "end") ? { lineUp: "inside" } : {}
-	} : {}, P = h.stacked || T || O ? so(t, n, h) : {}, oe = {
-		...Or(`value|${t}|${n}`, n, M, N, b, +!!A),
+	} : {}, oe = h.stacked || T || O ? so(t, n, h) : {}, se = {
+		...kr(`value|${t}|${n}`, n, re, N, b, +!!A),
 		class: x,
 		hang: !_,
-		...P,
+		...oe,
 		anchor: ie,
 		source: {
 			series: t,
@@ -2228,7 +2144,7 @@ var Ma = ([e, t, n]) => {
 		},
 		...ae,
 		importance: j || O ? void 0 : p[t]?.get(n)
-	}, se = h.stacked || T || O ? {
+	}, ce = h.stacked || T || O ? {
 		clip: [
 			s.x,
 			s.y,
@@ -2238,16 +2154,16 @@ var Ma = ([e, t, n]) => {
 		size: [S, C]
 	} : {};
 	return {
-		...oe,
 		...se,
+		...ce,
 		...v < 1 ? { fit: v } : {}
 	};
 }, _o = ({ shows: e, data: t, ask: n, layer: r, across: i, height: a }, { on: o, levels: s, at: c, middleOf: l }) => {
-	let u = to(t.names.map((e, n) => o.reduce((e, r) => e + (t.values[r][n] ?? 0), 0)), !!n.ordered, t.pinned);
+	let u = no(t.names.map((e, n) => o.reduce((e, r) => e + (t.values[r][n] ?? 0), 0)), !!n.ordered, t.pinned);
 	return t.names.map((d, f) => {
-		let p = Math.max(0, ...o.map((e) => s[e][f].to)), m = o.reduce((e, n) => Math.max(e, t.formats[n].decimals), 0), h = W(t.stack?.total(t, f, o) ?? o.reduce((e, n) => e + (t.values[n][f] ?? 0), 0), t.formats[o[0] ?? 0], m), g = l(f), _ = Vn(t, f), v = t.classes[f]?.length ? H(r, _) : a, [y, b] = oo(i, c, p, p < 0, g, U(h, r, _), v), x = i ? [c(p), g] : [g, c(p)], S = o.some((e) => n.waiting?.(e, f));
+		let p = Math.max(0, ...o.map((e) => s[e][f].to)), m = o.reduce((e, n) => Math.max(e, t.formats[n].decimals), 0), h = U(t.stack?.total(t, f, o) ?? o.reduce((e, n) => e + (t.values[n][f] ?? 0), 0), t.formats[o[0] ?? 0], m), g = l(f), _ = Un(t, f), v = t.classes[f]?.length ? V(r, _) : a, [y, b] = oo(i, c, p, p < 0, g, H(h, r, _), v), x = i ? [c(p), g] : [g, c(p)], S = o.some((e) => n.waiting?.(e, f));
 		return {
-			...Or(`total|${f}`, f, y, b, h, n.empty || S || !e.totals || !o.length ? 0 : 1),
+			...kr(`total|${f}`, f, y, b, h, n.empty || S || !e.totals || !o.length ? 0 : 1),
 			class: _,
 			hang: !i,
 			anchor: x,
@@ -2341,7 +2257,7 @@ var Ma = ([e, t, n]) => {
 		gaps: r.map(() => !1),
 		series: e.series
 	};
-	let a = Wr(r, i), o = [...r.slice(1).flatMap((e, t) => Oo(r, i, a, t)), [r[r.length - 1], i[i.length - 1]]];
+	let a = Gr(r, i), o = [...r.slice(1).flatMap((e, t) => Oo(r, i, a, t)), [r[r.length - 1], i[i.length - 1]]];
 	return {
 		xs: o.map(([e]) => e),
 		tops: o.map(([, e]) => e),
@@ -2413,7 +2329,7 @@ var Ma = ([e, t, n]) => {
 			straight: !0
 		}];
 	});
-}, Bo = (e) => (e.css ?? Dn).pointRadius, Vo = (e, t, n = !1) => {
+}, Bo = (e) => (e.css ?? kn).pointRadius, Vo = (e, t, n = !1) => {
 	let r = -1;
 	for (; r < e - 1 && !t(r + 1);) r++;
 	if (r !== e - 1) return n ? (r + 1) / e : e > 1 ? Math.max(r, 0) / (e - 1) : 0;
@@ -2468,7 +2384,7 @@ var Ma = ([e, t, n]) => {
 		rank: n.turn ? .5 : 1
 	} : {}];
 	return {
-		...Or(`value|${e.series}|${t}`, t, r, s, n.text, n.opacity),
+		...kr(`value|${e.series}|${t}`, t, r, s, n.text, n.opacity),
 		stay: e.stay,
 		anchor: [r, i],
 		source: {
@@ -2485,7 +2401,7 @@ var Ma = ([e, t, n]) => {
 		paths: []
 	}, a = [...t.lines ?? []];
 	if (!a.length) return i;
-	let o = Bo(t), s = 7 + o - 3, c = z(e, {
+	let o = Bo(t), s = 7 + o - 3, c = Fe(e, {
 		...t,
 		empty: !1,
 		stacked: !1,
@@ -2496,13 +2412,13 @@ var Ma = ([e, t, n]) => {
 		point: !0
 	};
 	for (let u of a) {
-		let d = t.off.has(u), f = e.values[u], p = t.pick ?? bo, m = eo(f, p.keys, e.pinned), h = c[u].map(({ to: e }) => n.atOf(u)(e)), g = t.empty ? 0 : Vo(f.length, (e) => !!t.waiting?.(u, e), t.flat), _ = {
+		let d = t.off.has(u), f = e.values[u], p = t.pick ?? bo, m = to(f, p.keys, e.pinned), h = c[u].map(({ to: e }) => n.atOf(u)(e)), g = t.empty ? 0 : Vo(f.length, (e) => !!t.waiting?.(u, e), t.flat), _ = {
 			series: u,
 			xs: n.xs,
 			tops: h,
 			gaps: f.map((e) => e === null),
 			smooth: t.smooth,
-			style: wr(u),
+			style: K(u),
 			stay: d,
 			reveal: g
 		}, v = n.xs.length > 1 ? n.xs[1] - n.xs[0] : n.xs[0] * 2, y = Ho(_, e.series[u].line, +!d), b = t.flat ? Mo(y, v) : y, x = t.flat ? No(f) : null, S = x ? x.map(([e, t]) => (n.xs[e] + n.xs[t]) / 2) : n.xs, C = ko(t.flat ? {
@@ -2527,12 +2443,12 @@ var Ma = ([e, t, n]) => {
 				data: { kind: "point" },
 				opacity: l.point ? g.opacity : 0
 			}), i.lines.push(g);
-			let v = (a ?? 0) < 0 ? ["below", "above"] : ["above", "below"], y = W(a ?? 0, e.formats[u]), b = Wo(f, c), T = {
+			let v = (a ?? 0) < 0 ? ["below", "above"] : ["above", "below"], y = U(a ?? 0, e.formats[u]), b = Wo(f, c), T = {
 				text: y,
 				sides: v,
 				gap: s,
-				width: U(y, r, Vn(e, c)),
-				height: e.classes[c]?.length ? Hn(e, c, r) : n.numberHeight,
+				width: H(y, r, Un(e, c)),
+				height: e.classes[c]?.length ? Wn(e, c, r) : n.numberHeight,
 				opacity: h && (p.mode !== "set" || m.has(c)) && (!x || x[c][0] === c) ? 1 : 0,
 				turn: b,
 				drawn: C,
@@ -2611,10 +2527,10 @@ var Ma = ([e, t, n]) => {
 		]);
 	});
 	return n.set(t, r), r;
-}, rs = (e, t, n) => t.some((t) => ns(t, t.series !== void 0 && t.series === n ? Qo : Zo).some((t) => pr(t, e))), is = (e, t) => t.reduce((t, n) => {
-	let r = ns(n, Qo).map((t) => pr(t, e));
+}, rs = (e, t, n) => t.some((t) => ns(t, t.series !== void 0 && t.series === n ? Qo : Zo).some((t) => hr(t, e))), is = (e, t) => t.reduce((t, n) => {
+	let r = ns(n, Qo).map((t) => hr(t, e));
 	return t + r.filter((e, t) => e && !r[t - 1]).length;
-}, 0), as = (e, t, n, r, i = 0) => e.marks.flatMap((e) => e.opacity ? e.kind === "point" ? [es(e, i)] : e.kind === "text" && t && dr(e) && !e.places || e.kind === "text" && e.class.startsWith("tablechart-end-name") ? [vr(e.x, e.y, n(e), r)] : e.kind === "box" && !t && e.width > 0 && e.height > 0 ? [[
+}, 0), as = (e, t, n, r, i = 0) => e.marks.flatMap((e) => e.opacity ? e.kind === "point" ? [es(e, i)] : e.kind === "text" && t && pr(e) && !e.places || e.kind === "text" && e.class.startsWith("tablechart-end-name") ? [br(e.x, e.y, n(e), r)] : e.kind === "box" && !t && e.width > 0 && e.height > 0 ? [[
 	e.x,
 	e.y,
 	e.width,
@@ -2624,7 +2540,7 @@ var Ma = ([e, t, n]) => {
 	0,
 	0,
 	0
-], cs = (e) => dr(e) && !e.places, ls = .25, us = (e) => e.rank ?? +!!e.places, ds = (e) => e.places ?? [{
+], cs = (e) => pr(e) && !e.places, ls = .25, us = (e) => e.rank ?? +!!e.places, ds = (e) => e.places ?? [{
 	x: e.x,
 	y: e.y
 }], fs = (e, t) => {
@@ -2691,7 +2607,7 @@ var Ma = ([e, t, n]) => {
 	return t;
 }, Cs = (e, t) => {
 	let n = e.some((e) => e.places);
-	return xr(e.map((e) => t(e, ds(e)[0])), n ? xs : 0, n ? 4 : 2);
+	return Cr(e.map((e) => t(e, ds(e)[0])), n ? xs : 0, n ? 4 : 2);
 }, ws = (e) => e.some((e) => e.importance !== void 0), Ts = (e, t, n) => {
 	if (!ws(e)) return e.filter((e, t) => t % n);
 	if (!t) return [];
@@ -2700,7 +2616,7 @@ var Ma = ([e, t, n]) => {
 }, Es = (e, t) => {
 	let n = e.marks.filter((e) => e.kind === "text" && e.class.split(" ").includes("tablechart-value") && e.opacity > 0 && !cs(e));
 	if (!n.length) return e;
-	let r = fs(n, t.whole).map((n) => ms(n, t.widthOf(n), e.width)), i = new Map(n.map((e, t) => [e, r[t]])), a = (e, n) => vr(n.x, n.y, t.widthOf(e), t.line), o = Ss(r), s = new Map([...o].map(([e, t]) => [e, Cs(t, a)])), c = e.plot ?? {
+	let r = fs(n, t.whole).map((n) => ms(n, t.widthOf(n), e.width)), i = new Map(n.map((e, t) => [e, r[t]])), a = (e, n) => br(n.x, n.y, t.widthOf(e), t.line), o = Ss(r), s = new Map([...o].map(([e, t]) => [e, Cs(t, a)])), c = e.plot ?? {
 		left: 0,
 		right: e.width,
 		bottom: e.height
@@ -2709,7 +2625,7 @@ var Ma = ([e, t, n]) => {
 		0,
 		e.width,
 		e.height
-	], f = (e, n) => vr(n.x, n.y, t.widthOf(e), t.line * os), p = e.marks.flatMap((e) => e.kind === "run" && e.opacity > 0 && e.source?.series !== void 0 ? e.xs.flatMap((t, n) => e.gaps[n] ? [] : [[
+	], f = (e, n) => br(n.x, n.y, t.widthOf(e), t.line * os), p = e.marks.flatMap((e) => e.kind === "run" && e.opacity > 0 && e.source?.series !== void 0 ? e.xs.flatMap((t, n) => e.gaps[n] ? [] : [[
 		String(e.source?.series),
 		t,
 		e.tops[n]
@@ -2717,9 +2633,9 @@ var Ma = ([e, t, n]) => {
 		let [n, r] = t.anchor ?? e.anchor ?? [t.x, t.y], i = hs(e);
 		return p.some(([e, a, o]) => e !== i && Math.abs(a - n) < .5 && (o - r) * (t.y - r) > 0 && Math.abs(o - r) < Math.abs(t.y - r));
 	}, h = (e, n) => {
-		if (!e.places) return vr(n.x, n.y, t.widthOf(e) + (e.importance === void 0 ? 0 : 2), t.line);
+		if (!e.places) return br(n.x, n.y, t.widthOf(e) + (e.importance === void 0 ? 0 : 2), t.line);
 		let r = t.lines ?? [], i = f(e, n);
-		return (n.overLine ? is(i, r) > 1 : rs(i, r, Number(hs(e)))) || m(e, n) || !l(a(e, n)) ? ss : n.aside ? vr(n.x, n.y, t.widthOf(e) + t.line, t.line * os) : vr(n.x, n.y, t.widthOf(e) + 4, t.line);
+		return (n.overLine ? is(i, r) > 1 : rs(i, r, Number(hs(e)))) || m(e, n) || !l(a(e, n)) ? ss : n.aside ? br(n.x, n.y, t.widthOf(e) + t.line, t.line * os) : br(n.x, n.y, t.widthOf(e) + 4, t.line);
 	}, g = (e) => {
 		let t = (t) => {
 			let n = e.map((e) => {
@@ -2730,7 +2646,7 @@ var Ma = ([e, t, n]) => {
 					...n.slice(2)
 				] : n;
 			});
-			return hr(e.map((e, t) => n[t].map((t) => h(e, t))), u, d).map((e, t) => e === null ? null : n[t][e]);
+			return _r(e.map((e, t) => n[t].map((t) => h(e, t))), u, d).map((e, t) => e === null ? null : n[t][e]);
 		}, n = t(/* @__PURE__ */ new Set()), r = new Set(e.flatMap((e, t) => e.lineUp && n[t] !== ds(e)[0] ? [e.lineUp] : [])), i = r.size ? t(r) : n;
 		return new Map(e.map((e, t) => [e, i[t]]));
 	}, _ = (e) => [...e.values()].filter(Boolean).length, v = (e) => {
@@ -2764,7 +2680,7 @@ var Ma = ([e, t, n]) => {
 				x: n.x,
 				y: n.y,
 				anchor: n.anchor ?? t.anchor
-			} : yr({
+			} : xr({
 				...t,
 				...r
 			});
@@ -2791,7 +2707,7 @@ var Ma = ([e, t, n]) => {
 			tick: t,
 			level: l ? r : void 0
 		});
-		let f = n + (8 + U(d, o, "tablechart-tick") / 2) * i;
+		let f = n + (8 + H(d, o, "tablechart-tick") / 2) * i;
 		c.push({
 			kind: "text",
 			key: `tick${t}|${r}`,
@@ -2807,7 +2723,7 @@ var Ma = ([e, t, n]) => {
 	}
 }, As = (e, t, n) => {
 	if (!e.second) return [];
-	let [r, i] = e.second.titles, a = 2 + H(n, "tablechart-axis-title") / 2, o = (e, n, r) => ({
+	let [r, i] = e.second.titles, a = 2 + V(n, "tablechart-axis-title") / 2, o = (e, n, r) => ({
 		kind: "text",
 		key: e,
 		class: "tablechart-axis-title",
@@ -2818,7 +2734,7 @@ var Ma = ([e, t, n]) => {
 		x: r,
 		y: a,
 		text: n
-	}), s = (e) => U(e, n, "tablechart-axis-title") / 2;
+	}), s = (e) => H(e, n, "tablechart-axis-title") / 2;
 	return [o("title|left", r, s(r)), o("title|right", i, e.width - s(i))];
 }, js = (e, t) => !t && e.bottom > e.start && e.low >= 0 ? e.bottom : e.at(Math.min(Math.max(0, e.low), e.high)), Ms = (e, t, n, r) => {
 	let { at: i, left: a, right: o, top: s, bottom: c, ticks: l } = e, u = js(e, r), d = (e, t, n) => r ? Os(e, t, n, s, n, c, 1) : Os(e, t, a, n, o, n, 1), f = t.grid ? e.grid.map((e) => ({
@@ -2884,7 +2800,7 @@ var Ma = ([e, t, n]) => {
 	});
 	return a ? s : [n.across ? Os("foot", "tablechart-rule", o, e.top, o, e.bottom, n.opacity) : Os("foot", "tablechart-rule", e.left, o, e.right, o, n.opacity), ...s];
 }, Fs = (e, t, n, r, { across: i, band: a, gutter: o, beside: s }) => {
-	let c = i && s ? Pr(t, n, a, s, r) : Mr(t, n, a, e.height, e.line, r, e.left, e.nameRow), l = pt(t.names.length, n.hidden), u = t.names.map((t, n) => (i ? e.top : e.left) + (l.at(n) + (l.isOn(n) ? .5 : 0)) * a), d = e.height - (e.nameRow ?? H(r, "tablechart-name")), f = i ? s?.gap ?? 8 : n.css?.nameGap ?? 7, p = n.css?.tickLength ?? (i ? f / 2 : f), [m, h] = i ? [o, o - p] : [d - f, d - f + p], g = n.ticks === !1 || t.stack ? [] : Ps(e, c, {
+	let c = i && s ? Fr(t, n, a, s, r) : Nr(t, n, a, e.height, e.line, r, e.left, e.nameRow), l = ht(t.names.length, n.hidden), u = t.names.map((t, n) => (i ? e.top : e.left) + (l.at(n) + (l.isOn(n) ? .5 : 0)) * a), d = e.height - (e.nameRow ?? V(r, "tablechart-name")), f = i ? s?.gap ?? 8 : n.css?.nameGap ?? 7, p = n.css?.tickLength ?? (i ? f / 2 : f), [m, h] = i ? [o, o - p] : [d - f, d - f + p], g = n.ticks === !1 || t.stack ? [] : Ps(e, c, {
 		places: u,
 		foot: m,
 		edge: h,
@@ -2919,10 +2835,10 @@ var Ma = ([e, t, n]) => {
 		}
 	};
 }, Ls = .7, Rs = (e, t, n, r) => {
-	let i = Br(e, t, Rr(e.names.length, e.series.length, t.width)), a = r ? Nr(i, t.width, n, t.css) : null, o = a?.gutter ?? 0, s = H(n, "tablechart-value"), c = t.lines?.size ? { headroom: Ko(s) } : {}, l = r ? ur(i, t, n, o, a ? Fr(i, a, n) : 0) : sr(i, {
+	let i = Vr(e, t, zr(e.names.length, e.series.length, t.width)), a = r ? Pr(i, t.width, n, t.css) : null, o = a?.gutter ?? 0, s = V(n, "tablechart-value"), c = { headroom: t.lines?.size ? Ko(s) : s + 4 }, l = r ? fr(i, t, n, o, a ? Ir(i, a, n) : 0) : lr(i, {
 		...t,
 		...c
-	}, n), u = pt(i.names.length, t.hidden), d = (r ? l.bottom - l.top : l.right - l.left) / u.count, f = Math.min(Math.max(0, l.low), l.high), p = z(i, t, f), m = i.series.flatMap((e, n) => t.off.has(n) || t.lines?.has(n) ? [] : [n]), h = t.css ?? Dn, g = Ve(d, i.grouped ? 1 : m.length, t.stacked, h.barMax, t.barFill), _ = g.size, v = t.stacked ? h.stackGap : 0, y = (t.borders?.inks ?? []).map((e, n) => t.patterns?.[n] ? null : e), b = (e) => e, [x, S] = t.snap ? r ? [t.snap.x, t.snap.y] : [t.snap.y, t.snap.x] : [b, b], C = qo(i, t, {
+	}, n), u = ht(i.names.length, t.hidden), d = (r ? l.bottom - l.top : l.right - l.left) / u.count, f = Math.min(Math.max(0, l.low), l.high), p = Fe(i, t, f), m = i.series.flatMap((e, n) => t.off.has(n) || t.lines?.has(n) ? [] : [n]), h = t.css ?? kn, g = z(d, i.grouped ? 1 : m.length, t.stacked, h.barMax, t.barFill), _ = g.size, v = t.stacked ? h.stackGap : 0, y = (t.borders?.inks ?? []).map((e, n) => t.patterns?.[n] ? null : e), b = (e) => e, [x, S] = t.snap ? r ? [t.snap.x, t.snap.y] : [t.snap.y, t.snap.x] : [b, b], C = qo(i, t, {
 		xs: i.names.map((e, t) => l.left + (t + .5) * d),
 		atOf: l.atOf,
 		floor: f,
@@ -2931,7 +2847,7 @@ var Ma = ([e, t, n]) => {
 	}, n), w = !!t.lines?.size && !r, T = w && !t.stacked && t.labels !== "outside" && ao(i, m, n, _), E = t.pick ?? bo, D = t.stacked ? Co(i, m, E.stack) : {
 		parts: () => E.stack !== "none",
 		totals: !1
-	}, O = i.grouped ? i.names.map((e, t) => i.values.find((e) => e[t] !== null)?.[t] ?? null) : null, k = i.values.map((e) => E.mode === "all" ? null : to(O ?? e, !!t.ordered, i.pinned)), A = t.labels === "inside" || !!i.waterfall && t.labels !== "outside", j = (e) => ({
+	}, O = i.grouped ? i.names.map((e, t) => i.values.find((e) => e[t] !== null)?.[t] ?? null) : null, k = i.values.map((e) => E.mode === "all" ? null : no(O ?? e, !!t.ordered, i.pinned)), A = t.labels === "inside" || !!i.waterfall && t.labels !== "outside", j = (e) => ({
 		within: A,
 		widest: A ? io(i, m, n) * e : 0,
 		shows: D,
@@ -2945,25 +2861,25 @@ var Ma = ([e, t, n]) => {
 		inside: T,
 		underLine: w,
 		cut: l.cut
-	}), ee = (e, n) => {
+	}), M = (e, n) => {
 		let a = (r ? l.top : l.left) + u.at(n) * d;
 		if (i.grouped) return a + (u.isOn(n) ? g.at(0) : 0);
 		if (!m.length) return a + d / 2;
 		if (t.stacked) return a + g.at(0);
 		let o = m.filter((t) => t < e).length;
 		return a + g.at(o) - (t.off.has(e) ? (g.at(1) - g.at(0) - _) / 2 : 0);
-	}, te = (e, n) => p.some((r, i) => i !== e && !t.off.has(i) && r[n].to !== r[n].from && r[n].from === p[e][n].to), ne = h.barRadius, re = (e, n) => {
+	}, ee = (e, n) => p.some((r, i) => i !== e && !t.off.has(i) && r[n].to !== r[n].from && r[n].from === p[e][n].to), te = h.barRadius, ne = (e, n) => {
 		if (!t.stacked) return !0;
 		let { from: r, to: i } = p[e][n], a = Math.sign(i - r);
 		return !!a && !m.some((t) => t > e && Math.sign(p[t][n].to - p[t][n].from) === a);
-	}, M = [], N = [], ie = [];
+	}, re = [], N = [], ie = [];
 	i.values.forEach((e, n) => e.forEach((e, a) => {
 		if (t.lines?.has(n) || i.grouped && e === null) return;
-		let { from: o, to: s } = p[n][a], c = l.atOf(n), u = ee(n, a), d = t.off.has(n) && (!t.stacked || !m.length), h = d ? 0 : _, g = v && te(n, a) ? v : 0, b = t.patterns?.[n], C = ne && !t.stacked && y[n] ? ` --_stroke: ${ea(y[n])};` : "", w = b && n >= 12 ? ` --_pattern: url(#${b});` : "", T = `${wr(n)}${w}${C}`, E = Ua(Ha(r, c, o, s, u, h, g), r, x, S), D = r ? c(s) >= c(o) : c(s) <= c(o), O = r ? D ? "left" : "right" : D ? "bottom" : "top", k = ne ? {
-			radius: re(n, a) ? ne : 0,
+		let { from: o, to: s } = p[n][a], c = l.atOf(n), u = M(n, a), d = t.off.has(n) && (!t.stacked || !m.length), h = d ? 0 : _, g = v && ee(n, a) ? v : 0, b = t.patterns?.[n], C = te && !t.stacked && y[n] ? ` --_stroke: ${ta(y[n])};` : "", w = b && n >= 12 ? ` --_pattern: url(#${b});` : "", T = `${K(n)}${w}${C}`, E = Wa(Ua(r, c, o, s, u, h, g), r, x, S), D = r ? c(s) >= c(o) : c(s) <= c(o), O = r ? D ? "left" : "right" : D ? "bottom" : "top", k = te ? {
+			radius: ne(n, a) ? te : 0,
 			base: O
 		} : {};
-		M.push({
+		re.push({
 			kind: "box",
 			key: `bar|${n}|${a}`,
 			class: "tablechart-bar",
@@ -2977,9 +2893,9 @@ var Ma = ([e, t, n]) => {
 			...E,
 			...k
 		});
-		let A = t.empty || Pe(t, i.series.length, a);
+		let A = t.empty || Ie(t, i.series.length, a);
 		N.push({
-			...Wa(E, n, a, x(c(o)), x(c(s)), r, A || d ? 0 : 1),
+			...Ga(E, n, a, x(c(o)), x(c(s)), r, A || d ? 0 : 1),
 			floats: (i.waterfall || !!i.stack) && o !== f
 		}), ie.push({
 			series: n,
@@ -2993,11 +2909,11 @@ var Ma = ([e, t, n]) => {
 			size: h
 		});
 	}));
-	let ae = (e) => U(e.text, n, e.class) * (e.fit ?? 1), P = t.waiting || t.empty ? z(i, {
+	let ae = (e) => H(e.text, n, e.class) * (e.fit ?? 1), oe = t.waiting || t.empty ? Fe(i, {
 		...t,
 		waiting: void 0,
 		empty: !1
-	}, f) : p, oe = (e) => {
+	}, f) : p, se = (e) => {
 		let n = {
 			...j(e),
 			ask: {
@@ -3008,11 +2924,11 @@ var Ma = ([e, t, n]) => {
 		};
 		return ie.map((e) => go(n, {
 			...e,
-			from: P[e.series][e.row].from,
-			to: P[e.series][e.row].to
-		})).flatMap((t) => t.opacity && !dr(t) ? [vr(t.x, t.y, ae(t) + 2, s * e)] : []);
-	}, se = ie.flatMap(({ series: e, row: t, at: n, size: i, middle: a }) => {
-		let [o, s] = [n(P[e][t].from), n(P[e][t].to)], [c, l] = [Math.min(o, s), Math.abs(s - o)];
+			from: oe[e.series][e.row].from,
+			to: oe[e.series][e.row].to
+		})).flatMap((t) => t.opacity && !pr(t) ? [br(t.x, t.y, ae(t) + 2, s * e)] : []);
+	}, ce = ie.flatMap(({ series: e, row: t, at: n, size: i, middle: a }) => {
+		let [o, s] = [n(oe[e][t].from), n(oe[e][t].to)], [c, l] = [Math.min(o, s), Math.abs(s - o)];
 		return !i || !l ? [] : [r ? [
 			c,
 			a - i / 2,
@@ -3024,17 +2940,17 @@ var Ma = ([e, t, n]) => {
 			i,
 			l
 		]];
-	}), ce = !t.stacked && m.length > 1 && !w ? _r(oe, se, [
+	}), P = !t.stacked && m.length > 1 && !w ? yr(se, ce, [
 		0,
 		0,
 		l.width,
 		l.height
-	]) : 1, le = ce ?? 1, ue = j(le), F = ie.map((e) => go(ue, e));
+	]) : 1, le = P ?? 1, ue = j(le), F = ie.map((e) => go(ue, e));
 	t.stacked && F.push(..._o(ue, {
 		on: m,
 		levels: p,
 		at: l.at,
-		middleOf: (e) => ee(0, e) + (m.length ? _ / 2 : 0)
+		middleOf: (e) => M(0, e) + (m.length ? _ / 2 : 0)
 	}));
 	let { axes: I, names: de, rowMarks: fe } = Fs(l, i, t, n, {
 		across: r,
@@ -3042,9 +2958,9 @@ var Ma = ([e, t, n]) => {
 		gutter: o,
 		beside: a ?? void 0
 	}), pe = m.length ? m : i.series.flatMap((e, n) => t.lines?.has(n) ? [] : [n]), me = t.stacked ? {
-		outline: Ga(t.borders, pe, y),
+		outline: Ka(t.borders, pe, y),
 		fills: t.borders?.fills
-	} : {}, he = ka(ne && !t.stacked ? [] : N, {
+	} : {}, he = Aa(te && !t.stacked ? [] : N, {
 		across: r,
 		inks: y,
 		width: t.borders?.width ?? 1,
@@ -3052,14 +2968,14 @@ var Ma = ([e, t, n]) => {
 	}), ge = y.some(Boolean) && t.borders?.rule ? t.borders.rule : "", _e = ge ? I.over.map((e) => e.key === "rule" ? {
 		...e,
 		style: `${e.style} ${ge}`.trim()
-	} : e) : I.over, ve = M.flatMap((e) => e.opacity > 0 && e.height > 0 ? [{
+	} : e) : I.over, ve = re.flatMap((e) => e.opacity > 0 && e.height > 0 ? [{
 		...e,
 		series: e.source?.series ?? 0,
 		row: e.row
-	}] : []), ye = w ? Xo(C.texts, ve, Ve(d, i.series.length - (t.lines?.size ?? 0), t.stacked, h.barMax, t.barFill).size, (e) => [U(e.text, n, e.class), s]) : C.texts, be = Is(l, [
+	}] : []), ye = w ? Xo(C.texts, ve, z(d, i.series.length - (t.lines?.size ?? 0), t.stacked, h.barMax, t.barFill).size, (e) => [H(e.text, n, e.class), s]) : C.texts, be = Is(l, [
 		...I.under,
 		...fe,
-		...M,
+		...re,
 		...he,
 		..._e,
 		...C.halos,
@@ -3071,13 +2987,13 @@ var Ma = ([e, t, n]) => {
 	], {
 		widthOf: ae,
 		line: s * le,
-		inOrder: ce === null,
+		inOrder: P === null,
 		overColumns: w,
 		lines: C.paths,
 		whole: t.whole
 	});
 	if (!w) return be;
-	let xe = new Set(C.texts.map((e) => e.key)), Se = new Map(Yo(be.marks.filter((e) => xe.has(e.key)), ve, t.overInks, t.halos ?? !0, (e) => [U(e.text, n, e.class), s * Ls]).map((e) => [e.key, e]));
+	let xe = new Set(C.texts.map((e) => e.key)), Se = new Map(Yo(be.marks.filter((e) => xe.has(e.key)), ve, t.overInks, t.halos ?? !0, (e) => [H(e.text, n, e.class), s * Ls]).map((e) => [e.key, e]));
 	return {
 		...be,
 		marks: be.marks.map((e) => Se.get(e.key) ?? e)
@@ -3134,11 +3050,11 @@ var Ma = ([e, t, n]) => {
 	}), n.nameHeight).map(({ series: r, row: a, y: o }) => {
 		let s = t.nameInks?.[r] ? ` --_ink: ${t.nameInks[r]};` : "", c = t.off.has(r) || t.empty || t.waiting?.(r, a) ? 0 : 1, l = n.xs[a] + i + n.nameWidth(r) / 2, u = t.off.has(r) && !t.stacked;
 		return {
-			...Or(`name|end|${r}`, a, l, o, e.series[r].name, c, `${wr(r)}${s}`),
+			...kr(`name|end|${r}`, a, l, o, e.series[r].name, c, `${K(r)}${s}`),
 			class: "tablechart-end-name",
 			stay: u,
 			source: { series: r },
-			...Dr(e, r)
+			...Or(e, r)
 		};
 	});
 }, Js = 4, Ys = 10, Xs = 6, Zs = 3, Qs = (e, t, n) => {
@@ -3154,22 +3070,22 @@ var Ma = ([e, t, n]) => {
 		} : e)
 	};
 }, ec = (e, t, n, r) => {
-	let i = Ur(e, t, Hr(e.names.length, t.width)), a = Bo(t), o = H(n, "tablechart-value"), s = 7 + a - 3, c = (e) => U(i.series[e].name, n, "tablechart-end-name"), l = t.endNames ? i.series.reduce((e, t, n) => Math.max(e, c(n)), 0) + 12 : 0, u = t.pick ?? bo, d = u.mode === "set" && !u.keys.length && !i.pinned?.includes(!0), f = t.muted ?? /* @__PURE__ */ new Set(), p = !d && !r && !t.stacked && !f.size && i.series.length === 2 ? o + 7 : 0, m = i.values.reduce((e, t, r) => t.reduce((e, t) => Math.max(e, t === null ? 0 : U(W(t, i.formats[r]), n, "tablechart-value")), e), 0), h = (e) => sr(i, {
+	let i = Wr(e, t, Ur(e.names.length, t.width)), a = Bo(t), o = V(n, "tablechart-value"), s = 7 + a - 3, c = (e) => H(i.series[e].name, n, "tablechart-end-name"), l = t.endNames ? i.series.reduce((e, t, n) => Math.max(e, c(n)), 0) + 12 : 0, u = t.pick ?? bo, d = u.mode === "set" && !u.keys.length && !i.pinned?.includes(!0), f = t.muted ?? /* @__PURE__ */ new Set(), p = !d && !r && !t.stacked && !f.size && i.series.length === 2 ? o + 7 : 0, m = i.values.reduce((e, t, r) => t.reduce((e, t) => Math.max(e, t === null ? 0 : H(U(t, i.formats[r]), n, "tablechart-value")), e), 0), h = (e) => lr(i, {
 		...t,
 		openFoot: !t.stacked,
-		headroom: d ? Js : Math.max(o, Gn(i, n)) * 1.6 + 6,
+		headroom: d ? Js : Math.max(o, qn(i, n)) * 1.6 + 6,
 		footroom: p,
 		endRoom: Math.max(e, t.endRoom ?? 0)
-	}, n), g = ({ left: e, right: t }) => (t - e) / i.names.length, _ = (e) => e >= (a + 1) * Zs, v = (e) => u.mode === "set" || u.mode === "auto" && !t.flat && (t.stacked ? m > e - 4 : !_(e)), y = h(l), b = !!t.endNames && !t.stacked && !t.flat && u.keys.includes("last") && v(g(y)), x = s + m + Xs, S = b ? h(l + x) : y, C = g(S), w = i.names.map((e, t) => S.left + (t + .5) * C), T = (e, t) => Math.min(Math.max(0, e), t), E = i === e ? t.waiting : void 0, D = S.second, O = (e) => D && S.atOf(e) === D.at ? T(D.low, D.high) : T(S.low, S.high), k = (e) => !!t.grows && i.names.every((t, n) => !!E?.(e, n)), A = z(i, {
+	}, n), g = ({ left: e, right: t }) => (t - e) / i.names.length, _ = (e) => e >= (a + 1) * Zs, v = (e) => u.mode === "set" || u.mode === "auto" && !t.flat && (t.stacked ? m > e - 4 : !_(e)), y = h(l), b = !!t.endNames && !t.stacked && !t.flat && u.keys.includes("last") && v(g(y)), x = s + m + Xs, S = b ? h(l + x) : y, C = g(S), w = i.names.map((e, t) => S.left + (t + .5) * C), T = (e, t) => Math.min(Math.max(0, e), t), E = i === e ? t.waiting : void 0, D = S.second, O = (e) => D && S.atOf(e) === D.at ? T(D.low, D.high) : T(S.low, S.high), k = (e) => !!t.grows && i.names.every((t, n) => !!E?.(e, n)), A = Fe(i, {
 		...t,
 		waiting: (e) => k(e)
-	}, O), j = [], ee = [], te = [], ne = [], re = [], M = _(C), N = (e) => A[e].map(({ to: t }) => S.atOf(e)(t)), ie = (e) => A[e].map(({ from: t }) => S.atOf(e)(t)), ae = (e, t) => W(t ?? 0, i.formats[e]), P = (e, t, r) => U(ae(e, r), n, Vn(i, t)), oe = (e) => i.classes[e]?.length ? Hn(i, e, n) : o, se = i.series.flatMap((e, n) => t.off.has(n) || t.stacked || f.has(n) ? [] : [n]), ce = S.at(T(S.low, S.high)), le = Ws({
-		lines: se.map((e) => ({
+	}, O), j = [], M = [], ee = [], te = [], ne = [], re = _(C), N = (e) => A[e].map(({ to: t }) => S.atOf(e)(t)), ie = (e) => A[e].map(({ from: t }) => S.atOf(e)(t)), ae = (e, t) => U(t ?? 0, i.formats[e]), oe = (e, t, r) => H(ae(e, r), n, Un(i, t)), se = (e) => i.classes[e]?.length ? Wn(i, e, n) : o, ce = i.series.flatMap((e, n) => t.off.has(n) || t.stacked || f.has(n) ? [] : [n]), P = S.at(T(S.low, S.high)), le = Ws({
+		lines: ce.map((e) => ({
 			ys: N(e),
 			values: i.values[e]
 		})),
 		area: r
-	}), ue = (e, t) => se.includes(e) ? le[se.indexOf(e)][t] : ["above"], F = {
+	}), ue = (e, t) => ce.includes(e) ? le[ce.indexOf(e)][t] : ["above"], F = {
 		xs: w,
 		band: C,
 		height: o,
@@ -3179,8 +3095,8 @@ var Ma = ([e, t, n]) => {
 		on: i.series.flatMap((e, n) => t.off.has(n) ? [] : [n])
 	}, I = v(C) || b, de = (e) => {
 		let t = Ks(i.values[e]);
-		return t < 0 ? 0 : P(e, t, i.values[e][t]);
-	}, fe = Math.max(H(n, "tablechart-end-name"), b ? o : 0), pe = t.endNames ? qs(i, t, {
+		return t < 0 ? 0 : oe(e, t, i.values[e][t]);
+	}, fe = Math.max(V(n, "tablechart-end-name"), b ? o : 0), pe = t.endNames ? qs(i, t, {
 		xs: t.flat ? w.map((e) => e + C / 2) : w,
 		tops: N,
 		bottoms: ie,
@@ -3198,7 +3114,7 @@ var Ma = ([e, t, n]) => {
 		};
 	};
 	i.values.forEach((e, n) => {
-		let o = t.off.has(n), c = wr(n), l = eo(e, u.mode === "all" ? bo.keys : u.keys, i.pinned), d = o && !t.stacked, p = e.map((e) => !t.stacked && e === null), m = N(n), h = k(n), g = h ? void 0 : Vo(e.length, (e) => !!E?.(n, e), t.flat), _ = {
+		let o = t.off.has(n), c = K(n), l = to(e, u.mode === "all" ? bo.keys : u.keys, i.pinned), d = o && !t.stacked, p = e.map((e) => !t.stacked && e === null), m = N(n), h = k(n), g = h ? void 0 : Vo(e.length, (e) => !!E?.(n, e), t.flat), _ = {
 			series: n,
 			xs: w,
 			tops: m,
@@ -3215,26 +3131,26 @@ var Ma = ([e, t, n]) => {
 			style: c,
 			bottoms: ie(n),
 			opacity: +!d,
-			fade: t.stacked ? void 0 : Qs(m, p, ce)
-		})), ee.push(x);
+			fade: t.stacked ? void 0 : Qs(m, p, P)
+		})), M.push(x);
 		let T = ko(t.flat ? {
 			...x,
 			series: n
 		} : _, t.smooth && !t.flat);
-		!o && !h && ne.push(...T);
-		let D = To(i.series, n), O = t.flat ? No(e) : null, A = O ? O.map(([e, t]) => (w[e] + w[t]) / 2) : w, se = (e) => !O || O[e][0] === e, le = (e, t) => !O || P(n, e, t) <= (O[e][1] - O[e][0] + 1) * C - 4, de = (e) => {
+		!o && !h && te.push(...T);
+		let D = To(i.series, n), O = t.flat ? No(e) : null, A = O ? O.map(([e, t]) => (w[e] + w[t]) / 2) : w, ce = (e) => !O || O[e][0] === e, le = (e, t) => !O || oe(n, e, t) <= (O[e][1] - O[e][0] + 1) * C - 4, de = (e) => {
 			if (!O) return l.get(e);
 			let t = [...l].flatMap(([t, n]) => t >= O[e][0] && t <= O[e][1] ? [n] : []);
 			return t.length ? Math.min(...t) : void 0;
 		}, fe = (e) => O ? { until: O[e][1] } : {};
 		e.forEach((i, c) => {
-			let l = i !== null && !o && !t.empty && !E?.(n, c), d = de(c), p = (!I || d !== void 0) && !f.has(n) && se(c) && le(c, i), m = d ?? (u.mode === "all" ? 1e3 + c : null), h = u.mode === "set" || I && !t.stacked ? d !== void 0 : M;
-			te.push(Uo(_, c, D, a, l && !t.flat && h ? 1 : 0));
+			let l = i !== null && !o && !t.empty && !E?.(n, c), d = de(c), p = (!I || d !== void 0) && !f.has(n) && ce(c) && le(c, i), m = d ?? (u.mode === "all" ? 1e3 + c : null), h = u.mode === "set" || I && !t.stacked ? d !== void 0 : re;
+			ee.push(Uo(_, c, D, a, l && !t.flat && h ? 1 : 0));
 			let g = ae(n, i);
 			if (t.stacked) {
-				let e = Bs(F, n, c, P(n, c, i), I || t.flat), r = t.flat ? A[c] : e.x;
-				re.push({
-					...Or(`value|${n}|${c}`, c, r, e.y, g, l && p && e.room ? 1 : 0),
+				let e = Bs(F, n, c, oe(n, c, i), I || t.flat), r = t.flat ? A[c] : e.x;
+				ne.push({
+					...kr(`value|${n}|${c}`, c, r, e.y, g, l && p && e.room ? 1 : 0),
 					anchor: [A[c], e.y],
 					source: {
 						series: n,
@@ -3245,12 +3161,12 @@ var Ma = ([e, t, n]) => {
 				});
 				return;
 			}
-			let v = r && (i ?? 0) >= 0 ? ce : S.bottom, y = {
+			let v = r && (i ?? 0) >= 0 ? P : S.bottom, y = {
 				text: g,
 				sides: ue(n, c),
 				gap: s,
-				width: P(n, c, i),
-				height: oe(c),
+				width: oe(n, c, i),
+				height: se(c),
 				opacity: l && p ? 1 : 0,
 				turn: Wo(e, c),
 				drawn: T,
@@ -3263,9 +3179,9 @@ var Ma = ([e, t, n]) => {
 				importance: m,
 				...fe(c)
 			};
-			re.push(b && c === Ks(e) ? me(n, x) : x);
+			ne.push(b && c === Ks(e) ? me(n, x) : x);
 		});
-	}), re.push(...pe);
+	}), ne.push(...pe);
 	let { axes: he, names: ge, rowMarks: _e } = Fs(S, i, t, n, {
 		across: !1,
 		band: C,
@@ -3274,16 +3190,16 @@ var Ma = ([e, t, n]) => {
 		...he.under,
 		..._e,
 		...j,
-		...ee,
+		...M,
 		...he.over,
-		...te,
-		...re,
+		...ee,
+		...ne,
 		...he.texts,
 		...ge
 	], {
-		widthOf: (e) => U(e.text, n, e.class),
+		widthOf: (e) => H(e.text, n, e.class),
 		line: o,
-		lines: ne,
+		lines: te,
 		inOrder: I || u.mode === "all",
 		whole: t.whole
 	});
@@ -3302,9 +3218,9 @@ var Ma = ([e, t, n]) => {
 		return u <= e.outer - ac && d <= e.span && (f >= Math.PI / 2 || u * Math.sin(f) >= a);
 	}));
 }, uc = ([e, t, n, r], [i, a, o, s]) => e < i + o && i < e + n && t < a + s && a < t + r, dc = ({ data: e, ask: t, layer: n, slices: r, width: i, height: a, pie: o, fit: s = 1 }) => {
-	let c = H(n, "tablechart-value") * s, l = [], u = /* @__PURE__ */ new Map(), d = r.map((e, t) => t).sort((e, t) => r[t].span - r[e].span || e - t);
+	let c = V(n, "tablechart-value") * s, l = [], u = /* @__PURE__ */ new Map(), d = r.map((e, t) => t).sort((e, t) => r[t].span - r[e].span || e - t);
 	for (let f of d) {
-		let d = r[f], p = e.values[f][0], m = W(p ?? 0, e.formats[f]), h = ["tablechart-value", ...e.slices?.classes[f] ?? []].join(" "), g = U(m, n, h) * s, _ = h === "tablechart-value" ? c : H(n, h) * s, v = d.start + d.span / 2, [y, b] = [Math.sin(v), Math.cos(v)], x = (e) => [d.cx + y * e, d.cy - b * e], [S, C] = x(d.outer * ic), w = o && t.labels !== "outside" && lc(d, S, C, g, _), [T, E] = x(cc(d.outer + 9, y, b, g / 2, _ * tc / 2)), [D, O] = w ? [S, C] : [Math.min(Math.max(T, g / 2), i - g / 2), Math.min(Math.max(E, _ / 2), a - _ / 2)], k = [
+		let d = r[f], p = e.values[f][0], m = U(p ?? 0, e.formats[f]), h = ["tablechart-value", ...e.slices?.classes[f] ?? []].join(" "), g = H(m, n, h) * s, _ = h === "tablechart-value" ? c : V(n, h) * s, v = d.start + d.span / 2, [y, b] = [Math.sin(v), Math.cos(v)], x = (e) => [d.cx + y * e, d.cy - b * e], [S, C] = x(d.outer * ic), w = o && t.labels !== "outside" && lc(d, S, C, g, _), [T, E] = x(cc(d.outer + 9, y, b, g / 2, _ * tc / 2)), [D, O] = w ? [S, C] : [Math.min(Math.max(T, g / 2), i - g / 2), Math.min(Math.max(E, _ / 2), a - _ / 2)], k = [
 			D - g / 2,
 			O - _ / 2,
 			g,
@@ -3315,7 +3231,7 @@ var Ma = ([e, t, n]) => {
 			kind: "text",
 			key: `value|${f}|0`,
 			class: h,
-			style: w ? wr(f) : Tr(f),
+			style: w ? K(f) : Er(f),
 			row: f,
 			source: {
 				series: f,
@@ -3332,25 +3248,25 @@ var Ma = ([e, t, n]) => {
 				place: "inside",
 				"on-pattern": ""
 			} : { place: "inside" } } : {}
-		}, [ee, te] = x(d.outer + nc), [ne, re] = x(d.outer + rc), M = {
+		}, [M, ee] = x(d.outer + nc), [te, ne] = x(d.outer + rc), re = {
 			kind: "segment",
 			key: `leader|${f}`,
 			class: "tablechart-leader",
 			style: "",
 			row: f,
 			opacity: A && !w ? 1 : 0,
-			x1: ee,
-			y1: te,
-			x2: ne,
-			y2: re,
+			x1: M,
+			y1: ee,
+			x2: te,
+			y2: ne,
 			around: [d.cx, d.cy],
 			angle: v
 		};
-		u.set(f, [j, M]);
+		u.set(f, [j, re]);
 	}
 	return r.flatMap((e, t) => u.get(t) ?? []);
 }, fc = .66, pc = 250, mc = 2 * Math.PI, hc = 3, gc = .5, _c = (e, t, n, r) => {
-	let i = Math.hypot(U(e, t, "tablechart-centre") / 2, V(t, "tablechart-centre") * .75 / 2);
+	let i = Math.hypot(H(e, t, "tablechart-centre") / 2, qe(t, "tablechart-centre") * .75 / 2);
 	if (!i) return {
 		fit: 1,
 		halo: !1
@@ -3360,11 +3276,11 @@ var Ma = ([e, t, n]) => {
 		fit: Math.min(a, 1),
 		halo: !1
 	} : {
-		fit: Math.min(lt, (n + r) / 2 / i),
+		fit: Math.min(dt, (n + r) / 2 / i),
 		halo: !0
 	};
 }, vc = (e, t, n, r, i, a, o, s) => {
-	let c = e.slices?.total, l = t.reduce((e, t) => e + t, 0), u = W(c?.value ?? l, c?.format ?? e.formats[0]), { fit: d, halo: f } = _c(u, a, o, s);
+	let c = e.slices?.total, l = t.reduce((e, t) => e + t, 0), u = U(c?.value ?? l, c?.format ?? e.formats[0]), { fit: d, halo: f } = _c(u, a, o, s);
 	return {
 		kind: "text",
 		key: "total|0",
@@ -3381,11 +3297,11 @@ var Ma = ([e, t, n]) => {
 }, yc = (e, t, n) => {
 	let r = !n.patterns?.[t] && n.borders?.inks[t], i = n.borders?.width ?? 0;
 	if (!r || !i) return [e];
-	let a = n.borders?.fills[t], o = a ? ba(r, a) : r, s = {
+	let a = n.borders?.fills[t], o = a ? xa(r, a) : r, s = {
 		...e,
 		key: `slice-border|${t}`,
 		class: "tablechart-slice-border",
-		style: `--_border: ${ea(o)};`,
+		style: `--_border: ${ta(o)};`,
 		source: void 0
 	}, c = {
 		inner: e.inner > 0 ? e.inner + i : 0,
@@ -3398,14 +3314,14 @@ var Ma = ([e, t, n]) => {
 		...c
 	}];
 }, bc = (e, t, n, r, i) => {
-	let a = H(t, "tablechart-value"), o = i ? 0 : Math.max(0, ...e.series.map((n, r) => U(W(e.values[r][0] ?? 0, e.formats[r]), t, "tablechart-value"))), s = (e) => r / 2 - (a * e * 1.2 + 10), c = (e) => n / 2 - Math.max(o * e + 9 + 2, a * e * 1.2 + 10), l = 1;
-	for (; l > .7 && c(l) < s(l);) l = Math.max(lt, l - .05);
+	let a = V(t, "tablechart-value"), o = i ? 0 : Math.max(0, ...e.series.map((n, r) => H(U(e.values[r][0] ?? 0, e.formats[r]), t, "tablechart-value"))), s = (e) => r / 2 - (a * e * 1.2 + 10), c = (e) => n / 2 - Math.max(o * e + 9 + 2, a * e * 1.2 + 10), l = 1;
+	for (; l > .7 && c(l) < s(l);) l = Math.max(dt, l - .05);
 	return {
 		outer: Math.max(Math.min(c(l), s(l), n / 2, r / 2), 10),
 		fit: l
 	};
 }, xc = (e, t, n, r) => {
-	let i = t.css ?? Dn, a = t.width, [o, s] = i.heights, [c] = Yn(i, a, fc), l = i.fill === void 0 && i.ownMost !== void 0 ? Math.min(Math.max(Math.min(a, i.ownMost), o), s) : c, { outer: u, fit: d } = bc(e, n, a, l, r && t.labels !== "outside"), f = r ? 0 : u * (1 - (t.ringFill ?? .42)), [p, m] = [a / 2, l / 2], h = (e) => !!t.waiting?.(e, 0), g = e.values.map((e, n) => t.off.has(n) ? 0 : Math.abs(e[0] ?? 0)), _ = g.reduce((e, t) => e + t, 0), v = g.filter((e, t) => e > 0 && !h(t)).length > 1 ? i.sliceGap * u / pc : 0, y = 0, b = e.series.map((t, n) => {
+	let i = t.css ?? kn, a = t.width, [o, s] = i.heights, [c] = Zn(i, a, fc), l = i.fill === void 0 && i.ownMost !== void 0 ? Math.min(Math.max(Math.min(a, i.ownMost), o), s) : c, { outer: u, fit: d } = bc(e, n, a, l, r && t.labels !== "outside"), f = r ? 0 : u * (1 - (t.ringFill ?? .42)), [p, m] = [a / 2, l / 2], h = (e) => !!t.waiting?.(e, 0), g = e.values.map((e, n) => t.off.has(n) ? 0 : Math.abs(e[0] ?? 0)), _ = g.reduce((e, t) => e + t, 0), v = g.filter((e, t) => e > 0 && !h(t)).length > 1 ? i.sliceGap * u / pc : 0, y = 0, b = e.series.map((t, n) => {
 		let r = _ ? g[n] / _ : 0, a = h(n) ? 0 : r, o = y * mc;
 		y += r;
 		let s = e.slices?.classes[n] ?? [];
@@ -3413,7 +3329,7 @@ var Ma = ([e, t, n]) => {
 			kind: "arc",
 			key: `slice|${n}`,
 			class: ["tablechart-slice", ...s].join(" "),
-			style: Tr(n),
+			style: Er(n),
 			row: n,
 			source: {
 				series: n,
@@ -3511,8 +3427,8 @@ var Ma = ([e, t, n]) => {
 	y: r + a / 2,
 	text: t,
 	markup: !0
-}), Oc = (e) => e.kind === "text" && e.class.includes("tablechart-value") && e.opacity > 0, kc = (e, t) => new Map(e.marks.filter(Oc).map((e) => {
-	let [n, r] = [U(e.text, t, e.class) * (e.fit ?? 1), H(t, e.class) * (e.fit ?? 1)];
+}), Oc = (e) => e.kind === "text" && (e.class.includes("tablechart-value") || e.class.includes("tablechart-name") && !e.frame) && e.opacity > 0, kc = (e, t) => new Map(e.marks.filter(Oc).map((e) => {
+	let [n, r] = [H(e.text, t, e.class) * (e.fit ?? 1), V(t, e.class) * (e.fit ?? 1)];
 	return [e.key, [
 		e.x - n / 2,
 		e.y - r / 2,
@@ -3526,7 +3442,7 @@ var Ma = ([e, t, n]) => {
 		return e.kind !== "text" || !r ? e : n.has(e.key) ? {
 			...e,
 			opacity: 0
-		} : dr(e) && e.clip ? Tc(e, r, i) : i.some((e) => wc(r, e)) ? {
+		} : pr(e) && e.clip ? Tc(e, r, i) : i.some((e) => wc(r, e)) ? {
 			...e,
 			halo: 1
 		} : e;
@@ -3539,7 +3455,7 @@ var Ma = ([e, t, n]) => {
 		...e.slice(r)
 	];
 }, Mc = (e) => new Map(e.marks.flatMap((e) => e.kind === "box" && e.key.startsWith("bar|") ? [[e.row, e]] : [])), Nc = (e, t, n) => {
-	let r = Mc(e), i = (e) => n.empty || !!n.waiting?.(0, e), a = z(t, {
+	let r = Mc(e), i = (e) => n.empty || !!n.waiting?.(0, e), a = Fe(t, {
 		...n,
 		empty: !1,
 		waiting: void 0
@@ -3812,14 +3728,14 @@ var Ma = ([e, t, n]) => {
 		name: t.name || e.series[0]?.name || ""
 	})), a = r.values.flatMap((e, n) => e[t] == null ? [] : [{
 		name: r.names[n],
-		value: W(e[t] ?? 0, r.formats[n])
+		value: U(e[t] ?? 0, r.formats[n])
 	}]);
 	return [...i, ...a];
 }, el = (e) => {
 	let t = new Set(e.marks.flatMap((e) => e.kind !== "text" && e.opacity > 0 && e.source ? [`${e.source.series}|${e.source.row}`] : []));
 	return e.marks.some((e) => e.kind === "text" && e.key.startsWith("more") && !e.opacity && t.has(`${e.source?.series}|${e.source?.row}`));
 }, tl = (e) => e === null ? -1 : Math.abs(e), nl = (e, t) => {
-	let n = Rr(e.names.length, e.series.length, t.width), r = e.names.map((e, t) => t);
+	let n = zr(e.names.length, e.series.length, t.width), r = e.names.map((e, t) => t);
 	if (n <= 1) return r;
 	let i = (t) => Math.max(...e.values.map((e) => tl(e[t])));
 	return Array.from({ length: Math.ceil(r.length / n) }, (e, t) => r.slice(t * n, (t + 1) * n)).map((e) => e.reduce((e, t) => i(t) > i(e) ? t : e));
@@ -3834,10 +3750,10 @@ var Ma = ([e, t, n]) => {
 		let o = nl(r, i), s = rl(r, o), c = s === r ? i : {
 			...i,
 			hidden: void 0
-		}, l = H(a, "tablechart-value"), u = (e) => U(e.text, a, e.class), d = (e) => [u(e), l], f = n ? Nr(s, c.width, a, c.css) : null, p = pt(s.names.length, c.hidden), m = Qc(r), h = (e, n) => f ? ur(s, {
+		}, l = V(a, "tablechart-value"), u = (e) => H(e.text, a, e.class), d = (e) => [u(e), l], f = n ? Pr(s, c.width, a, c.css) : null, p = ht(s.names.length, c.hidden), m = Qc(r), h = (e, n) => f ? fr(s, {
 			...c,
 			...e
-		}, a, f.gutter, Math.max(n, Fr(s, f, a)), t) : sr(s, {
+		}, a, f.gutter, Math.max(n, Ir(s, f, a)), t) : lr(s, {
 			...c,
 			aspect: t ?? c.aspect,
 			...e
@@ -3867,11 +3783,11 @@ var Ma = ([e, t, n]) => {
 						written: (e) => {
 							let t = e === void 0 ? g : r.more?.values[e]?.[o], n = e === void 0 ? r.formats[m] : r.more?.formats[e];
 							if (t == null || !n) return null;
-							let i = W(t, n);
+							let i = U(t, n);
 							return {
 								text: i,
 								below: t < 0,
-								size: [U(i, a, "tablechart-value"), l]
+								size: [H(i, a, "tablechart-value"), l]
 							};
 						},
 						middle: v,
@@ -3987,10 +3903,77 @@ var Ma = ([e, t, n]) => {
 		boxes: "column",
 		kinds: !0
 	});
-}, hl = (e, t, n) => {
-	let r = b(e, n), i = r.flatMap((e, t) => e.isTotal ? [] : [t]), a = r.find((e) => e.isTotal), o = t.series[0], s = a && !a.sums ? {
+}, hl = [], gl = (e) => Array(e).fill(null), _l = () => ({
+	prefix: "",
+	suffix: "",
+	decimals: 0
+}), vl = (e, t) => {
+	e.seriesFor.push(e.series.length), e.series.push(t), e.values.push(gl(e.rowCount)), e.formats.push(_l()), e.formatted.push(!1);
+}, yl = (e, t) => {
+	let n = d(e), r = b(e), i = f(n), a = D(e, x(e), t), o = a.findIndex((e) => e.group), s = {
+		figure: e,
+		langattribute: t,
+		notes: r.length ? new Set(r) : null,
+		rowCount: i,
+		seriesFor: [],
+		groupColumn: o,
+		series: [],
+		values: [],
+		formats: [],
+		formatted: [],
+		names: Array(i),
+		classes: Array(i),
+		pinned: Array(i),
+		keys: t ? Array(i) : void 0,
+		rowGroups: o >= 0 ? Array(i) : void 0
+	};
+	return a.forEach((e, t) => t === o ? s.seriesFor.push(-1) : vl(s, e)), s;
+}, bl = (e, t) => {
+	let n = D(e.figure, t, e.langattribute);
+	for (let t = e.seriesFor.length; t < n.length; t++) vl(e, n[t]);
+}, xl = (e, t, n, r) => {
+	let i = _(t) ? null : v(t);
+	if (i?.missing) return;
+	e.values[n][r] = i ? i.value : Number(t);
+	let a = e.formats[n];
+	e.formatted[n] || (e.formatted[n] = !0, i && Object.assign(a, {
+		prefix: i.prefix,
+		suffix: i.suffix
+	})), a.decimals = Math.max(a.decimals, Te(i ? i.number : t));
+}, Sl = (e, t, n, r) => {
+	n >= e.seriesFor.length && bl(e, n + 1);
+	let i = (t.textContent || "").trim();
+	n === e.groupColumn ? e.rowGroups && (e.rowGroups[r] = i) : xl(e, i, e.seriesFor[n], r);
+}, Cl = (e, t, n, r) => {
+	let i = n?.getAttribute("data-short") || null;
+	if (e.names[r] = i ?? (n?.textContent || "").trim(), e.classes[r] = t.className ? Array.from(t.classList) : hl, e.pinned[r] = t.getAttribute("data-value") === "show", !e.keys || !e.langattribute) return;
+	let a = n?.getAttribute(e.langattribute) || null;
+	e.keys[r] = a && i ? `${a}-short` : a;
+}, wl = (e, t, n) => {
+	let r = null, i = 0, a = 0;
+	for (let o = t.firstElementChild; o; o = o.nextElementSibling) o.tagName === "TH" && (r ??= o), o.tagName === "TD" && (e.notes?.has(i) || Sl(e, o, a++, n), i++);
+	Cl(e, t, r, n);
+}, Tl = (e, t = !1) => {
+	let n = yl(e, t), r = 0;
+	for (let t of Array.from(d(e)?.tBodies ?? [])) for (let e of Array.from(t.rows)) wl(n, e, r++);
+	let { names: i, series: a, values: o, formats: s, classes: c, rowGroups: l, pinned: u, keys: f } = n, p = {
+		names: i,
+		series: a,
+		values: o,
+		formats: s,
+		classes: c,
+		rowGroups: l,
+		pinned: u
+	};
+	return t ? {
+		...p,
+		keys: f,
+		keyAttribute: t
+	} : p;
+}, El = (e, t, n) => {
+	let r = C(e, n), i = r.flatMap((e, t) => e.isTotal ? [] : [t]), a = r.find((e) => e.isTotal), o = t.series[0], s = a && !a.sums ? {
 		value: a.value,
-		format: yt([a])
+		format: xt([a])
 	} : {
 		value: null,
 		format: t.formats[0]
@@ -4016,15 +3999,15 @@ var Ma = ([e, t, n]) => {
 			total: s
 		}
 	};
-}, gl = /* @__PURE__ */ new Set(), _l = (t, n) => {
+}, Dl = /* @__PURE__ */ new Set(), Ol = (t, n) => {
 	if (Math.abs(t - n) <= Math.abs(n) / 100) return;
 	let r = `[${e}] A total reads ${t}, but the steps before it add up to ${Number(n.toFixed(6))}. The chart shows your number.`;
-	gl.has(r) || (gl.add(r), console.warn(r));
-}, vl = (e, t, n) => {
-	let r = b(e, n), i = 0, a = !1;
-	return t.map((e, t) => r[t]?.isTotal ? (a && e !== null && _l(e, i), [i, a] = [e ?? i, !1], 2) : (i += e ?? 0, a = !0, +((e ?? 0) < 0)));
-}, yl = (e, t, n) => {
-	let r = t.values[0] ?? [], i = vl(e, r, n), a = t.series[0];
+	Dl.has(r) || (Dl.add(r), console.warn(r));
+}, kl = (e, t, n) => {
+	let r = C(e, n), i = 0, a = !1;
+	return t.map((e, t) => r[t]?.isTotal ? (a && e !== null && Ol(e, i), [i, a] = [e ?? i, !1], 2) : (i += e ?? 0, a = !0, +((e ?? 0) < 0)));
+}, Al = (e, t, n) => {
+	let r = t.values[0] ?? [], i = kl(e, r, n), a = t.series[0];
 	return {
 		...t,
 		waterfall: !0,
@@ -4051,7 +4034,7 @@ var Ma = ([e, t, n]) => {
 			2
 		].map(() => t.formats[0])
 	};
-}, bl = (e, t) => {
+}, jl = (e, t) => {
 	let n = d(e);
 	if (!n) return null;
 	let r = n.querySelector("tbody tr[data-kind=\"total\"] td");
@@ -4064,23 +4047,23 @@ var Ma = ([e, t, n]) => {
 	s && t.langattribute && o.setAttribute(t.langattribute, `${s}-total`);
 	let c = a.insertCell();
 	return c.setAttribute("data-chart-total", ""), a.prepend(o), c;
-}, xl = (e, t, n, r) => {
-	let i = bl(e, r);
+}, Ml = (e, t, n, r) => {
+	let i = jl(e, r);
 	if (!i) return;
-	let a = W(t.values.reduce((e, t, r) => e + (n.has(r) ? 0 : Math.abs(t[0] ?? 0)), 0), t.formats[0] ?? {
+	let a = U(t.values.reduce((e, t, r) => e + (n.has(r) ? 0 : Math.abs(t[0] ?? 0)), 0), t.formats[0] ?? {
 		prefix: "",
 		suffix: "",
 		decimals: 0
 	});
 	i.textContent !== a && (i.textContent = a);
-}, Sl = (e, t, [n, r], i) => {
+}, Nl = (e, t, [n, r], i) => {
 	let a = Math.hypot(e.x - (e.around?.[0] ?? n), e.y - (e.around?.[1] ?? r));
 	return {
 		...t,
 		x: n + Math.sin(i) * a,
 		y: r - Math.cos(i) * a
 	};
-}, Cl = (e, t) => t.around && t.angle !== void 0 ? Sl(e, t, t.around, t.angle) : !e.anchor || !t.anchor ? {
+}, Pl = (e, t) => t.around && t.angle !== void 0 ? Nl(e, t, t.around, t.angle) : !e.anchor || !t.anchor ? {
 	...t,
 	x: e.x,
 	y: e.y
@@ -4088,10 +4071,10 @@ var Ma = ([e, t, n]) => {
 	...t,
 	x: t.anchor[0] + e.x - e.anchor[0],
 	y: t.anchor[1] + e.y - e.anchor[1]
-}, wl = (e, t) => e.late || t.frame || t.slides || !e.opacity == !t.opacity ? [e, t] : e.opacity ? [e, Cl(e, t)] : [Cl(t, e), t], Q = (e, t, n) => e + (t - e) * n, Tl = (e, t, n) => t.map((t, r) => Q(e[r] ?? t, t, n)), El = 2 * Math.PI, Dl = [.5, .85], Ol = .6, kl = [0, .2], Al = [.1, .5], jl = (e, t, n) => Math.min(Math.max((e - t) / (n - t), 0), 1), Ml = .2, Nl = .4, Pl = (e, t) => !!e.opacity && !!t.opacity && (e.over ?? 0) !== (t.over ?? 0), Fl = (e, t) => Pl(e, t) ? Nl : (t.halo ?? 0) > (e.halo ?? 0) && !t.haloLate ? Ml : 0, Il = (e, t, n, r = t > e ? Ml : 0) => Q(e, t, r ? jl(n, 0, r) : jl(n, .4, 1)), Ll = .3, Rl = (e, t, n) => {
+}, Fl = (e, t) => e.late || t.frame || t.slides || !e.opacity == !t.opacity ? [e, t] : e.opacity ? [e, Pl(e, t)] : [Pl(t, e), t], Q = (e, t, n) => e + (t - e) * n, Il = (e, t, n) => t.map((t, r) => Q(e[r] ?? t, t, n)), Ll = 2 * Math.PI, Rl = [.5, .85], zl = .6, Bl = [0, .2], Vl = [.1, .5], Hl = (e, t, n) => Math.min(Math.max((e - t) / (n - t), 0), 1), Ul = .2, Wl = .4, Gl = (e, t) => !!e.opacity && !!t.opacity && (e.over ?? 0) !== (t.over ?? 0), Kl = (e, t) => Gl(e, t) ? Wl : (t.halo ?? 0) > (e.halo ?? 0) && !t.haloLate ? Ul : 0, ql = (e, t, n, r = t > e ? Ul : 0) => Q(e, t, r ? Hl(n, 0, r) : Hl(n, .4, 1)), Jl = .3, Yl = (e, t, n) => {
 	let [r, i] = [e.opacity ? e.halo ?? 0 : 0, t.opacity ? t.halo ?? 0 : 0];
-	return Math.max(Q(r, 0, jl(n, 0, Ll)), Q(0, i, jl(n, .7, 1)));
-}, zl = (e, t) => (!!e.haloLate || !!t.haloLate) && (!e.opacity || !t.opacity || e.x !== t.x || e.y !== t.y), Bl = (e, t) => {
+	return Math.max(Q(r, 0, Hl(n, 0, Jl)), Q(0, i, Hl(n, .7, 1)));
+}, Xl = (e, t) => (!!e.haloLate || !!t.haloLate) && (!e.opacity || !t.opacity || e.x !== t.x || e.y !== t.y), Zl = (e, t) => {
 	if (e.over === void 0 && t.over === void 0) return [e, t];
 	let n = (e, t) => (e.opacity ? e : t).over ?? 0, r = (e, t) => e.over ? e.overInk : t.overInk ?? e.overInk;
 	return [{
@@ -4103,10 +4086,10 @@ var Ma = ([e, t, n]) => {
 		over: n(t, e),
 		overInk: r(t, e)
 	}];
-}, Vl = (e, t, n) => e.fit === void 0 && t.fit === void 0 ? {} : { fit: Q(e.fit ?? 1, t.fit ?? 1, n) }, Hl = (e, t, n) => {
-	let [r, i] = Bl(e, t);
+}, Ql = (e, t, n) => e.fit === void 0 && t.fit === void 0 ? {} : { fit: Q(e.fit ?? 1, t.fit ?? 1, n) }, $l = (e, t, n) => {
+	let [r, i] = Zl(e, t);
 	if (i.over === void 0) return {};
-	let a = jl(n, 0, Nl), o = (e) => (i.overInk?.[e] ?? []).map((t, n) => Q(r.overInk?.[e][n] ?? t, t, a));
+	let a = Hl(n, 0, Wl), o = (e) => (i.overInk?.[e] ?? []).map((t, n) => Q(r.overInk?.[e][n] ?? t, t, a));
 	return {
 		over: Q(r.over ?? 0, i.over, a),
 		overInk: i.overInk && {
@@ -4114,31 +4097,31 @@ var Ma = ([e, t, n]) => {
 			through: o("through")
 		}
 	};
-}, Ul = (e, t, n, r) => {
+}, eu = (e, t, n, r) => {
 	if (e && t) return Q(e, t, n);
-	let [i, a] = t ? Al : kl;
-	return Q(e, t, jl(r, i, a));
-}, Wl = (e, t, n, r) => {
-	let i = t.opacity > e.opacity, [a, o] = Dl;
-	return t.frame ? Q(e.opacity, t.opacity, i ? jl(r, .4, 1) : jl(r, 0, Ol)) : e.around && t.around ? Ul(e.opacity, t.opacity, n, r) : Q(e.opacity, t.opacity, i && e.late ? jl(r, a, o) : n);
-}, Gl = ([e, t], [n, r], [i, a], [o, s], c, l) => {
-	let u = Math.atan2(t - r, e - n), d = Math.atan2(a - s, i - o), f = u + (l ?? ((d - u + Math.PI) % El + El) % El - Math.PI) * c, p = Q(Math.hypot(e - n, t - r), Math.hypot(i - o, a - s), c);
+	let [i, a] = t ? Vl : Bl;
+	return Q(e, t, Hl(r, i, a));
+}, tu = (e, t, n, r) => {
+	let i = t.opacity > e.opacity, [a, o] = Rl;
+	return t.frame ? Q(e.opacity, t.opacity, i ? Hl(r, .4, 1) : Hl(r, 0, zl)) : e.around && t.around ? eu(e.opacity, t.opacity, n, r) : Q(e.opacity, t.opacity, i && e.late ? Hl(r, a, o) : n);
+}, nu = ([e, t], [n, r], [i, a], [o, s], c, l) => {
+	let u = Math.atan2(t - r, e - n), d = Math.atan2(a - s, i - o), f = u + (l ?? ((d - u + Math.PI) % Ll + Ll) % Ll - Math.PI) * c, p = Q(Math.hypot(e - n, t - r), Math.hypot(i - o, a - s), c);
 	return [Q(n, o, c) + Math.cos(f) * p, Q(r, s, c) + Math.sin(f) * p];
-}, Kl = (e, t) => e.angle === void 0 || t.angle === void 0 ? void 0 : t.angle - e.angle, ql = (e, t, n) => e.angle === void 0 || t.angle === void 0 ? t.angle : Q(e.angle, t.angle, n), Jl = (e, t, n) => !e.around || !t.around ? [Q(e.x, t.x, n), Q(e.y, t.y, n)] : Gl([e.x, e.y], e.around, [t.x, t.y], t.around, n, Kl(e, t)), Yl = (e, t, n) => {
+}, ru = (e, t) => e.angle === void 0 || t.angle === void 0 ? void 0 : t.angle - e.angle, iu = (e, t, n) => e.angle === void 0 || t.angle === void 0 ? t.angle : Q(e.angle, t.angle, n), au = (e, t, n) => !e.around || !t.around ? [Q(e.x, t.x, n), Q(e.y, t.y, n)] : nu([e.x, e.y], e.around, [t.x, t.y], t.around, n, ru(e, t)), ou = (e, t, n) => {
 	if (t.stay && !t.opacity) return [e.x, e.y];
 	if (e.stay && !e.opacity) return [t.x, t.y];
 	if (e.kind !== "text" || t.kind !== "text") return [Q(e.x, t.x, n), Q(e.y, t.y, n)];
-	let [r, i] = wl(e, t);
-	return Jl(r, i, n);
-}, Xl = (e, t, n) => {
+	let [r, i] = Fl(e, t);
+	return au(r, i, n);
+}, su = (e, t, n) => {
 	if (t.stay && !t.opacity) return e.angle;
 	if (e.stay && !e.opacity) return t.angle;
-	let [r, i] = wl(e, t);
-	return ql(r, i, n);
-}, Zl = (e, t, n, r = n) => {
+	let [r, i] = Fl(e, t);
+	return iu(r, i, n);
+}, cu = (e, t, n, r = n) => {
 	if (r >= 1 || e.kind !== t.kind) return t;
 	if (t.kind === "text" && e.kind === "text") {
-		let [i, a] = Yl(e, t, n), o = e.clip && t.clip ? t.clip.map((t, r) => Q(e.clip?.[r] ?? t, t, n)) : t.clip, s = e.halo === void 0 && t.halo === void 0 ? void 0 : zl(e, t) ? Rl(e, t, r) : Il(e.halo ?? 0, t.halo ?? 0, r, Fl(e, t)), c = t.opacity ? t.text : e.text, l = !t.opacity && e.opacity && t.around ? {
+		let [i, a] = ou(e, t, n), o = e.clip && t.clip ? t.clip.map((t, r) => Q(e.clip?.[r] ?? t, t, n)) : t.clip, s = e.halo === void 0 && t.halo === void 0 ? void 0 : Xl(e, t) ? Yl(e, t, r) : ql(e.halo ?? 0, t.halo ?? 0, r, Kl(e, t)), c = t.opacity ? t.text : e.text, l = !t.opacity && e.opacity && t.around ? {
 			class: e.class,
 			style: e.style,
 			data: e.data
@@ -4148,20 +4131,20 @@ var Ma = ([e, t, n]) => {
 			...l,
 			text: c,
 			open: u,
-			opacity: Wl(e, t, n, r),
+			opacity: tu(e, t, n, r),
 			x: i,
 			y: a,
-			angle: Xl(e, t, n),
+			angle: su(e, t, n),
 			anchor: d,
 			clip: o,
 			halo: s,
-			...Vl(e, t, n),
-			...Hl(e, t, r)
+			...Ql(e, t, n),
+			...$l(e, t, r)
 		};
 	}
 	let i = Q(e.opacity, t.opacity, n), a = (e, t) => Q(e, t, n);
 	if (t.kind === "point" && e.kind === "point") {
-		let [r, o] = Yl(e, t, n);
+		let [r, o] = ou(e, t, n);
 		return {
 			...t,
 			opacity: i,
@@ -4193,9 +4176,9 @@ var Ma = ([e, t, n]) => {
 	if (t.kind === "run" && e.kind === "run") return {
 		...t,
 		opacity: i,
-		xs: Tl(e.xs, t.xs, n),
-		tops: Tl(e.tops, t.tops, n),
-		bottoms: t.bottoms && Tl(e.bottoms ?? t.bottoms, t.bottoms, n),
+		xs: Il(e.xs, t.xs, n),
+		tops: Il(e.tops, t.tops, n),
+		bottoms: t.bottoms && Il(e.bottoms ?? t.bottoms, t.bottoms, n),
 		reveal: e.reveal === void 0 && t.reveal === void 0 ? void 0 : Q(e.reveal ?? 1, t.reveal ?? 1, n)
 	};
 	if (t.kind === "segment" && e.kind === "segment") {
@@ -4214,16 +4197,16 @@ var Ma = ([e, t, n]) => {
 			y2: a(e.y2, t.y2)
 		};
 		if (e.around && t.around) {
-			let [i, a] = Gl([e.x1, e.y1], e.around, [t.x1, t.y1], t.around, n, Kl(e, t)), [s, c] = Gl([e.x2, e.y2], e.around, [t.x2, t.y2], t.around, n, Kl(e, t));
+			let [i, a] = nu([e.x1, e.y1], e.around, [t.x1, t.y1], t.around, n, ru(e, t)), [s, c] = nu([e.x2, e.y2], e.around, [t.x2, t.y2], t.around, n, ru(e, t));
 			return {
 				...t,
-				opacity: Ul(e.opacity, t.opacity, n, r),
+				opacity: eu(e.opacity, t.opacity, n, r),
 				ink: o,
 				x1: i,
 				y1: a,
 				x2: s,
 				y2: c,
-				angle: ql(e, t, n)
+				angle: iu(e, t, n)
 			};
 		}
 		return {
@@ -4249,13 +4232,13 @@ var Ma = ([e, t, n]) => {
 		gap: a(e.gap ?? 0, t.gap ?? 0),
 		corner: a(e.corner ?? 0, t.corner ?? 0)
 	} : t;
-}, Ql = (e, t) => Array.isArray(e) && Array.isArray(t) ? e.length === t.length && e.every((e, n) => Ql(e, t[n])) : e === t, $l = (e, t) => [.../* @__PURE__ */ new Set([...Object.keys(e), ...Object.keys(t)])].every((n) => n === "delay" || Ql(e[n], t[n])), eu = (e) => e.y1 === e.y2, tu = (e) => e.tick === void 0 ? `${e.class}|${eu(e)}` : `tick|${e.tick}`, nu = (e) => e.kind === "segment" && (!!e.span || e.tick !== void 0), ru = (e) => {
+}, lu = (e, t) => Array.isArray(e) && Array.isArray(t) ? e.length === t.length && e.every((e, n) => lu(e, t[n])) : e === t, uu = (e, t) => [.../* @__PURE__ */ new Set([...Object.keys(e), ...Object.keys(t)])].every((n) => n === "delay" || lu(e[n], t[n])), du = (e) => e.y1 === e.y2, fu = (e) => e.tick === void 0 ? `${e.class}|${du(e)}` : `tick|${e.tick}`, pu = (e) => e.kind === "segment" && (!!e.span || e.tick !== void 0), mu = (e) => {
 	let t = /* @__PURE__ */ new Map();
-	for (let n of e.marks) nu(n) && n.opacity > 0 && !t.has(tu(n)) && t.set(tu(n), n);
+	for (let n of e.marks) pu(n) && n.opacity > 0 && !t.has(fu(n)) && t.set(fu(n), n);
 	return t;
-}, iu = (e, t) => {
-	let n = t.get(tu(e));
-	return n ? eu(e) ? {
+}, hu = (e, t) => {
+	let n = t.get(fu(e));
+	return n ? du(e) ? {
 		...e,
 		x1: n.x1,
 		x2: n.x2
@@ -4264,10 +4247,10 @@ var Ma = ([e, t, n]) => {
 		y1: n.y1,
 		y2: n.y2
 	} : e;
-}, au = (e, t) => {
+}, gu = (e, t) => {
 	if (e.level === void 0 || !t.value || !t.plot) return e;
-	let { top: n, bottom: r, left: i, right: a } = t.plot, o = t.value.atOf(0)(e.level);
-	return Number.isFinite(o) ? eu(e) ? {
+	let { top: n, bottom: r, left: i, right: a } = t.plot, o = du(e) && t.value.atY ? t.value.atY(e.level) : t.value.atOf(0)(e.level);
+	return Number.isFinite(o) ? du(e) ? {
 		...e,
 		y1: Math.min(Math.max(o, n), r),
 		y2: Math.min(Math.max(o, n), r)
@@ -4276,8 +4259,8 @@ var Ma = ([e, t, n]) => {
 		x1: Math.min(Math.max(o, i), a),
 		x2: Math.min(Math.max(o, i), a)
 	} : e;
-}, ou = (e, t) => {
-	let n = new Map(e.marks.map((e) => [e.key, e])), [r, i] = [ru(e), ru(t)], a = (e, t, n) => nu(e) ? au(iu({
+}, _u = (e, t) => {
+	let n = new Map(e.marks.map((e) => [e.key, e])), [r, i] = [mu(e), mu(t)], a = (e, t, n) => pu(e) ? gu(hu({
 		...e,
 		opacity: 0
 	}, t), n) : {
@@ -4288,7 +4271,7 @@ var Ma = ([e, t, n]) => {
 		return {
 			from: i,
 			to: t,
-			still: !i.opacity && !t.opacity || $l(i, t),
+			still: !i.opacity && !t.opacity || uu(i, t),
 			delay: t.delay ?? 0,
 			length: t.length ?? 1,
 			ease: t.ease
@@ -4301,7 +4284,7 @@ var Ma = ([e, t, n]) => {
 		length: 1
 	}));
 	return [...s, ...c];
-}, su = (e, t, n, r) => {
+}, vu = (e, t, n, r) => {
 	let i = (e, t, n) => 3 * (1 - e) ** 2 * e * t + 3 * (1 - e) * e ** 2 * n + e ** 3;
 	return (a) => {
 		let [o, s] = [0, 1];
@@ -4311,7 +4294,7 @@ var Ma = ([e, t, n]) => {
 		}
 		return i((o + s) / 2, t, r);
 	};
-}, cu = {
+}, yu = {
 	ease: [
 		.25,
 		.1,
@@ -4336,11 +4319,11 @@ var Ma = ([e, t, n]) => {
 		.58,
 		1
 	]
-}, lu = /* @__PURE__ */ new Map(), uu = (e) => {
+}, bu = /* @__PURE__ */ new Map(), xu = (e) => {
 	if (e.trim() === "linear") return null;
 	let t = /^cubic-bezier\(([^)]+)\)$/.exec(e.trim())?.[1].split(",").map(Number);
-	return t?.length === 4 && t.every(Number.isFinite) ? t : cu[e.trim()] ?? cu["ease-in-out"];
-}, du = (e) => {
+	return t?.length === 4 && t.every(Number.isFinite) ? t : yu[e.trim()] ?? yu["ease-in-out"];
+}, Su = (e) => {
 	var t, n;
 	let r = /^linear\((.+)\)$/.exec(e.trim())?.[1];
 	if (!r) return null;
@@ -4359,27 +4342,36 @@ var Ma = ([e, t, n]) => {
 		i[e][1] = n + (r - n) / (t - e + 1);
 	}
 	return i.map(([e, t]) => [e, t ?? 0]);
-}, fu = (e) => (t) => {
+}, Cu = (e) => (t) => {
 	let n = e.findIndex(([, e]) => e >= t);
 	if (n <= 0) return n === 0 ? e[0][0] : e[e.length - 1][0];
 	let [[r, i], [a, o]] = [e[n - 1], e[n]];
 	return o === i ? a : r + (a - r) * (t - i) / (o - i);
-}, pu = (e) => {
-	let t = lu.get(e);
+}, wu = (e) => {
+	let t = bu.get(e);
 	if (t) return t;
-	let n = du(e), r = uu(e), i = n ? fu(n) : r ? su(r[0], r[1], r[2], r[3]) : (e) => e;
-	return lu.set(e, i), i;
-}, mu = (e) => 1 - (1 - e) ** 3, hu = (e) => Math.min(Math.max(e, 0), 1), gu = (e, t, n, r) => {
-	let i = n.ease ? pu(n.ease) : mu;
+	let n = Su(e), r = xu(e), i = n ? Cu(n) : r ? vu(r[0], r[1], r[2], r[3]) : (e) => e;
+	return bu.set(e, i), i;
+}, Tu = (e, t) => {
+	if (t <= 0) return 0;
+	if (t >= 1) return 1;
+	let n = wu(e), [r, i] = [0, 1];
+	for (let e = 0; e < 12; e++) {
+		let e = (r + i) / 2;
+		n(e) < t ? r = e : i = e;
+	}
+	return (r + i) / 2;
+}, Eu = (e) => 1 - (1 - e) ** 3, Du = (e) => Math.min(Math.max(e, 0), 1), Ou = (e, t, n, r) => {
+	let i = n.ease ? wu(n.ease) : Eu;
 	return {
 		...t,
 		marks: e.map(({ from: e, to: t, still: n, delay: a, length: o, ease: s }) => {
 			if (n) return t;
-			let c = hu((r - a) / o);
-			return Zl(e, t, (s ? pu(s) : i)(c), c);
+			let c = Du((r - a) / o);
+			return cu(e, t, (s ? wu(s) : i)(c), c);
 		})
 	};
-}, _u = (e, t) => {
+}, ku = (e, t) => {
 	let n = null, r = null, i = 0, a = null, o = 0, s = (t) => {
 		n = t, e(t);
 	};
@@ -4391,7 +4383,7 @@ var Ma = ([e, t, n]) => {
 				a = null, s(e);
 				return;
 			}
-			let d = ou(u, e), f = d.reduce((e, { delay: t, length: n }) => Math.max(e, t + n), 1), p = (t) => gu(d, e, l, t), m = (n) => {
+			let d = _u(u, e), f = d.reduce((e, { delay: t, length: n }) => Math.max(e, t + n), 1), p = (t) => Ou(d, e, l, t), m = (n) => {
 				o = n, a ??= n;
 				let r = (n - a) / l.duration;
 				r >= f ? (a = null, i = 0, s(e), t?.()) : (s(p(r)), i = requestAnimationFrame(m));
@@ -4407,7 +4399,25 @@ var Ma = ([e, t, n]) => {
 		goal: () => r,
 		moving: () => i !== 0
 	};
-}, vu = .3, yu = (e, t, n) => e.key === "break|all" ? {
+}, Au = .55, ju = "ease-out", Mu = (e, t, n, r) => {
+	if (n) {
+		let i = (r ? [[n.x + n.width, t.x + t.width], [n.x, t.x]] : [[n.y, t.y], [n.y + n.height, t.y + t.height]]).find(([t, n]) => t !== n && (e - t) * (e - n) <= 0);
+		if (i) return i;
+	}
+	return r ? [t.x, t.x + t.width] : [t.y + t.height, t.y];
+}, Nu = (e, t, n, r) => {
+	let i = r ? (e.x1 + e.x2) / 2 : (e.y1 + e.y2) / 2, [a, o] = Mu(i, t, n, r);
+	if (o === a) return 1;
+	let s = i - Math.sign(o - a) * ((e.cut?.gap ?? 0) / 2);
+	return Math.min(Math.max((s - a) / (o - a), 0), 1);
+}, Pu = (e, t, n, r, i = "ease-in-out") => {
+	let a = t.length ?? 1, o = Tu(t.ease ?? i, Nu(e, t, n, r));
+	return {
+		delay: (t.delay ?? 0) + a * o,
+		length: a * Au,
+		ease: ju
+	};
+}, Fu = (e, t, n, r, i, a = !1, o = "ease-in-out") => e.key === "break|all" ? {
 	...e,
 	delay: 0,
 	length: 1e-6
@@ -4415,21 +4425,29 @@ var Ma = ([e, t, n]) => {
 	...e,
 	delay: t,
 	length: 1e-6
-} : e.key.startsWith("break|") ? {
+} : e.key.startsWith("break|") && e.kind === "segment" ? r ? {
+	...e,
+	...Pu(e, {
+		...r,
+		delay: r.delay ?? t,
+		length: r.length ?? n
+	}, i, a, o)
+} : {
 	...e,
 	delay: t + n,
-	length: n * vu
-} : null, bu = (e, t) => ({
+	length: n * Au,
+	ease: ju
+} : null, Iu = (e, t) => ({
 	...e,
 	marks: e.marks.map((e) => e.kind === "run" ? {
 		...e,
 		length: Math.max(e.xs.length - 1, 1) * t,
 		ease: "linear"
-	} : yu(e, e.row * t, 1) ?? {
+	} : Fu(e, e.row * t, 1) ?? {
 		...e,
 		delay: e.row * t
 	})
-}), xu = (e) => new Map((e?.marks ?? []).map((e) => [e.key, e])), Su = (e, t, n = !0) => {
+}), Lu = (e) => new Map((e?.marks ?? []).map((e) => [e.key, e])), Ru = (e, t, n = !0) => {
 	let r = e.get(t.key);
 	return t.kind === "text" && r?.kind === "text" ? {
 		...t,
@@ -4439,21 +4457,21 @@ var Ma = ([e, t, n]) => {
 		angle: r.angle,
 		late: n && !t.frame
 	} : t;
-}, Cu = (e, t, n) => {
-	let r = new Map([...xu(t)].filter(([, e]) => e.frame)), i = xu(n);
+}, zu = (e, t, n) => {
+	let r = new Map([...Lu(t)].filter(([, e]) => e.frame)), i = Lu(n);
 	return {
 		...e,
-		marks: e.marks.map((e) => Su(i, e.frame && r.get(e.key) || e))
+		marks: e.marks.map((e) => Ru(i, e.frame && r.get(e.key) || e))
 	};
-}, wu = (e, t, n = !0) => {
+}, Bu = (e, t, n = !0) => {
 	if (!e) return null;
-	let r = xu(t), i = (e) => e.kind === "text" && !e.frame && !e.opacity && !!r.get(e.key)?.opacity;
+	let r = Lu(t), i = (e) => e.kind === "text" && !e.frame && !e.opacity && !!r.get(e.key)?.opacity;
 	return {
 		...e,
-		marks: e.marks.map((e) => i(e) ? Su(r, e, n) : e)
+		marks: e.marks.map((e) => i(e) ? Ru(r, e, n) : e)
 	};
-}, Tu = (e, t) => {
-	let n = xu(e);
+}, Vu = (e, t) => {
+	let n = Lu(e);
 	return {
 		...t,
 		marks: t.marks.map((e) => ({
@@ -4461,32 +4479,44 @@ var Ma = ([e, t, n]) => {
 			opacity: n.get(e.key)?.opacity ?? 0
 		}))
 	};
-}, Eu = .35, Du = .12, Ou = (e) => e.kind === "segment" && e.class.includes("tablechart-line"), ku = (e) => e.kind === "segment" && !!e.arrow, Au = .15, ju = (e, t) => {
+}, Hu = .35, Uu = .12, Wu = .25, Gu = .15, Ku = .75, qu = .18, Ju = .65, Yu = (e) => e.kind === "segment" && e.class.includes("tablechart-line"), Xu = (e) => e.kind === "segment" && !!e.arrow, Zu = (e) => e.key.startsWith("reference|"), Qu = (e) => e.key.startsWith("reference-label|") || e.key.startsWith("reference-key|"), $u = (e) => Number(e.split("|")[1]) || 0, ed = (e, t) => {
+	let n = e.marks.find((e) => e.key === t);
+	return n?.kind === "box" ? n : void 0;
+}, td = (e, t, n = "ease-in-out") => {
 	if (!t.marks.some((e) => e.note)) return [e, t];
-	let n = t.marks.reduce((e, t) => t.note ? e : Math.max(e, (t.delay ?? 0) + (t.length ?? 1)), 1), r = (e) => {
-		if (!e.note) return e;
-		let r = e.data?.bar ? t.marks.find((t) => t.key === e.data?.bar) : void 0;
-		return r ? {
-			...e,
-			delay: (r.delay ?? 0) + (r.length ?? 1),
-			length: Au
-		} : ku(e) ? {
-			...e,
-			delay: n + Eu,
-			length: Du
+	let r = !!t.value?.across, i = t.marks.reduce((e, t) => t.note ? e : Math.max(e, (t.delay ?? 0) + (t.length ?? 1)), 1), a = Math.max(0, i - Wu), o = (o) => {
+		if (!o.note) return o;
+		let s = o.data?.bar ? ed(t, o.data.bar) : void 0;
+		return s && o.kind === "segment" ? {
+			...o,
+			...Pu(o, s, ed(e, s.key), r, n)
+		} : Zu(o) ? {
+			...o,
+			delay: a + $u(o.key) * Gu,
+			length: Ku,
+			ease: "ease-out"
+		} : Qu(o) ? {
+			...o,
+			delay: a + $u(o.key) * Gu + qu,
+			length: Ju,
+			ease: "ease-out"
+		} : Xu(o) ? {
+			...o,
+			delay: i + Hu,
+			length: Uu
 		} : {
-			...e,
-			delay: n,
-			length: Eu,
-			...Ou(e) ? {
+			...o,
+			delay: i,
+			length: Hu,
+			...Yu(o) ? {
 				draw: 1,
 				ease: "linear"
 			} : {}
 		};
-	}, i = {
+	}, s = {
 		...t,
-		marks: t.marks.map(r)
-	}, a = new Map(i.marks.filter((e) => e.note).map((e) => [e.key, e])), o = (e) => ({
+		marks: t.marks.map(o)
+	}, c = new Map(s.marks.filter((e) => e.note).map((e) => [e.key, e])), l = (e) => ({
 		...e,
 		opacity: 0,
 		...e.kind === "text" ? { late: !1 } : {},
@@ -4494,31 +4524,31 @@ var Ma = ([e, t, n]) => {
 			draw: 0,
 			opacity: 1
 		} : {}
-	}), s = e.marks.filter((e) => !a.has(e.key));
+	}), u = e.marks.filter((e) => !c.has(e.key));
 	return [{
 		...e,
-		marks: [...s, ...[...a.values()].map(o)]
-	}, i];
-}, Mu = .048, Nu = .096, Pu = (e) => e.kind === "run" ? e.bottoms ? "area" : "line" : e.kind === "point" ? "point" : e.kind === "text" && e.frame ? e.key.startsWith("name|") ? "name" : null : e.kind === "text" ? "number" : null, Fu = (e, t, n) => {
+		marks: [...u, ...[...c.values()].map(l)]
+	}, s];
+}, nd = .048, rd = .096, id = (e) => e.kind === "run" ? e.bottoms ? "area" : "line" : e.kind === "point" ? "point" : e.kind === "text" && e.frame ? e.key.startsWith("name|") ? "name" : null : e.kind === "text" ? "number" : null, ad = (e, t, n) => {
 	let r = t.marks.reduce((e, t) => Math.max(e, t.row + 1), 1), i = Math.max(r - 1, 1) * (n.stagger / n.duration), a = n.fade / n.duration, o = (e) => e * (n.stagger / n.duration), s = t.marks.map((e) => {
-		let t = Pu(e);
+		let t = id(e);
 		return t === "line" || t === "area" ? {
 			...e,
 			length: i,
 			ease: "linear"
 		} : t === "point" || t === "name" ? {
 			...e,
-			delay: o(e.row) + Mu,
+			delay: o(e.row) + nd,
 			length: a,
 			ease: "ease"
 		} : t === "number" ? {
 			...e,
-			delay: o(e.row) + Nu,
+			delay: o(e.row) + rd,
 			length: a,
 			ease: "ease"
 		} : e;
 	}), c = new Map(t.marks.map((e) => [e.key, e])), l = e.marks.map((e) => {
-		let t = c.get(e.key), n = t && Pu(t);
+		let t = c.get(e.key), n = t && id(t);
 		return !t || !n || n === "name" ? e : t.kind === "run" && n === "line" ? {
 			...t,
 			reveal: 0
@@ -4534,7 +4564,7 @@ var Ma = ([e, t, n]) => {
 		...t,
 		marks: s
 	}];
-}, Iu = "cubic-bezier(0.3, 0.3, 0.6, 1)", Lu = (e, t, n = 1) => {
+}, od = "cubic-bezier(0.3, 0.3, 0.6, 1)", sd = (e, t, n = 1) => {
 	if (!t || e + t < n - 1e-4) return {
 		start: e,
 		span: t,
@@ -4546,49 +4576,49 @@ var Ma = ([e, t, n]) => {
 		span: t + r,
 		easing: `cubic-bezier(0.33, ${i.toFixed(3)}, 0.67, 1)`
 	};
-}, Ru = (e, t) => {
+}, cd = (e, t) => {
 	let n = Number.parseFloat(e);
 	return Number.isFinite(n) ? e.trim().endsWith("ms") ? n : n * 1e3 : t;
-}, zu = (e) => {
-	let t = getComputedStyle(e), n = (e) => G(t, e), r = Number.parseFloat(n("--tablechart-animation-speed")) || 1, i = Number.parseFloat(n("--tablechart-animation-stagger")), a = Number.parseFloat(n("--tablechart-animation-waterfall-factor"));
+}, ld = (e) => {
+	let t = getComputedStyle(e), n = (e) => W(t, e), r = Number.parseFloat(n("--tablechart-animation-speed")) || 1, i = Number.parseFloat(n("--tablechart-animation-stagger")), a = Number.parseFloat(n("--tablechart-animation-waterfall-factor"));
 	return {
-		element: Ru(n("--tablechart-animation-element-duration"), 400) / r,
-		most: Ru(n("--tablechart-animation-max"), 2e3) / r,
-		least: Ru(n("--tablechart-animation-min"), 500) / r,
+		element: cd(n("--tablechart-animation-element-duration"), 400) / r,
+		most: cd(n("--tablechart-animation-max"), 2e3) / r,
+		least: cd(n("--tablechart-animation-min"), 500) / r,
 		ratio: Number.isFinite(i) ? i : .25,
 		waterfall: Number.isFinite(a) ? a : void 0,
 		speed: r,
 		ease: n("--tablechart-animation-ease") || "ease-in-out"
 	};
-}, Bu = (e, t) => {
+}, ud = (e, t) => {
 	let { element: n, most: r, least: i, ratio: a } = e, o = Math.max(t - 1, 0), s = Math.min(Math.max(n, i / (1 + o * a)), r);
 	return {
 		duration: s,
 		stagger: o ? Math.min(a * s, Math.max(0, (r - s) / o)) : 0
 	};
-}, Vu = (e) => {
+}, dd = (e) => {
 	let { element: t, most: n, speed: r } = e, i = Math.min(t, n / 4, 600 / r);
 	return {
 		duration: Math.min(t * 1.6, n - i),
 		stagger: 0
 	};
-}, Hu = (e, t) => {
-	let { duration: n } = Vu(e), r = Math.max(n, e.least);
+}, fd = (e, t) => {
+	let { duration: n } = dd(e), r = Math.max(n, e.least);
 	return {
 		duration: r,
 		stagger: r / Math.max(t - 1, 1),
-		fade: Wu(e, e.element)
+		fade: md(e, e.element)
 	};
-}, Uu = (e, t) => {
-	let { element: n } = e, r = Hu(e, t).duration;
+}, pd = (e, t) => {
+	let { element: n } = e, r = fd(e, t).duration;
 	return {
 		duration: n,
 		stagger: Math.min(n, r / Math.max(t, 1)),
-		fade: Wu(e, n)
+		fade: md(e, n)
 	};
-}, Wu = (e, t) => Math.min(t, e.most / 4, 600 / e.speed), Gu = 2 * Math.PI, Ku = .5, qu = (e) => Number(e.key.split("|")[1]), Ju = (e, t) => {
-	let n = e.marks.filter((e) => e.kind === "arc" && e.key.startsWith("slice|")), { duration: r, stagger: i } = Bu(t, n.length), a = r + i * Math.max(n.length - 1, 0), o = new Map(n.flatMap((e) => e.kind === "arc" ? [[qu(e), Lu(e.start / Gu, e.span / Gu)]] : [])), s = t.element * Ku / a, c = e.marks.map((e) => {
-		let t = o.get(qu(e));
+}, md = (e, t) => Math.min(t, e.most / 4, 600 / e.speed), hd = 2 * Math.PI, gd = .5, _d = (e) => Number(e.key.split("|")[1]), vd = (e, t) => {
+	let n = e.marks.filter((e) => e.kind === "arc" && e.key.startsWith("slice|")), { duration: r, stagger: i } = ud(t, n.length), a = r + i * Math.max(n.length - 1, 0), o = new Map(n.flatMap((e) => e.kind === "arc" ? [[_d(e), sd(e.start / hd, e.span / hd)]] : [])), s = t.element * gd / a, c = e.marks.map((e) => {
+		let t = o.get(_d(e));
 		return e.kind === "arc" && t ? {
 			...e,
 			delay: t.start,
@@ -4611,55 +4641,61 @@ var Ma = ([e, t, n]) => {
 		duration: a,
 		ease: "linear"
 	}];
-}, Yu = 2.4, Xu = .6, Zu = 1 / 3, Qu = .5, $u = (e, t, n) => {
+}, yd = 2.4, bd = .6, xd = 1 / 3, Sd = .5, Cd = (e, t, n) => {
 	if (n) {
-		let n = Math.min(t.element, t.most / 4, 600 / t.speed), r = Math.min(Xu * e * t.element, t.most - n);
+		let n = Math.min(t.element, t.most / 4, 600 / t.speed), r = Math.min(bd * e * t.element, t.most - n);
 		return {
 			start: (t) => t / e,
 			span: 1 / e,
 			total: r
 		};
 	}
-	let r = t.ratio * (t.waterfall ?? Yu), i = 1 + Math.max(e - 1, 0) * r, a = Math.min(Math.max(t.element, t.least / i), t.most / i), o = a * r, s = a * i;
+	let r = t.ratio * (t.waterfall ?? yd), i = 1 + Math.max(e - 1, 0) * r, a = Math.min(Math.max(t.element, t.least / i), t.most / i), o = a * r, s = a * i;
 	return {
 		start: (e) => e * o / s,
 		span: a / s,
 		total: s
 	};
-}, ed = (e, t, n) => {
-	let r = e.marks.reduce((e, t) => t.key.startsWith("bar|") ? Math.max(e, t.row + 1) : e, 1), { start: i, span: a, total: o } = $u(r, t, n), s = Math.min(t.element * .5, o) / o, c = e.marks.map((e) => {
-		if (e.key.startsWith("bar|") || e.key.startsWith("border|")) {
-			let o = e.row === r - 1;
-			return {
-				...e,
-				delay: i(e.row),
-				length: a,
-				ease: n ? o ? Iu : "linear" : t.ease
-			};
-		}
-		return yu(e, i(e.row), a) || (e.key.startsWith("connector|") ? {
-			...e,
-			delay: i(e.row),
-			length: a * Zu,
+}, wd = (e, t) => {
+	let n = e?.marks.find((e) => e.key === t);
+	return n?.kind === "box" ? n : void 0;
+}, Td = (e, t, n, r) => {
+	let i = e.marks.reduce((e, t) => t.key.startsWith("bar|") ? Math.max(e, t.row + 1) : e, 1), { start: a, span: o, total: s } = Cd(i, t, n), c = Math.min(t.element * .5, s) / s, l = !!e.value?.across, u = (e) => n ? e === i - 1 ? od : "linear" : t.ease, d = e.marks.map((t) => {
+		if (t.key.startsWith("bar|") || t.key.startsWith("border|")) return {
+			...t,
+			delay: a(t.row),
+			length: o,
+			ease: u(t.row)
+		};
+		let n = t.data?.bar ? wd(e, t.data.bar) : void 0, i = u(n?.row ?? t.row);
+		return Fu(t, a(t.row), o, n && {
+			...n,
+			delay: a(n.row),
+			length: o,
+			ease: i
+		}, n && wd(r, n.key), l, i) || (t.key.startsWith("connector|") ? {
+			...t,
+			delay: a(t.row),
+			length: o * xd,
 			ease: "linear"
-		} : e.key.startsWith("value|") ? {
-			...e,
-			delay: i(e.row) + a * Qu,
-			length: s
-		} : e.key.startsWith("name") ? {
-			...e,
-			delay: i(e.row),
-			length: s
-		} : e);
+		} : t.key.startsWith("value|") ? {
+			...t,
+			delay: a(t.row) + o * Sd,
+			length: c
+		} : t.key.startsWith("name") ? {
+			...t,
+			delay: a(t.row),
+			length: c
+		} : t);
 	});
 	return [{
 		...e,
-		marks: c
+		marks: d
 	}, {
-		duration: o,
+		duration: s,
 		ease: "linear"
 	}];
-}, td = .25, nd = (e) => {
+}, Ed = .25, Dd = (e) => {
 	let t = /* @__PURE__ */ new Map(), n = e.value;
 	if (!n) return t;
 	for (let r of e.marks) {
@@ -4668,11 +4704,11 @@ var Ma = ([e, t, n]) => {
 		t.set(`${e}|${i}`, [o, s]);
 	}
 	return t;
-}, rd = (e, t) => {
+}, Od = (e, t) => {
 	let n = [...e].filter(([e]) => e.endsWith(`|${t}`)).map(([, e]) => e);
 	return n.length ? [Math.min(...n.map(([e]) => e)), Math.max(...n.map(([, e]) => e))] : null;
-}, id = (e, t, n) => {
-	let r = nd(e), i = Math.max(0, ...[...r.values()].map(([, e]) => e));
+}, kd = (e, t, n) => {
+	let r = Dd(e), i = Math.max(0, ...[...r.values()].map(([, e]) => e));
 	if (!i) return null;
 	let a = ([e, t]) => ({
 		delay: e / i,
@@ -4687,16 +4723,16 @@ var Ma = ([e, t, n]) => {
 		if (t === "value" && s) return {
 			...e,
 			delay: s[1] / i,
-			length: td
+			length: Ed
 		};
-		let c = rd(r, e.row);
+		let c = Od(r, e.row);
 		if (t === "total" && c) return {
 			...e,
 			delay: c[1] / i,
-			length: td
+			length: Ed
 		};
 		if (c) {
-			let { delay: t, length: n } = a(c), r = yu(e, t, n);
+			let { delay: t, length: n } = a(c), r = Fu(e, t, n);
 			if (r) return r;
 		}
 		return e.kind === "run" ? {
@@ -4709,56 +4745,56 @@ var Ma = ([e, t, n]) => {
 		...e,
 		marks: o
 	}, {
-		duration: Hu(t, n).duration,
+		duration: fd(t, n).duration,
 		ease: "linear"
 	}];
-}, ad = "http://www.w3.org/2000/svg", od = {
+}, Ad = "http://www.w3.org/2000/svg", jd = {
 	dashed: "4 2.5",
 	dotted: "0 3",
 	"dash-dot": "4 4 0 4"
-}, sd = (e, t = 3) => {
+}, Md = (e, t = 3) => {
 	let n = `class="tablechart-sample-point"${e.open ? " data-open" : ""}`, [r, i, a] = [
 		t * 1.2,
 		t * .88,
 		t * 1.3
 	];
 	return e.shape === "none" ? "" : e.shape === "square" ? `<rect ${n} x="${18 - i}" y="${6 - i}" width="${2 * i}" height="${2 * i}"/>` : e.shape === "diamond" ? `<path ${n} d="M18,${6 - r}L${18 + r},6L18,${6 + r}L${18 - r},6Z"/>` : e.shape === "triangle" ? `<path ${n} d="M18,${6 - a * .75}L${18 + a * .87},${6 + a * .75}L${18 - a * .87},${6 + a * .75}Z"/>` : `<circle ${n} cx="18" cy="6" r="${t}"/>`;
-}, cd = (e) => {
-	let t = document.createElementNS(ad, "svg"), n = e.line === "none";
+}, Nd = (e) => {
+	let t = document.createElementNS(Ad, "svg"), n = e.line === "none";
 	t.setAttribute("class", "tablechart-sample"), t.setAttribute("viewBox", n ? "12 0 12 12" : "0 0 36 12"), t.setAttribute("aria-hidden", "true"), t.toggleAttribute("data-alone", n);
-	let r = e.line && od[e.line] ? ` stroke-dasharray="${od[e.line]}"${e.line === "dash-dot" ? " stroke-dashoffset=\"2\"" : ""}` : "";
-	return t.innerHTML = n ? sd(e, 4.2) : `<path class="tablechart-sample-line" d="M0 6H36"${r}/>${sd(e)}`, t;
-}, ld = ({ names: e, samples: t, toggles: n, press: r, keys: i, keyAttribute: a }) => {
+	let r = e.line && jd[e.line] ? ` stroke-dasharray="${jd[e.line]}"${e.line === "dash-dot" ? " stroke-dashoffset=\"2\"" : ""}` : "";
+	return t.innerHTML = n ? Md(e, 4.2) : `<path class="tablechart-sample-line" d="M0 6H36"${r}/>${Md(e)}`, t;
+}, Pd = ({ names: e, samples: t, toggles: n, press: r, keys: i, keyAttribute: a }) => {
 	let o = document.createElement("div");
 	return o.className = "tablechart-legend", n || (o.setAttribute("aria-hidden", "true"), o.inert = !0), e.forEach((e, s) => {
 		let c = document.createElement(n ? "button" : "span"), l = t[s] ?? "box";
-		c.dataset.series = String(s + 1), c.style.cssText = Tr(s), c.toggleAttribute("data-box", l === "box"), l !== "box" && c.append(cd(l));
+		c.dataset.series = String(s + 1), c.style.cssText = Er(s), c.toggleAttribute("data-box", l === "box"), l !== "box" && c.append(Nd(l));
 		let u = document.createElement("span");
 		u.textContent = e;
 		let d = i?.[s];
 		d && a && u.setAttribute(a, d), c.append(u), c instanceof HTMLButtonElement && (c.type = "button", c.setAttribute("aria-pressed", "true"), c.addEventListener("click", () => r(s))), o.append(c);
 	}), o;
-}, ud = (e, t) => {
+}, Fd = (e, t) => {
 	for (let [n, r] of Array.from(e.children).entries()) {
 		let e = r.querySelector(":scope > span");
 		e && t[n] !== void 0 && e.textContent !== t[n] && (e.textContent = t[n]);
 	}
-}, dd = (e, t) => {
+}, Id = (e, t) => {
 	let n = Array.from(e.children), r = n.filter((e) => e instanceof HTMLButtonElement).length - t.size === 1;
 	n.forEach((e, n) => {
 		e instanceof HTMLButtonElement && (e.setAttribute("aria-pressed", String(!t.has(n))), e.toggleAttribute("disabled", r && !t.has(n)));
 	});
-}, fd = /* @__PURE__ */ new Map(), pd = null, md = (e) => {
+}, Ld = /* @__PURE__ */ new Map(), Rd = null, zd = (e) => {
 	requestAnimationFrame(() => requestAnimationFrame(e));
-}, hd = (e, t) => {
+}, Bd = (e, t) => {
 	let n = !1, r = () => {
-		n || (n = !0, md(() => {
+		n || (n = !0, zd(() => {
 			n = !1, e.isConnected && t();
 		}));
 	};
-	fd.set(e, r), pd || (pd = new MutationObserver(() => {
-		for (let e of fd.values()) e();
-	}), pd.observe(document.documentElement, {
+	Ld.set(e, r), Rd || (Rd = new MutationObserver(() => {
+		for (let e of Ld.values()) e();
+	}), Rd.observe(document.documentElement, {
 		attributes: !0,
 		attributeFilter: ["lang"]
 	}));
@@ -4769,30 +4805,30 @@ var Ma = ([e, t, n]) => {
 		subtree: !0
 	});
 	return () => {
-		a.disconnect(), fd.delete(e), !fd.size && pd && (pd.disconnect(), pd = null);
+		a.disconnect(), Ld.delete(e), !Ld.size && Rd && (Rd.disconnect(), Rd = null);
 	};
-}, gd = (e, t, n, r, i) => {
-	let a = n.lines === "line" ? t.series : t.series.filter((e) => e.chart === "line"), o = Zt(e, i) === "step" || r.mode === "set" && !r.keys.length && !t.pinned?.includes(!0);
+}, Vd = (e, t, n, r, i) => {
+	let a = n.lines === "line" ? t.series : t.series.filter((e) => e.chart === "line"), o = $t(e, i) === "step" || r.mode === "set" && !r.keys.length && !t.pinned?.includes(!0);
 	return n.sample ? t.series.map((e, t) => n.sample?.(t) ?? "box") : t.series.map((e) => a.includes(e) ? {
 		...To(a, a.indexOf(e)),
 		...o ? { shape: "none" } : {},
 		line: e.line
 	} : "box");
-}, _d = (e, t, n, r, i, a) => {
+}, Hd = (e, t, n, r, i, a) => {
 	let o = a.legend === "toggle" ? "toggle" : a.legend ? "" : null, s = e.getAttribute("data-chart-legend") ?? o;
 	if (t.series.length < 2 || s === "false" || n.kinds || n.legend === !1 || n.lines && s === null && !r) return null;
-	let c = gd(e, t, n, i, a), l = (e.getAttribute("data-chart-legend-place") ?? a.legendPlace)?.trim();
+	let c = Vd(e, t, n, i, a), l = (e.getAttribute("data-chart-legend-place") ?? a.legendPlace)?.trim();
 	return {
 		toggles: s === "toggle",
 		samples: c,
 		place: l === "top" || l === "inside" ? l : "below"
 	};
-}, vd = [
+}, Ud = [
 	null,
 	"dashed",
 	"dotted",
 	"dash-dot"
-], yd = (e, t, n = null) => {
+], Wd = (e, t, n = null) => {
 	let r = e.closest("[data-chart-lines]")?.getAttribute("data-chart-lines"), i = n ?? [];
 	try {
 		r && (i = JSON.parse(r));
@@ -4802,7 +4838,7 @@ var Ma = ([e, t, n]) => {
 	return t.map((e, t) => {
 		if (!i.length) return {
 			...e,
-			line: e.line ?? vd[Math.floor(t / 6) % vd.length]
+			line: e.line ?? Ud[Math.floor(t / 6) % Ud.length]
 		};
 		let n = i[t % i.length], r = n.marker || n.open !== void 0 ? [n.marker, n.open ? "open" : "filled"].filter(Boolean).join(" ") : null, a = e.line === null && n.line !== "solid" ? n.line ?? null : e.line;
 		return {
@@ -4811,17 +4847,17 @@ var Ma = ([e, t, n]) => {
 			line: a
 		};
 	});
-}, bd = (e, t, n) => {
+}, Gd = (e, t, n) => {
 	let r = e.series.flatMap((e, t) => e.chart === "line" ? [t] : []);
 	if (!r.length || t.lines) return /* @__PURE__ */ new Set();
 	let i = t.mixes ? r.length === e.series.length ? "Every series has data-chart=\"line\", so the chart is a line chart: set data-chart=\"line\" on the figure." : null : `A ${n} chart cannot draw a series as a line.`;
 	return i && console.warn(`[Tablechart] ${i}`), i ? /* @__PURE__ */ new Set() : new Set(r);
-}, xd = (e, t, n, r, i) => {
+}, Kd = (e, t, n, r, i) => {
 	if (n.lines) return {
 		...t,
-		series: yd(e, t.series, i.lines)
+		series: Wd(e, t.series, i.lines)
 	};
-	let a = yd(e, t.series.filter((e, t) => r.has(t)), i.lines), o = 0, s = t.series.map((e, t) => r.has(t) ? a[o++] : {
+	let a = Wd(e, t.series.filter((e, t) => r.has(t)), i.lines), o = 0, s = t.series.map((e, t) => r.has(t) ? a[o++] : {
 		...e,
 		chart: null
 	});
@@ -4829,17 +4865,17 @@ var Ma = ([e, t, n]) => {
 		...t,
 		series: s
 	};
-}, Sd = [
+}, qd = [
 	"top left",
 	"top right",
 	"bottom left",
 	"bottom right"
-], Cd = ([e, t, n, r], i) => [
+], Jd = ([e, t, n, r], i) => [
 	e - i,
 	t - i,
 	n + 2 * i,
 	r + 2 * i
-], wd = (e, t, [n, r, i, a]) => e >= n && e <= n + i && t >= r && t <= r + a, Td = (e, t, n) => {
+], Yd = (e, t, [n, r, i, a]) => e >= n && e <= n + i && t >= r && t <= r + a, Xd = (e, t, n) => {
 	let [r, i, a, o] = t;
 	return [...Array.from({ length: 13 }, (e, t) => r + t / 12 * a), ...e.xs.filter((e) => e >= r && e <= r + a)].some((t) => {
 		if (t < e.xs[0] || t > e.xs[e.xs.length - 1]) return !1;
@@ -4851,32 +4887,32 @@ var Ma = ([e, t, n]) => {
 		}, t);
 		return Math.max(r, a) >= i && Math.min(r, a) <= i + o;
 	});
-}, Ed = (e, t, n) => {
+}, Zd = (e, t, n) => {
 	if (!e.opacity) return !1;
-	if (e.kind === "box") return pr([
+	if (e.kind === "box") return hr([
 		e.x,
 		e.y,
 		e.width,
 		e.height
 	], t);
-	if (e.kind === "point") return pr([
+	if (e.kind === "point") return hr([
 		e.x - e.size - 1,
 		e.y - e.size - 1,
 		2 * e.size + 2,
 		2 * e.size + 2
 	], t);
-	if (e.kind === "run") return Td(e, t, 2);
+	if (e.kind === "run") return Xd(e, t, 2);
 	if (e.kind === "text") {
 		let [r, i] = n(e);
-		return pr([
+		return hr([
 			e.x - r / 2,
 			e.y - i / 2,
 			r,
 			i
 		], t);
 	}
-	return e.kind === "segment" && !e.span && Array.from({ length: 9 }, (e, t) => t / 8).some((n) => wd(e.x1 + (e.x2 - e.x1) * n, e.y1 + (e.y2 - e.y1) * n, t));
-}, Dd = (e, t, n, r, i) => {
+	return e.kind === "segment" && !e.span && Array.from({ length: 9 }, (e, t) => t / 8).some((n) => Yd(e.x1 + (e.x2 - e.x1) * n, e.y1 + (e.y2 - e.y1) * n, t));
+}, Qd = (e, t, n, r, i) => {
 	let a = e.plot;
 	if (!a) return null;
 	let [o, s] = t, c = {
@@ -4893,9 +4929,9 @@ var Ma = ([e, t, n]) => {
 			l[r],
 			o,
 			s
-		], f = Cd(d, n / 2);
-		if (e.marks.some((e) => Ed(e, f, i))) continue;
-		let [p, m, h, g] = Cd(d, n), [_, v] = [Math.max(p, a.left), Math.max(m, 0)], [y, b] = [Math.min(p + h, a.right), Math.min(m + g, a.bottom)];
+		], f = Jd(d, n / 2);
+		if (e.marks.some((e) => Zd(e, f, i))) continue;
+		let [p, m, h, g] = Jd(d, n), [_, v] = [Math.max(p, a.left), Math.max(m, 0)], [y, b] = [Math.min(p + h, a.right), Math.min(m + g, a.bottom)];
 		return {
 			corner: t,
 			box: d,
@@ -4908,7 +4944,7 @@ var Ma = ([e, t, n]) => {
 		};
 	}
 	return null;
-}, Od = (e, t) => {
+}, $d = (e, t) => {
 	let [n, r, i, a] = t.free, o = t.corner.endsWith("left"), s = t.corner.startsWith("top"), c = e.marks.map((e) => {
 		if (e.kind !== "segment" || !e.span) return e;
 		let t = e.y1 === e.y2;
@@ -4930,14 +4966,14 @@ var Ma = ([e, t, n]) => {
 		...e,
 		marks: c
 	};
-}, kd = (e, t, n) => {
-	let r = null, i = (e) => [U(e.text, n, e.class) * (e.fit ?? 1), H(n, e.class)], a = (n, a) => {
+}, ef = (e, t, n) => {
+	let r = null, i = (e) => [H(e.text, n, e.class) * (e.fit ?? 1), V(n, e.class)], a = (n, a) => {
 		t.dataset.place = "inside", e.append(t);
-		let o = r ? [r.corner, ...Sd.filter((e) => e !== r?.corner)] : Sd;
-		r = Dd(n, ot(t), a, o, i);
+		let o = r ? [r.corner, ...qd.filter((e) => e !== r?.corner)] : qd;
+		r = Qd(n, ct(t), a, o, i);
 	};
-	return (n, i, o) => (i && a(n, o.legendInset), r ? (t.dataset.corner = r.corner, t.style.left = `${r.box[0]}px`, t.style.top = `${r.box[1]}px`, Od(n, r)) : (delete t.dataset.place, e.after(t), n));
-}, Ad = (e) => {
+	return (n, i, o) => (i && a(n, o.legendInset), r ? (t.dataset.corner = r.corner, t.style.left = `${r.box[0]}px`, t.style.top = `${r.box[1]}px`, $d(n, r)) : (delete t.dataset.place, e.after(t), n));
+}, tf = (e) => {
 	let t = e.trim();
 	if (!t) return [];
 	if (!t.startsWith("[")) return [t];
@@ -4946,109 +4982,103 @@ var Ma = ([e, t, n]) => {
 		if (Array.isArray(e)) return e.map((e) => String(e).trim());
 	} catch {}
 	return [t];
-}, jd = (e, t) => {
+}, nf = (e, t) => {
 	let n = t.findIndex(({ name: t }) => t === e);
 	if (n >= 0) return n;
 	let r = t.findIndex(({ key: t }) => t === e);
 	if (r >= 0) return r;
 	let i = /^\d+$/.test(e) ? Number(e) : 0;
 	return i >= 1 && i <= t.length ? i - 1 : -1;
-}, Md = (e) => {
-	let t = d(e)?.tBodies[0]?.rows[0];
-	if (!t) return 1;
-	let n = v(e).length, r = 0;
-	for (let e = t.firstElementChild; e; e = e.nextElementSibling) e.tagName === "TD" && r++;
-	return Math.max(1, r - n);
-}, Nd = (e, t, n) => {
-	let r = n ?? w(e, Md(e), t.langattribute).filter((e) => !e.group), i = e.getAttribute("data-chart-highlight");
+}, rf = (e, t, n) => {
+	let r = n ?? D(e, x(e), t.langattribute).filter((e) => !e.group), i = e.getAttribute("data-chart-highlight");
 	if (i === null) return new Set(r.flatMap((e, t) => e.focus ? [t] : []));
-	let a = Ad(i), o = a.filter((e) => jd(e, r) < 0);
-	return o.length && console.warn(`[tablechart] data-chart-highlight: there is no series "${o.join("\", \"")}".`, e), new Set(a.map((e) => jd(e, r)).filter((e) => e >= 0));
-}, Pd = (e, t, n) => [...e].some((e) => !t.has(e)) ? new Set(Array.from({ length: n }, (e, t) => t).filter((t) => !e.has(t))) : /* @__PURE__ */ new Set(), Fd = (e) => `--_muted-${e + 1}`, Id = (e, t, n) => {
-	for (let r = 0; r < n; r++) t.has(r) ? e.style.setProperty(Fd(r), "1") : e.style.removeProperty(Fd(r));
-}, Ld = (e, t) => e.style.getPropertyValue(Fd(t)) === "1", Rd = (e, t) => {
+	let a = tf(i), o = a.filter((e) => nf(e, r) < 0);
+	return o.length && console.warn(`[tablechart] data-chart-highlight: there is no series "${o.join("\", \"")}".`, e), new Set(a.map((e) => nf(e, r)).filter((e) => e >= 0));
+}, af = (e, t, n) => [...e].some((e) => !t.has(e)) ? new Set(Array.from({ length: n }, (e, t) => t).filter((t) => !e.has(t))) : /* @__PURE__ */ new Set(), of = (e) => `--_muted-${e + 1}`, sf = (e, t, n) => {
+	for (let r = 0; r < n; r++) t.has(r) ? e.style.setProperty(of(r), "1") : e.style.removeProperty(of(r));
+}, cf = (e, t) => e.style.getPropertyValue(of(t)) === "1", lf = (e, t) => {
 	let n = e.series.flatMap((e, t) => e.axis === "right" ? [t] : []);
 	return n.length ? !t.twoAxes || n.length === e.series.length ? (console.warn("[Tablechart] data-axis=\"right\" works on a column, line or area chart with series on both sides."), /* @__PURE__ */ new Set()) : new Set(n) : /* @__PURE__ */ new Set();
-}, zd = (e, t, n = !1) => {
+}, uf = (e, t, n = !1) => {
 	let r = e.getAttribute("data-chart-axis") ?? (t.axis === !0 || n && !t.axis ? "" : t.axis || null);
 	return r === null || r === "false" ? null : r === "right" ? "right" : "left";
-}, Bd = (e) => {
-	let t = G(e, "--tablechart-value-align");
+}, df = (e) => {
+	let t = W(e, "--tablechart-value-align");
 	return t === "start" || t === "center" || t === "end" ? t : void 0;
-}, Vd = (e, t) => {
+}, ff = (e, t) => {
 	let n = e.dataset.chartLabels;
 	return n === "inside" || n === "outside" ? n : t.labels === "inside" ? "inside" : void 0;
-}, Hd = (e, t) => {
+}, pf = (e, t) => {
 	let n = e.getAttribute("data-chart-tooltip");
 	return n === null ? t.tooltip : n === "false" ? !1 : n === "auto" || n === "crosshair" ? n : !0;
-}, Ud = !1, Wd = (e) => {
-	Ud = e;
-}, Gd = () => Ud || matchMedia("print").matches || matchMedia("(prefers-reduced-motion: reduce)").matches, Kd = "entranceshown", qd = (e) => e.dataset.entrance === "pending" && (getComputedStyle(e).opacity === "0" || e.getAnimations().length > 0), Jd = (e) => {
+}, mf = !1, hf = (e) => {
+	mf = e;
+}, gf = () => mf || matchMedia("print").matches || matchMedia("(prefers-reduced-motion: reduce)").matches, _f = "entranceshown", vf = (e) => e.dataset.entrance === "pending" && (getComputedStyle(e).opacity === "0" || e.getAnimations().length > 0), yf = (e) => {
 	let t = [];
-	for (let n = e; n && n !== document.body; n = n.parentElement) qd(n) && t.push(n);
+	for (let n = e; n && n !== document.body; n = n.parentElement) vf(n) && t.push(n);
 	return t;
-}, Yd = (e) => new Promise((t) => {
+}, bf = (e) => new Promise((t) => {
 	let n = () => {
-		if (!e.some(qd)) {
-			for (let t of e) t.removeEventListener(Kd, n);
+		if (!e.some(vf)) {
+			for (let t of e) t.removeEventListener(_f, n);
 			r.disconnect(), t();
 		}
 	}, r = new MutationObserver(() => requestAnimationFrame(n));
-	for (let t of e) t.addEventListener(Kd, n), r.observe(t, { attributes: !0 });
-}), Xd = 300, Zd = /* @__PURE__ */ new Map(), Qd = /* @__PURE__ */ new Map(), $d = /* @__PURE__ */ new WeakMap(), ef = /* @__PURE__ */ new WeakMap(), tf = (e) => new Promise((t) => setTimeout(t, e)), nf = (e) => {
-	let t = G(e, "--tablechart-animation-sequence-delay"), n = Number(t);
+	for (let t of e) t.addEventListener(_f, n), r.observe(t, { attributes: !0 });
+}), xf = 300, Sf = /* @__PURE__ */ new Map(), Cf = /* @__PURE__ */ new Map(), wf = /* @__PURE__ */ new WeakMap(), Tf = /* @__PURE__ */ new WeakMap(), Ef = (e) => new Promise((t) => setTimeout(t, e)), Df = (e) => {
+	let t = W(e, "--tablechart-animation-sequence-delay"), n = Number(t);
 	return t !== "" && Number.isFinite(n) ? Math.max(n, 0) : null;
-}, rf = (e, t) => {
-	let n = nf(e);
-	if (n !== null) return n * (ef.get(t) ?? 0);
-	let r = getComputedStyle(e), i = G(r, "--tablechart-animation-sequence-delay"), a = Number.parseFloat(G(r, "--tablechart-animation-speed")) || 1;
-	return Ru(i, Xd) / a;
-}, af = (e, t) => e.figure.compareDocumentPosition(t.figure) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1, of = async (e) => {
-	let t = Qd.get(e) ?? [];
+}, Of = (e, t) => {
+	let n = Df(e);
+	if (n !== null) return n * (Tf.get(t) ?? 0);
+	let r = getComputedStyle(e), i = W(r, "--tablechart-animation-sequence-delay"), a = Number.parseFloat(W(r, "--tablechart-animation-speed")) || 1;
+	return cd(i, xf) / a;
+}, kf = (e, t) => e.figure.compareDocumentPosition(t.figure) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1, Af = async (e) => {
+	let t = Cf.get(e) ?? [];
 	for (; t.length;) {
-		let n = t.shift(), r = $d.get(e), i = performance.now(), a = r ? Math.max(i, r.at + rf(e, r.figure)) : i;
-		ef.delete(n.figure), $d.set(e, {
+		let n = t.shift(), r = wf.get(e), i = performance.now(), a = r ? Math.max(i, r.at + Of(e, r.figure)) : i;
+		Tf.delete(n.figure), wf.set(e, {
 			figure: n.figure,
 			at: a
-		}), n.resolve(a - i), t.length && nf(e) && (await tf(a - i), await new Promise(requestAnimationFrame));
+		}), n.resolve(a - i), t.length && Df(e) && (await Ef(a - i), await new Promise(requestAnimationFrame));
 	}
-	Qd.delete(e);
-}, sf = (e) => {
-	let t = (Zd.get(e) ?? []).sort(af);
-	Zd.delete(e);
-	let n = Qd.get(e);
-	n ? n.push(...t) : (Qd.set(e, t), of(e));
-}, cf = (e) => e.parentElement?.closest("[data-chart-sequence]") ?? null, lf = (e, t) => {
-	ef.set(e, t);
-}, uf = (e) => {
-	let t = cf(e);
+	Cf.delete(e);
+}, jf = (e) => {
+	let t = (Sf.get(e) ?? []).sort(kf);
+	Sf.delete(e);
+	let n = Cf.get(e);
+	n ? n.push(...t) : (Cf.set(e, t), Af(e));
+}, Mf = (e) => e.parentElement?.closest("[data-chart-sequence]") ?? null, Nf = (e, t) => {
+	Tf.set(e, t);
+}, Pf = (e) => {
+	let t = Mf(e);
 	return t ? new Promise((n) => {
-		let r = Zd.get(t);
+		let r = Sf.get(t);
 		r ? r.push({
 			figure: e,
 			resolve: n
-		}) : (Zd.set(t, [{
+		}) : (Sf.set(t, [{
 			figure: e,
 			resolve: n
-		}]), requestAnimationFrame(() => sf(t)));
+		}]), requestAnimationFrame(() => jf(t)));
 	}) : Promise.resolve(0);
-}, df = (e, t) => {
+}, Ff = (e, t) => {
 	let n = e instanceof HTMLElement ? Number.parseFloat(e.dataset.entranceAt ?? "") : NaN, r = Number.isFinite(n) ? n : t.entrance;
 	return Math.min(Math.max(r, 0), 1);
-}, ff = (e) => new Promise((t) => setTimeout(t, e)), pf = (e) => {
+}, If = (e) => new Promise((t) => setTimeout(t, e)), Lf = (e) => {
 	let t = e.getAnimations().filter((e) => e instanceof CSSAnimation && e.animationName !== "tablechart-sequence-fallback");
 	for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) t.push(...n.getAnimations());
 	return t;
-}, mf = (e, t) => pf(e).reduce((e, n) => {
+}, Rf = (e, t) => Lf(e).reduce((e, n) => {
 	let r = n.effect?.getComputedTiming(), i = Number(r?.activeDuration ?? 0);
 	if (!r || !Number.isFinite(i)) return e;
-	let a = df(n.effect.target, t);
+	let a = Ff(n.effect.target, t);
 	return Math.max(e, Number(r.delay ?? 0) + i * a - Number(n.currentTime ?? 0));
-}, 0), hf = (e) => {
-	let t = !e.classList.contains("is-shown") && cf(e) ? e.parentElement : e;
+}, 0), zf = (e) => {
+	let t = !e.classList.contains("is-shown") && Mf(e) ? e.parentElement : e;
 	for (let e = t; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).opacity === "0" && !e.getAnimations().length) return e;
 	return null;
-}, gf = (e) => new Promise((t) => {
+}, Bf = (e) => new Promise((t) => {
 	let n = ["animationstart", "transitionrun"], r = () => {
 		for (let e of n) document.removeEventListener(e, i, !0);
 		a.disconnect(), t();
@@ -5062,26 +5092,26 @@ var Ma = ([e, t, n]) => {
 		attributes: !0,
 		attributeFilter: ["class", "style"]
 	});
-}), _f = async (e, t) => {
-	let n = hf(e);
-	n && await gf(n), await new Promise(requestAnimationFrame);
-	let r = mf(e, t);
-	r > 0 && await ff(r);
-}, vf = async (e, t) => {
-	if (Gd()) return;
-	let n = Jd(e);
-	n.length ? await Yd(n) : await _f(e, t);
-	let r = await uf(e);
-	r > 0 && await ff(r);
-}, yf = [
+}), Vf = async (e, t) => {
+	let n = zf(e);
+	n && await Bf(n), await new Promise(requestAnimationFrame);
+	let r = Rf(e, t);
+	r > 0 && await If(r);
+}, Hf = async (e, t) => {
+	if (gf()) return;
+	let n = yf(e);
+	n.length ? await bf(n) : await Vf(e, t);
+	let r = await Pf(e);
+	r > 0 && await If(r);
+}, Uf = [
 	255,
 	255,
 	255
-], bf = [
+], Wf = [
 	0,
 	0,
 	0
-], xf = (e, t, n, r) => {
+], Gf = (e, t, n, r) => {
 	let i = {
 		colour: e[0],
 		fits: t.map(() => !1),
@@ -5096,68 +5126,68 @@ var Ma = ([e, t, n]) => {
 		});
 	}
 	return i;
-}, Sf = (e, t) => {
-	let n = Z(t, yf, e);
-	return t === Na && n >= 4.5 || n > Z(t, bf, e) ? yf : bf;
-}, Cf = (e, t) => !(e.getAttribute("data-autocontrast") ?? "").split(" ").includes(t), wf = (e) => {
+}, Kf = (e, t) => {
+	let n = Z(t, Uf, e);
+	return t === Pa && n >= 4.5 || n > Z(t, Wf, e) ? Uf : Wf;
+}, qf = (e, t) => !(e.getAttribute("data-autocontrast") ?? "").split(" ").includes(t), Jf = (e) => {
 	let t = [], n = null;
 	for (let r = e; r && !n; r = r.parentElement) {
-		let { background: e, backgroundColor: i } = r.dataset, a = va(i || (e && CSS.supports("color", e) ? e : "") || getComputedStyle(r).backgroundColor);
+		let { background: e, backgroundColor: i } = r.dataset, a = ya(i || (e && CSS.supports("color", e) ? e : "") || getComputedStyle(r).backgroundColor);
 		a[3] >= 1 ? n = a : a[3] > 0 && t.push(a);
 	}
-	n ??= ya(e, "Canvas");
-	for (let e of t.reverse()) n = ba(e, n);
-	let r = xa(n.map(Math.round));
+	n ??= ba(e, "Canvas");
+	for (let e of t.reverse()) n = xa(e, n);
+	let r = Sa(n.map(Math.round));
 	return e.style.getPropertyValue("--_surface") !== r && (e.style.setProperty("--_surface", r), !0);
-}, Tf = (e) => ya(e, "var(--tablechart-surface, var(--_surface, Canvas))"), Ef = (e, t) => {
+}, Yf = (e) => ba(e, "var(--tablechart-surface, var(--_surface, Canvas))"), Xf = (e, t) => {
 	let n = t.dataset.over ?? t.dataset.series;
 	return e.querySelector(`:is(.tablechart-bar, .tablechart-piece, .tablechart-slice)[data-row="${t.dataset.row}"]${n ? `[data-series="${n}"]` : ""}`);
-}, Df = (e) => [getComputedStyle(e).color, ...[...e.querySelectorAll(".tablechart-bar, .tablechart-piece, .tablechart-slice")].slice(0, 8).map(Of)].join(), Of = (e) => {
+}, Zf = (e) => [getComputedStyle(e).color, ...[...e.querySelectorAll(".tablechart-bar, .tablechart-piece, .tablechart-slice")].slice(0, 8).map(Qf)].join(), Qf = (e) => {
 	let t = e.getAttribute("data-plain");
 	if (t) return t;
 	let n = getComputedStyle(e);
 	return e.classList.contains("tablechart-slice") ? n.stroke : n.fill;
-}, kf = (e) => {
-	let t = Tf(e).slice(0, 3), n = Ma(t) > .179, r = (t, n) => {
-		let [r, i, a, o] = ya(e, `var(${t}, transparent)`);
+}, $f = (e) => {
+	let t = Yf(e).slice(0, 3), n = Na(t) > .179, r = (t, n) => {
+		let [r, i, a, o] = ba(e, `var(${t}, transparent)`);
 		return o > 0 ? [
 			r,
 			i,
 			a
 		] : n;
-	}, i = Fa(e), a = Number.parseFloat(getComputedStyle(e).getPropertyValue("--tablechart-value-contrast")) || i.goal, o = va(getComputedStyle(e).color).slice(0, 3);
+	}, i = Ia(e), a = Number.parseFloat(getComputedStyle(e).getPropertyValue("--tablechart-value-contrast")) || i.goal, o = ya(getComputedStyle(e).color).slice(0, 3);
 	return {
 		method: i,
 		needed: a,
 		onDark: r("--tablechart-value-on-dark", n ? t : o),
 		onLight: r("--tablechart-value-on-light", n ? o : t)
 	};
-}, Af = (e) => {
-	let { method: t, needed: n, onDark: r, onLight: i } = kf(e);
+}, ep = (e) => {
+	let { method: t, needed: n, onDark: r, onLight: i } = $f(e);
 	return (e) => {
-		let { colour: a, fits: o } = xf([
+		let { colour: a, fits: o } = Gf([
 			Z(t, r, e) > Z(t, i, e) ? r : i,
-			yf,
-			bf
+			Uf,
+			Wf
 		], [e], n, t);
-		return xa(o[0] ? a : Sf(e, t));
+		return Sa(o[0] ? a : Kf(e, t));
 	};
-}, jf = "figure[data-chart]", Mf = !1, Nf = /* @__PURE__ */ new Map(), Pf = /* @__PURE__ */ new WeakMap(), Ff = (e, t) => {
-	Nf.set(e, t);
-}, If = () => {
-	if (Mf || typeof matchMedia != "function") return;
-	Mf = !0;
+}, tp = "figure[data-chart]", np = !1, rp = /* @__PURE__ */ new Map(), ip = /* @__PURE__ */ new WeakMap(), ap = (e, t) => {
+	rp.set(e, t);
+}, op = () => {
+	if (np || typeof matchMedia != "function") return;
+	np = !0;
 	let e = !1, t = !1, n = (n = !1) => {
 		t ||= n, !e && (e = !0, requestAnimationFrame(() => {
 			e = !1;
 			let n = t;
 			t = !1;
-			for (let e of document.querySelectorAll(jf)) {
-				let t = wf(e), r = Df(e), i = Pf.has(e) && Pf.get(e) !== r;
-				Pf.set(e, r), (t || n || i) && Nf.get(e)?.();
+			for (let e of document.querySelectorAll(tp)) {
+				let t = Jf(e), r = Zf(e), i = ip.has(e) && ip.get(e) !== r;
+				ip.set(e, r), (t || n || i) && rp.get(e)?.();
 			}
 		}));
-	}, r = (e) => e === document.documentElement || e === document.body || e instanceof Element && !e.closest(jf) && !!e.querySelector(jf);
+	}, r = (e) => e === document.documentElement || e === document.body || e instanceof Element && !e.closest(tp) && !!e.querySelector(tp);
 	matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => n(!0));
 	let i = (e) => {
 		e.some((e) => r(e.target)) && n();
@@ -5170,58 +5200,60 @@ var Ma = ([e, t, n]) => {
 	}), document.addEventListener("transitionend", (e) => {
 		e.target instanceof Node && r(e.target) && n();
 	});
-}, Lf = (e) => e.trim().replace(/\s+/g, " "), Rf = (e) => e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), zf = (e, t) => {
+}, sp = (e) => e.trim().replace(/\s+/g, " "), cp = (e) => e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), lp = (e, t) => {
 	let n = e.cloneNode(!0);
 	if (t) for (let e of n.querySelectorAll(t)) e.remove();
-	if (!Lf(n.textContent ?? "")) return "";
-	if (n.childElementCount) return Lf(n.innerHTML);
-	let r = Rf(Lf(n.textContent ?? "")), i = e.getAttribute("data-i18n");
-	return i ? `<span data-i18n="${Rf(i)}">${r}</span>` : r;
-}, Bf = {
+	if (!sp(n.textContent ?? "")) return "";
+	if (n.childElementCount) return sp(n.innerHTML);
+	let r = cp(sp(n.textContent ?? "")), i = e.getAttribute("data-i18n");
+	return i ? `<span data-i18n="${cp(i)}">${r}</span>` : r;
+}, up = {
 	amp: "&",
 	lt: "<",
 	gt: ">",
 	quot: "\"",
 	"#39": "'",
 	nbsp: "\xA0"
-}, Vf = (e) => e.replace(/<[^>]*>/g, "").replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (e, t) => Bf[t]), Hf = [
+}, dp = (e) => e.replace(/<[^>]*>/g, "").replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (e, t) => up[t]), fp = [
 	"dashed",
 	"dotted",
 	"long",
 	"dashdot"
-], Uf = (e) => {
-	let t = Array.from(e.querySelectorAll(":scope > .chart-annotations > [data-annotation=\"reference\"]")), n = t.map((e) => e.getAttribute("data-line") ?? ""), r = Hf.filter((e) => !n.includes(e)), i = 0;
+], pp = (e) => {
+	let t = Array.from(e.querySelectorAll(":scope > .chart-annotations > [data-annotation=\"reference\"]")), n = t.map((e) => e.getAttribute("data-line") ?? ""), r = fp.filter((e) => !n.includes(e)), i = 0;
 	return t.map((e, t) => {
 		let a = e.hasAttribute("data-name"), o = Number(e.getAttribute("data-series"));
 		return {
 			asked: (e.getAttribute(a ? "data-name" : "data-value") ?? "").trim(),
 			byName: a,
+			yAxis: e.getAttribute("data-axis")?.trim().toLowerCase() === "y",
 			series: o >= 1 ? o - 1 : null,
-			look: Hf.includes(n[t]) ? n[t] : r[i++] ?? "dashed",
+			look: fp.includes(n[t]) ? n[t] : r[i++] ?? "dashed",
 			classes: e.className,
-			text: zf(e)
+			text: lp(e)
 		};
 	});
-}, Wf = (e) => e.flatMap((e) => {
-	let t = Number.parseFloat(e.asked);
-	return e.byName || !Number.isFinite(t) ? [] : [t];
-}), Gf = ".tablechart-caption", Kf = (e) => (e ?? "").trim().replace(/\s+/g, " "), qf = (e, t) => {
+}, mp = (e, t) => e.flatMap((e) => {
+	if (t !== void 0 && e.yAxis !== t) return [];
+	let n = Number.parseFloat(e.asked);
+	return e.byName || !Number.isFinite(n) ? [] : [n];
+}), hp = ".tablechart-caption", gp = (e) => (e ?? "").trim().replace(/\s+/g, " "), _p = (e, t) => {
 	let n = Number.parseInt(e.getAttribute(t) ?? "", 10);
 	return Number.isFinite(n) ? n - 1 : null;
-}, Jf = (e) => Array.from(e.querySelectorAll(":scope > .chart-annotations > :is([data-annotation=\"trend\"], [data-annotation=\"bracket\"])")).map((e) => {
+}, vp = (e) => Array.from(e.querySelectorAll(":scope > .chart-annotations > :is([data-annotation=\"trend\"], [data-annotation=\"bracket\"])")).map((e) => {
 	let t = Number(e.getAttribute("data-series")), n = Number.parseFloat(e.getAttribute("data-at") ?? ""), r = Number.parseFloat(e.getAttribute("data-years") ?? "");
 	return {
 		kind: e.getAttribute("data-annotation") === "trend" ? "trend" : "bracket",
 		series: t >= 1 ? t - 1 : null,
-		from: qf(e, "data-from"),
-		to: qf(e, "data-to"),
+		from: _p(e, "data-from"),
+		to: _p(e, "data-to"),
 		at: Number.isFinite(n) ? Math.min(Math.max(n, 0), 1) : .5,
 		years: Number.isFinite(r) && r > 0 ? r : null,
 		classes: e.className,
-		text: zf(e, Gf),
-		caption: Kf(e.querySelector(Gf)?.textContent ?? null)
+		text: lp(e, hp),
+		caption: gp(e.querySelector(hp)?.textContent ?? null)
 	};
-}), Yf = (e) => ({
+}), yp = (e) => ({
 	across: e,
 	screen: (t, n) => e ? [n, t] : [t, -n],
 	reachOf: ([t, n, r, i]) => e ? {
@@ -5236,7 +5268,7 @@ var Ma = ([e, t, n]) => {
 		inner: -(n + i)
 	},
 	sizeOf: (t, n) => e ? [n, t] : [t, n]
-}), Xf = (e, t, n, [r, i]) => {
+}), bp = (e, t, n, [r, i]) => {
 	let [a, o] = e.screen(t, n);
 	return [
 		a - r / 2,
@@ -5244,10 +5276,10 @@ var Ma = ([e, t, n]) => {
 		r,
 		i
 	];
-}, Zf = (e, t, n) => e.reduce((e, r) => r.to > Math.min(t, n) && r.from < Math.max(t, n) ? Math.max(e, r.out) : e, -Infinity), Qf = 10, $f = 6, ep = 3, tp = (e, t, n, r) => {
-	let i = Xf(e, t, n, r.label), a = r.caption && [
+}, xp = (e, t, n) => e.reduce((e, r) => r.to > Math.min(t, n) && r.from < Math.max(t, n) ? Math.max(e, r.out) : e, -Infinity), Sp = 10, Cp = 6, wp = 3, Tp = (e, t, n, r) => {
+	let i = bp(e, t, n, r.label), a = r.caption && [
 		i[0] + i[2] / 2 - r.caption[0] / 2,
-		i[1] - ep - r.caption[1],
+		i[1] - wp - r.caption[1],
 		...r.caption
 	], [o, s] = [Math.min(i[0], a?.[0] ?? i[0]), a?.[1] ?? i[1]], c = Math.max(i[0] + i[2], a ? a[0] + a[2] : 0);
 	return {
@@ -5260,8 +5292,8 @@ var Ma = ([e, t, n]) => {
 			i[1] + i[3] - s
 		])
 	};
-}, np = (e, t) => Math.max(0, Zf(t, e.reach.from, e.reach.to) + 6 - e.reach.inner), rp = (e, t, n, r, i, a) => {
-	let [o, s] = e, c = (e) => Math.max(Zf(n, e - 1, e + 1), t) + 6, [l, u] = [c(o), c(s)], d = (e) => l + (e - o) * (u - l) / (s - o || 1), f = Math.min(o, s) - Qf, p = Math.max(o, s) + Qf, m = (e) => Math.min(Math.max(e, f), p), h = n.reduce((e, t) => t.to > f && t.from < p ? Math.max(e, t.out + 6 - Math.min(d(m(t.from)), d(m(t.to)))) : e, 0), g = Math.hypot(s - o, u - l) || 1, [_, v] = [(s - o) / g, (u - l) / g], y = [o - _ * Qf, l + h - v * Qf], b = [s + _ * Qf, u + h + v * Qf], x = (e) => tp(a, y[0] + (b[0] - y[0]) * r, y[1] + (b[1] - y[1]) * r + e, i), S = np(x(0), n);
+}, Ep = (e, t) => Math.max(0, xp(t, e.reach.from, e.reach.to) + 6 - e.reach.inner), Dp = (e, t, n, r, i, a) => {
+	let [o, s] = e, c = (e) => Math.max(xp(n, e - 1, e + 1), t) + 6, [l, u] = [c(o), c(s)], d = (e) => l + (e - o) * (u - l) / (s - o || 1), f = Math.min(o, s) - Sp, p = Math.max(o, s) + Sp, m = (e) => Math.min(Math.max(e, f), p), h = n.reduce((e, t) => t.to > f && t.from < p ? Math.max(e, t.out + 6 - Math.min(d(m(t.from)), d(m(t.to)))) : e, 0), g = Math.hypot(s - o, u - l) || 1, [_, v] = [(s - o) / g, (u - l) / g], y = [o - _ * Sp, l + h - v * Sp], b = [s + _ * Sp, u + h + v * Sp], x = (e) => Tp(a, y[0] + (b[0] - y[0]) * r, y[1] + (b[1] - y[1]) * r + e, i), S = Ep(x(0), n);
 	return {
 		course: {
 			from: [y[0], y[1] + S],
@@ -5270,49 +5302,49 @@ var Ma = ([e, t, n]) => {
 		over: null,
 		block: x(S)
 	};
-}, ip = (e, t, n, r, i) => {
-	let [a, o] = e, s = (e) => Math.max(Zf(n, e - 1, e + 1), t) + 6, [c, l] = [s(a), s(o)], u = Math.max(c + $f, l + 9 + $f, Zf(n, a, o) + 6), d = (a + o) / 2, f = np(tp(i, d, u, r), n);
+}, Op = (e, t, n, r, i) => {
+	let [a, o] = e, s = (e) => Math.max(xp(n, e - 1, e + 1), t) + 6, [c, l] = [s(a), s(o)], u = Math.max(c + Cp, l + 9 + Cp, xp(n, a, o) + 6), d = (a + o) / 2, f = Ep(Tp(i, d, u, r), n);
 	return {
 		course: {
 			from: [a, c],
 			to: [o, l]
 		},
 		over: u + f,
-		block: tp(i, d, u + f, r)
+		block: Tp(i, d, u + f, r)
 	};
-}, ap = (e, t, n) => {
+}, kp = (e, t, n) => {
 	if (e.series !== null) return e.series < t.series.length && !n.off.has(e.series) ? e.series : null;
 	let r = t.series.findIndex((e, t) => !n.off.has(t) && !n.lines?.has(t));
 	return r < 0 ? null : r;
-}, op = (e, t, n, r) => {
+}, Ap = (e, t, n, r) => {
 	if (!t.stacked && !e.grouped) return e.values[n]?.[r] ?? null;
 	let i = e.series.flatMap((e, n) => t.off.has(n) || t.lines?.has(n) ? [] : [n]).map((t) => e.values[t][r]).filter((e) => e !== null);
 	return i.length ? i.reduce((e, t) => e + t, 0) : null;
-}, sp = (e, t) => {
+}, jp = (e, t) => {
 	let [n, r] = [e.from ?? 0, e.to ?? t.names.length - 1], i = (e) => e >= 0 && e < t.names.length;
 	return i(n) && i(r) && n !== r ? [n, r] : null;
-}, cp = (e, t, n) => t ? e.kind === "trend" && e.years !== null ? t > 0 && n > 0 ? ((n / t) ** (1 / e.years) - 1) * 100 : null : (n - t) / Math.abs(t) * 100 : null, lp = {
+}, Mp = (e, t, n) => t ? e.kind === "trend" && e.years !== null ? t > 0 && n > 0 ? ((n / t) ** (1 / e.years) - 1) * 100 : null : (n - t) / Math.abs(t) * 100 : null, Np = {
 	prefix: "",
 	suffix: "%",
 	decimals: 0
-}, up = (e) => (Math.round(e) > 0 ? "+" : "") + W(e, lp), dp = /* @__PURE__ */ new Set(), fp = (t, n, r, i, a) => {
-	let o = we(t);
+}, Pp = (e) => (Math.round(e) > 0 ? "+" : "") + U(e, Np), Fp = /* @__PURE__ */ new Set(), Ip = (t, n, r, i, a) => {
+	let o = Ee(t);
 	if (Number.isNaN(o) || Math.abs(o - n) <= .5 + 1e-9) return;
 	let s = `[${e}] An annotation reads ${o}%, but ${r} to ${i}${a.kind === "trend" && a.years !== null ? ` over ${a.years} years` : ""} is ${Number(n.toFixed(2))}%. The chart shows your number.`;
-	dp.has(s) || (dp.add(s), console.warn(s));
-}, pp = [
+	Fp.has(s) || (Fp.add(s), console.warn(s));
+}, Lp = [
 	"tablechart-value",
 	"tablechart-badge",
 	"tablechart-caption"
-], mp = (e, t) => {
-	let n = pp.find((t) => e.class.includes(t)) ?? "tablechart-value", [r, i] = n === "tablechart-badge" ? at(e.text, t) : [U(e.text, t, n) * (e.fit ?? 1), H(t, n) * (e.fit ?? 1)];
+], Rp = (e, t) => {
+	let n = Lp.find((t) => e.class.includes(t)) ?? "tablechart-value", [r, i] = n === "tablechart-badge" ? st(e.text, t) : [H(e.text, t, n) * (e.fit ?? 1), V(t, n) * (e.fit ?? 1)];
 	return [
 		e.x - r / 2,
 		e.y - i / 2,
 		r,
 		i
 	];
-}, hp = (e, t) => e.opacity <= 0 || e.into ? null : e.kind === "box" ? e.width > 0 && e.height > 0 ? [
+}, zp = (e, t) => e.opacity <= 0 || e.into ? null : e.kind === "box" ? e.width > 0 && e.height > 0 ? [
 	e.x,
 	e.y,
 	e.width,
@@ -5322,20 +5354,20 @@ var Ma = ([e, t, n]) => {
 	e.y - e.size,
 	2 * e.size,
 	2 * e.size
-] : e.kind === "text" && pp.some((t) => e.class.includes(t)) ? mp(e, t) : null, gp = (e, t) => e.marks.flatMap((e) => {
-	let n = hp(e, t);
+] : e.kind === "text" && Lp.some((t) => e.class.includes(t)) ? Rp(e, t) : null, Bp = (e, t) => e.marks.flatMap((e) => {
+	let n = zp(e, t);
 	return n ? [n] : [];
-}), _p = (e, t, n, r) => {
+}), Vp = (e, t, n, r) => {
 	let i = (e) => e.opacity > 0 && !e.into, a = e.marks.find((e) => i(e) && (e.key === `bar|${n}|${r}` || e.key === `point|${n}|${r}`)) ?? e.marks.find((e) => i(e) && e.kind === "box" && e.source?.row === r);
 	if (!a || a.kind !== "box" && a.kind !== "point") return null;
 	let [o, s] = a.kind === "box" ? [a.x + a.width / 2, a.y + a.height / 2] : [a.x, a.y];
 	return t.across ? s : o;
-}, vp = .42, yp = (e, t, n, r) => ({
+}, Hp = .42, Up = (e, t, n, r) => ({
 	key: e,
 	class: t,
 	opacity: r,
 	data: { kind: n.kind }
-}), bp = 6, xp = ({ course: e, over: t }) => {
+}), Wp = 6, Gp = ({ course: e, over: t }) => {
 	let [[n, r], [i, a]] = [e.from, e.to];
 	if (t !== null) {
 		let e = (e, n) => ({
@@ -5355,46 +5387,46 @@ var Ma = ([e, t, n]) => {
 			}
 		];
 	}
-	let o = Math.max(1, Math.ceil(Math.abs(i - n) / bp));
+	let o = Math.max(1, Math.ceil(Math.abs(i - n) / Wp));
 	return Array.from({ length: o + 1 }, (e, t) => {
 		let [s, c] = [n + (i - n) * t / o, r + (a - r) * t / o];
 		return {
-			from: s - bp / 2,
-			to: s + bp / 2,
+			from: s - Wp / 2,
+			to: s + Wp / 2,
 			out: c + 1,
 			inner: c - 1
 		};
 	});
-}, Sp = (e, t, n, r) => {
-	let i = cp(e, t, n);
-	return e.text.includes("{value}") ? i === null ? "" : e.text.split("{value}").join(Rf(up(i))) : (i === null || r.empty || e.kind !== "bracket" && e.years === null || fp(Vf(e.text), i, t, n, e), e.text);
-}, Cp = (e, { specs: t, data: n, ask: r, layer: i }) => {
+}, Kp = (e, t, n, r) => {
+	let i = Mp(e, t, n);
+	return e.text.includes("{value}") ? i === null ? "" : e.text.split("{value}").join(cp(Pp(i))) : (i === null || r.empty || e.kind !== "bracket" && e.years === null || Ip(dp(e.text), i, t, n, e), e.text);
+}, qp = (e, { specs: t, data: n, ask: r, layer: i }) => {
 	if (!t.length || !e.value) return {
 		scene: e,
 		overflow: 0
 	};
-	let a = e.value, o = Yf(a.across), s = gp(e, i).map(o.reachOf), c = +!r.empty, [l, u, d] = [
+	let a = e.value, o = yp(a.across), s = Bp(e, i).map(o.reachOf), c = +!r.empty, [l, u, d] = [
 		[],
 		[],
 		[]
 	], f = -Infinity, p = [...t.entries()].sort(([, e], [, t]) => Number(e.kind === "trend") - Number(t.kind === "trend"));
 	for (let [t, m] of p) {
-		let p = ap(m, n, r), h = sp(m, n);
+		let p = kp(m, n, r), h = jp(m, n);
 		if (p === null || !h) continue;
-		let g = h.map((t) => _p(e, o, p, t)), _ = h.map((e) => op(n, r, p, e));
+		let g = h.map((t) => Vp(e, o, p, t)), _ = h.map((e) => Ap(n, r, p, e));
 		if (g[0] === null || g[1] === null || _[0] === null || _[1] === null) continue;
-		let v = Sp(m, _[0], _[1], r), y = m.caption && v ? m.caption : "", b = {
-			label: v ? at(v, i) : [0, 0],
-			caption: y ? [U(y, i, "tablechart-caption"), H(i, "tablechart-caption")] : null
-		}, x = a.atOf(p)(0), S = a.across ? x : -x, C = m.classes ? ` ${m.classes}` : "", w = g, T = m.kind === "trend" ? rp(w, S, s, m.at, b, o) : ip(w, S, s, b, o), { course: E, block: D } = T, O = o.screen(...E.to), k = Math.hypot(E.to[0] - E.from[0], E.to[1] - E.from[1]) || 1, A = m.kind === "trend" ? [E.to[0] - (E.to[0] - E.from[0]) * 9 / k, E.to[1] - (E.to[1] - E.from[1]) * 9 / k] : [E.to[0], E.to[1] + 9], j = o.screen(...A), ee = Ec(yp(`${m.kind}|${t}`, `tablechart-line${C}`, m, c), [...o.screen(...E.from), ...j]);
-		T.over !== null && (ee.bracket = {
+		let v = Kp(m, _[0], _[1], r), y = m.caption && v ? m.caption : "", b = {
+			label: v ? st(v, i) : [0, 0],
+			caption: y ? [H(y, i, "tablechart-caption"), V(i, "tablechart-caption")] : null
+		}, x = a.atOf(p)(0), S = a.across ? x : -x, C = m.classes ? ` ${m.classes}` : "", w = g, T = m.kind === "trend" ? Dp(w, S, s, m.at, b, o) : Op(w, S, s, b, o), { course: E, block: D } = T, O = o.screen(...E.to), k = Math.hypot(E.to[0] - E.from[0], E.to[1] - E.from[1]) || 1, A = m.kind === "trend" ? [E.to[0] - (E.to[0] - E.from[0]) * 9 / k, E.to[1] - (E.to[1] - E.from[1]) * 9 / k] : [E.to[0], E.to[1] + 9], j = o.screen(...A), M = Ec(Up(`${m.kind}|${t}`, `tablechart-line${C}`, m, c), [...o.screen(...E.from), ...j]);
+		T.over !== null && (M.bracket = {
 			at: a.across ? T.over : -T.over,
 			across: a.across
-		}), s.push(...xp(T)), l.push(ee), u.push({
-			...Ec(yp(`${m.kind}-head|${t}`, `tablechart-head${C}`, m, c), [...j, ...O]),
-			arrow: 9 * vp
-		}), v && d.push(Dc(yp(`${m.kind}-label|${t}`, `tablechart-badge${C}`, m, c), v, D.label, r.empty)), y && D.caption && d.push({
-			...Dc(yp(`${m.kind}-caption|${t}`, `tablechart-caption${C}`, m, c), y, D.caption, r.empty),
+		}), s.push(...Gp(T)), l.push(M), u.push({
+			...Ec(Up(`${m.kind}-head|${t}`, `tablechart-head${C}`, m, c), [...j, ...O]),
+			arrow: 9 * Hp
+		}), v && d.push(Dc(Up(`${m.kind}-label|${t}`, `tablechart-badge${C}`, m, c), v, D.label, r.empty)), y && D.caption && d.push({
+			...Dc(Up(`${m.kind}-caption|${t}`, `tablechart-caption${C}`, m, c), y, D.caption, r.empty),
 			markup: void 0
 		}), v && s.push(D.reach), f = Math.max(f, D.reach.out, E.from[1], E.to[1], T.over ?? f);
 	}
@@ -5411,25 +5443,25 @@ var Ma = ([e, t, n]) => {
 		},
 		overflow: Math.max(0, Math.ceil(f - (a.across ? e.width : 0)))
 	};
-}, wp = (e, t) => {
+}, Jp = (e, t) => {
 	let n = Number.parseFloat(e.getAttribute(t) ?? "");
 	return Number.isFinite(n) ? n : null;
-}, Tp = (e) => {
-	let t = getComputedStyle(e), n = /^(\d+(?:\.\d+)?)(px|%|em|rem)$/.exec(G(t, "--tablechart-break-gap"));
+}, Yp = (e) => {
+	let t = getComputedStyle(e), n = /^(\d+(?:\.\d+)?)(px|%|em|rem)$/.exec(W(t, "--tablechart-break-gap"));
 	if (!n) return null;
 	let r = Number(n[1]);
 	if (n[2] === "%") return { share: r / 100 };
 	let i = n[2] === "em" ? t.fontSize : n[2] === "rem" ? getComputedStyle(document.documentElement).fontSize : "1";
 	return { pixels: r * Number.parseFloat(i) };
-}, Ep = (e) => {
+}, Xp = (e) => {
 	let t = e.querySelector(":scope > .chart-annotations > [data-annotation=\"axis-break\"]");
 	return t ? {
-		from: wp(t, "data-from") ?? wp(t, "data-at"),
-		to: wp(t, "data-to"),
+		from: Jp(t, "data-from") ?? Jp(t, "data-at"),
+		to: Jp(t, "data-to"),
 		size: t.getAttribute("data-size"),
 		zigzag: t.getAttribute("data-mark") === "zigzag"
 	} : null;
-}, Dp = .09, Op = .3, kp = 10, Ap = 8, jp = 6, Mp = "break", Np = 1e5, Pp = (e, t, n, [r, i, a, o], s, c, l = !1, u) => [!0, !1].map((d) => ({
+}, Zp = .09, Qp = .3, $p = 10, em = 8, tm = 6, nm = "break", rm = 1e5, im = (e, t, n, [r, i, a, o], s, c, l = !1, u) => [!0, !1].map((d) => ({
 	kind: "segment",
 	key: `${d ? "break-band" : "break"}|${e}`,
 	class: d ? l ? "tablechart-mask-off" : "tablechart-break-band" : "tablechart-break",
@@ -5445,24 +5477,24 @@ var Ma = ([e, t, n]) => {
 		zigzag: c,
 		band: d
 	},
-	...d && l ? { into: Mp } : {},
+	...d && l ? { into: nm } : {},
 	...u && !d ? { data: { bar: u } } : {}
-})), Fp = (e) => [{
+})), am = (e) => [{
 	kind: "box",
-	key: `${Mp}|all`,
+	key: `${nm}|all`,
 	class: "tablechart-mask-on",
 	style: "",
 	row: 0,
 	opacity: 1,
 	x: -1e5,
 	y: -1e5,
-	width: 2 * Np,
-	height: 2 * Np,
-	into: Mp
+	width: 2 * rm,
+	height: 2 * rm,
+	into: nm
 }, ...e.map((e) => e.kind === "text" || e.into || e.mask || e.key.startsWith("break") ? e : {
 	...e,
-	mask: Mp
-})], Ip = ([e, t, n, r]) => [!0, !1].map((i) => ({
+	mask: nm
+})], om = ([e, t, n, r]) => [!0, !1].map((i) => ({
 	kind: "segment",
 	key: i ? "axis-zigzag-band" : "axis-zigzag",
 	class: i ? "tablechart-break-band" : "tablechart-axis tablechart-axis-zigzag",
@@ -5475,13 +5507,13 @@ var Ma = ([e, t, n]) => {
 	x2: n,
 	y2: r,
 	cut: {
-		gap: i ? 3 : jp,
+		gap: i ? 3 : tm,
 		zigzag: !0,
 		band: i,
 		inline: !0
 	}
-})), Lp = (e, t, n, r) => {
-	let i = n ? e.height : e.width, a = i * Dp, o = r ? 0 : (i + 2 * a) * Op;
+})), sm = (e, t, n, r) => {
+	let i = n ? e.height : e.width, a = i * Zp, o = r ? 0 : (i + 2 * a) * Qp;
 	return n ? [
 		t - o / 2,
 		e.y - a,
@@ -5493,7 +5525,7 @@ var Ma = ([e, t, n]) => {
 		e.x + e.width + a,
 		t - o / 2
 	];
-}, Rp = (e, [t, n], r) => {
+}, cm = (e, [t, n], r) => {
 	let i = /* @__PURE__ */ new Set();
 	return e.marks.filter((e) => {
 		if (e.kind !== "box" || e.into || e.opacity <= 0) return !1;
@@ -5508,22 +5540,22 @@ var Ma = ([e, t, n]) => {
 		];
 		return a >= Math.min(t, n) || a + o <= Math.max(t, n) || i.has(Math.round(s)) ? !1 : (i.add(Math.round(s)), !0);
 	});
-}, zp = (e, t, n) => {
+}, lm = (e, t, n) => {
 	let r = e.value, i = e.plot;
 	if (!r || !i) return e;
 	let { across: a, cut: o } = r, s = r.atOf(0), c = t?.zigzag ?? !1, l = [], u = null;
 	if (o) {
 		let t = s(o.squeeze.gap), r = t + (a ? o.gap : -o.gap);
 		u = (t + r) / 2;
-		for (let i of Rp(e, [t, r], a)) {
+		for (let i of cm(e, [t, r], a)) {
 			let e = n.stacked ? `${i.row}` : `${i.source?.series ?? 0}|${i.row}`;
-			l.push(...Pp(e, i.row, i.opacity, Lp(i, u, a, c), o.gap, c, !0, i.key));
+			l.push(...im(e, i.row, i.opacity, sm(i, u, a, c), o.gap, c, !0, i.key));
 		}
 	}
-	let d = r.low ?? 0, f = a ? 0 : i.bottom - s(d), p = !!t && t.from === null && t.to === null || !!n.axis && d > 0 && !n.floats && f >= 20, m = f >= 20 ? s(d) + f / 2 : s(d) + (a ? kp : -10), h = u ?? (p ? m : null);
+	let d = r.low ?? 0, f = a ? 0 : i.bottom - s(d), p = !!t && t.from === null && t.to === null || !!n.axis && d > 0 && !n.floats && f >= 20, m = f >= 20 ? s(d) + f / 2 : s(d) + (a ? $p : -10), h = u ?? (p ? m : null);
 	if (h !== null && (n.axis || p)) {
-		let e = a ? i.bottom : n.axis === "right" ? i.right : i.left, t = Ap / 2;
-		l.push(...Ip(a ? [
+		let e = a ? i.bottom : n.axis === "right" ? i.right : i.left, t = em / 2;
+		l.push(...om(a ? [
 			h - t,
 			e,
 			h + t,
@@ -5543,9 +5575,9 @@ var Ma = ([e, t, n]) => {
 	];
 	return {
 		...e,
-		marks: l.some((e) => e.into) ? Fp(v) : v
+		marks: l.some((e) => e.into) ? am(v) : v
 	};
-}, Bp = 1e5, Vp = (e, t, n) => {
+}, um = 1e5, dm = (e, t, n) => {
 	let r = e.filter((e) => e.kind === "box" && e.key.startsWith("bar|") && !!t[e.source?.series ?? -1]);
 	if (!r.length) return [];
 	let [i, a] = [`cover|${n}`, `uncover|${n}`], o = (e, t, n) => ({
@@ -5567,14 +5599,14 @@ var Ma = ([e, t, n]) => {
 			opacity: 1,
 			x: -1e5,
 			y: -1e5,
-			width: 2 * Bp,
-			height: 2 * Bp,
+			width: 2 * um,
+			height: 2 * um,
 			into: a
 		},
 		...r.map((e) => o(e, a, !1)),
 		...r.map((e) => o(e, i, !0))
 	];
-}, Hp = (e, t) => [{
+}, fm = (e, t) => [{
 	...e,
 	mask: `uncover|${t}`
 }, {
@@ -5585,26 +5617,26 @@ var Ma = ([e, t, n]) => {
 		kind: "cover"
 	},
 	mask: `cover|${t}`
-}], Up = 24, Wp = 6, Gp = 16, Kp = 8, qp = (e, t, n, r, i) => {
+}], pm = 24, mm = 6, hm = 16, gm = 8, _m = (e, t, n, r, i) => {
 	if (!e.length) return {
 		marks: [],
 		height: 0
 	};
-	let a = H(r, "tablechart-badge") * 1.3, o = e.map((e) => ({
+	let a = V(r, "tablechart-badge") * 1.3, o = e.map((e) => ({
 		...e,
-		width: 30 + at(e.room, r, "reference", !0)[0]
+		width: 30 + st(e.room, r, "reference", !0)[0]
 	})), s = [[]];
 	for (let e of o) {
-		let t = s[s.length - 1], r = t.reduce((e, t) => e + t.width + Gp, 0);
+		let t = s[s.length - 1], r = t.reduce((e, t) => e + t.width + hm, 0);
 		t.length && r + e.width > n ? s.push([e]) : t.push(e);
 	}
 	return {
 		marks: s.flatMap((e, o) => {
-			let s = t + Kp + a * (o + .5), c = (n - (e.reduce((e, t) => e + t.width, 0) + Gp * (e.length - 1))) / 2;
+			let s = t + gm + a * (o + .5), c = (n - (e.reduce((e, t) => e + t.width, 0) + hm * (e.length - 1))) / 2;
 			return e.flatMap((e) => {
 				let t = c;
-				c += e.width + Gp;
-				let n = at(e.text, r, "reference", !0)[0], a = e.hidden ? 0 : i;
+				c += e.width + hm;
+				let n = st(e.text, r, "reference", !0)[0], a = e.hidden ? 0 : i;
 				return [Ec({
 					key: `reference-key|${e.index}`,
 					class: `tablechart-reference ${e.classes}`.trim(),
@@ -5613,7 +5645,7 @@ var Ma = ([e, t, n]) => {
 				}, [
 					t,
 					s,
-					t + Up,
+					t + pm,
 					s
 				]), Dc({
 					key: `reference-label|${e.index}`,
@@ -5624,25 +5656,25 @@ var Ma = ([e, t, n]) => {
 						key: ""
 					}
 				}, e.text, [
-					t + Up + Wp,
+					t + pm + mm,
 					s,
 					n,
 					0
 				])];
 			});
 		}),
-		height: Kp + a * s.length
+		height: gm + a * s.length
 	};
-}, Jp = /\[([^\]<]*)\]/g, Yp = (e, t, n) => e.split("{value}").join(Rf(t)).replace(Jp, (e, t) => n ? "" : t), Xp = (e, t) => {
-	let n = e.split("{value}").join(Rf(t)), r = new RegExp(Jp.source).exec(n);
+}, vm = /\[([^\]<]*)\]/g, ym = (e, t, n) => e.split("{value}").join(cp(t)).replace(vm, (e, t) => n ? "" : t), bm = (e, t) => {
+	let n = e.split("{value}").join(cp(t)), r = new RegExp(vm.source).exec(n);
 	if (!r) return null;
-	let i = n.slice(r.index + r[0].length).replace(Jp, "$1");
+	let i = n.slice(r.index + r[0].length).replace(vm, "$1");
 	return [
 		n.slice(0, r.index),
 		r[1],
 		i
 	];
-}, Zp = (e, t) => e[0] < t[0] + t[2] && t[0] < e[0] + e[2] && e[1] < t[1] + t[3] && t[1] < e[1] + e[3], Qp = (e, t) => {
+}, xm = (e, t) => e[0] < t[0] + t[2] && t[0] < e[0] + e[2] && e[1] < t[1] + t[3] && t[1] < e[1] + e[3], Sm = (e, t) => {
 	let n = e.marks.filter((e) => e.opacity > 0);
 	return {
 		labels: [],
@@ -5671,14 +5703,14 @@ var Ma = ([e, t, n]) => {
 			e.height
 		]
 	};
-}, $p = (e, [t, n, r, i]) => e[0] >= t && e[1] >= n && e[0] + e[2] <= t + r && e[1] + e[3] <= n + i, em = (e, t) => [...t].filter((t) => Zp(e, t)).length, tm = (e, t) => !$p(e, t.bounds) || em(e, t.labels) ? Infinity : em(e, t.values.values()) * 10 + (rs(e, t.lines) ? 5 : 0) + em(e, t.points) * 5 + em(e, t.boxes), nm = (e, t) => {
+}, Cm = (e, [t, n, r, i]) => e[0] >= t && e[1] >= n && e[0] + e[2] <= t + r && e[1] + e[3] <= n + i, wm = (e, t) => [...t].filter((t) => xm(e, t)).length, Tm = (e, t) => !Cm(e, t.bounds) || wm(e, t.labels) ? Infinity : wm(e, t.values.values()) * 10 + (rs(e, t.lines) ? 5 : 0) + wm(e, t.points) * 5 + wm(e, t.boxes), Em = (e, t) => {
 	let n = null, r = Infinity;
 	for (let i of e) {
-		let e = tm(i, t);
+		let e = Tm(i, t);
 		if (e < r && ([n, r] = [i, e]), e === 0) break;
 	}
 	return n;
-}, rm = (e, t, n, [r, i]) => [n - r, t].flatMap((t) => [
+}, Dm = (e, t, n, [r, i]) => [n - r, t].flatMap((t) => [
 	[
 		t,
 		e - i / 2,
@@ -5697,12 +5729,12 @@ var Ma = ([e, t, n]) => {
 		r,
 		i
 	]
-]), im = (e, [t, n]) => [
+]), Om = (e, [t, n]) => [
 	e.x - t / 2,
 	e.y - n / 2,
 	t,
 	n
-], am = (e, t, n) => {
+], km = (e, t, n) => {
 	let r = n.reduce((e, t) => e + t, 0);
 	if (!r) return null;
 	if (e === "mean") return t.reduce((e, t, r) => e + t * n[r], 0) / r;
@@ -5712,30 +5744,38 @@ var Ma = ([e, t, n]) => {
 		if (a > r / 2) return t;
 	}
 	return null;
-}, om = (e, t, n) => {
+}, Am = (e, t, n) => {
 	if (e.series !== null && e.series < t.series.length) return e.series;
 	let r = t.series.findIndex((e, t) => !n.off.has(t));
 	return Math.max(r, 0);
-}, sm = (e, t, n) => {
+}, jm = (e, t, n) => t.points ? e.yAxis ? t.points.formats.y : t.points.formats.x : t.formats[n] ?? {
+	prefix: "",
+	suffix: "",
+	decimals: 0
+}, Mm = (e, t, n) => {
+	if (t.points) {
+		let { x: r, y: i } = t.points, a = e.yAxis ? i : r;
+		return t.names.map((e, o) => r[o] === null || i[o] === null ? null : t.values.some((e, t) => !n.off.has(t) && e[o] !== null) ? a[o] : null);
+	}
 	let r = t.series.flatMap((e, t) => n.off.has(t) || n.lines?.has(t) ? [] : [t]);
 	return t.names.map((i, a) => {
 		if (n.stacked || t.grouped) {
 			let e = r.map((e) => t.values[e][a]).filter((e) => e !== null);
 			return e.length ? e.reduce((e, t) => e + t, 0) : null;
 		}
-		return t.values[om(e, t, n)][a];
+		return t.values[Am(e, t, n)][a];
 	});
-}, cm = (e, t, n) => {
+}, Nm = (e, t, n) => {
 	if (e.asked !== "mean" && e.asked !== "median") {
 		let t = Number.parseFloat(e.asked);
 		return Number.isFinite(t) ? t : null;
 	}
-	let r = sm(e, t, n).filter((e) => e !== null);
-	return am(e.asked, r, r.map(() => 1));
-}, lm = (e, t, n, r) => {
-	let i = n.names.map(we);
+	let r = Mm(e, t, n).filter((e) => e !== null);
+	return km(e.asked, r, r.map(() => 1));
+}, Pm = (e, t, n, r) => {
+	let i = n.names.map(Ee);
 	if (t.value?.across || i.some(Number.isNaN)) return null;
-	let a = sm(e, n, r).map((e) => e ?? 0), o = Number.parseFloat(e.asked), s = e.asked === "mean" || e.asked === "median" ? am(e.asked, i, a) : Number.isFinite(o) ? o : null, c = s === null ? -1 : i.findIndex((e, t) => e <= s && s <= (i[t + 1] ?? e));
+	let a = Mm(e, n, r).map((e) => e ?? 0), o = Number.parseFloat(e.asked), s = e.asked === "mean" || e.asked === "median" ? km(e.asked, i, a) : Number.isFinite(o) ? o : null, c = s === null ? -1 : i.findIndex((e, t) => e <= s && s <= (i[t + 1] ?? e));
 	if (s === null || c < 0) return null;
 	let l = (e) => {
 		let n = t.marks.find((t) => t.key === `name|${e}`);
@@ -5745,19 +5785,24 @@ var Ma = ([e, t, n]) => {
 		value: s,
 		at: p + f * (m - p),
 		upright: !0,
-		series: om(e, n, r)
+		series: Am(e, n, r)
 	};
-}, um = (e, t, n, r) => {
+}, Fm = (e, t, n, r) => {
 	if (!t.value) return null;
-	if (e.byName) return lm(e, t, n, r);
-	let i = cm(e, n, r), a = om(e, n, r);
-	return i === null ? null : {
+	if (e.byName) return Pm(e, t, n, r);
+	let i = Nm(e, n, r), a = Am(e, n, r);
+	return i === null ? null : n.points && t.value.atY ? {
+		value: i,
+		at: e.yAxis ? t.value.atY(i) : t.value.atOf(a)(i),
+		upright: !e.yAxis,
+		series: a
+	} : {
 		value: i,
 		at: t.value.atOf(a)(i),
 		upright: t.value.across,
 		series: a
 	};
-}, dm = (e, t) => e && [e[0], e[1] + t], fm = (e, t) => e.kind === "box" || e.kind === "point" ? {
+}, Im = (e, t) => e && [e[0], e[1] + t], Lm = (e, t) => e.kind === "box" || e.kind === "point" ? {
 	...e,
 	y: e.y + t
 } : e.kind === "segment" ? {
@@ -5774,8 +5819,8 @@ var Ma = ([e, t, n]) => {
 } : {
 	...e,
 	y: e.y + t,
-	anchor: dm(e.anchor, t),
-	around: dm(e.around, t),
+	anchor: Im(e.anchor, t),
+	around: Im(e.around, t),
 	clip: e.clip && [
 		e.clip[0],
 		e.clip[1] + t,
@@ -5785,31 +5830,32 @@ var Ma = ([e, t, n]) => {
 	places: e.places?.map((e) => ({
 		...e,
 		y: e.y + t,
-		anchor: dm(e.anchor, t)
+		anchor: Im(e.anchor, t)
 	}))
-}, pm = (e, t) => ({
+}, Rm = (e, t) => ({
 	...e,
 	height: e.height + t,
-	marks: e.marks.map((e) => fm(e, t)),
+	marks: e.marks.map((e) => Lm(e, t)),
 	plot: e.plot && {
 		...e.plot,
 		top: e.plot.top + t,
 		bottom: e.plot.bottom + t
 	},
-	value: e.value && (e.value.across ? e.value : {
+	value: e.value && {
 		...e.value,
-		atOf: (n) => (r) => e.value.atOf(n)(r) + t
-	})
-}), mm = .5, hm = (e) => [Math.min(e.line, e.label), Math.max(e.line, e.label)], gm = (e) => {
-	let t = [...e].sort((e, t) => hm(e)[0] - hm(t)[0]), n = [], r = -Infinity;
+		...e.value.across ? {} : { atOf: (n) => (r) => e.value.atOf(n)(r) + t },
+		...e.value.atY ? { atY: (n) => e.value.atY(n) + t } : {}
+	}
+}), zm = .5, Bm = (e) => [Math.min(e.line, e.label), Math.max(e.line, e.label)], Vm = (e) => {
+	let t = [...e].sort((e, t) => Bm(e)[0] - Bm(t)[0]), n = [], r = -Infinity;
 	for (let e of t) {
-		let [t, i] = hm(e);
+		let [t, i] = Bm(e);
 		n.length && t <= r ? (n[n.length - 1].push(e), r = Math.max(r, i)) : (n.push([e]), r = i);
 	}
 	return n;
-}, _m = (e) => {
-	let t = e.filter((e) => Math.abs(e.label - e.line) > mm), n = /* @__PURE__ */ new Map();
-	for (let e of gm(t)) {
+}, Hm = (e) => {
+	let t = e.filter((e) => Math.abs(e.label - e.line) > zm), n = /* @__PURE__ */ new Map();
+	for (let e of Vm(t)) {
 		if (e.length < 2) continue;
 		let t = e.filter((e) => e.label < e.line).sort((e, t) => t.line - e.line), r = e.filter((e) => e.label > e.line).sort((e, t) => e.line - t.line);
 		for (let [i, a] of [...t, ...r].entries()) n.set(a.index, {
@@ -5818,32 +5864,29 @@ var Ma = ([e, t, n]) => {
 		});
 	}
 	return n;
-}, vm = (e, t) => Math.max(t, 4 * (e + 1)), ym = .2, bm = .25, xm = (e, t, n, r, i) => {
-	if (i) return {
+}, Um = (e, t) => Math.max(t, 4 * (e + 1)), Wm = .2, Gm = .25, Km = (e, t, n, r, i) => {
+	if (i && !t.points) return {
 		side: "on",
 		room: 0
 	};
 	let a = e.flatMap((e) => {
-		let r = e.byName || !e.text ? null : cm(e, t, n), i = t.formats[om(e, t, n)] ?? {
-			prefix: "",
-			suffix: "",
-			decimals: 0
-		};
-		return r === null ? [] : [Yp(e.text, W(r, i), !1)];
+		if (t.points && !e.yAxis) return [];
+		let r = e.byName || !e.text ? null : Nm(e, t, n), i = jm(e, t, Am(e, t, n));
+		return r === null ? [] : [ym(e.text, U(r, i), !1)];
 	});
 	if (a.length < 2) return {
 		side: "on",
 		room: 0
 	};
-	let o = Math.max(...a.map((e) => at(e, r)[0])), s = o + vm(a.length, 12);
-	return o > n.width * ym || s > n.width * bm ? {
+	let o = Math.max(...a.map((e) => st(e, r)[0])), s = o + Um(a.length, 12);
+	return o > n.width * Wm || s > n.width * Gm ? {
 		side: "key",
 		room: 0
 	} : {
 		side: "beside",
 		room: s
 	};
-}, Sm = (e) => e.start + e.length, Cm = (e, t, n, r) => {
+}, qm = (e) => e.start + e.length, Jm = (e, t, n, r) => {
 	let i = e.map((e, t) => t).sort((t, n) => e[t].at - e[n].at), a = [], o = (t) => {
 		let i = t.members.reduce((t, n) => t + e[n].at, 0) / t.members.length;
 		t.start = Math.min(Math.max(i - t.length / 2, n), r - t.length);
@@ -5854,7 +5897,7 @@ var Ma = ([e, t, n]) => {
 			start: 0,
 			length: e[n].size
 		};
-		for (o(r), a.push(r); a.length > 1 && Sm(a[a.length - 2]) + t > a[a.length - 1].start;) {
+		for (o(r), a.push(r); a.length > 1 && qm(a[a.length - 2]) + t > a[a.length - 1].start;) {
 			let e = a.pop(), n = a[a.length - 1];
 			n.members.push(...e.members), n.length += t + e.length, o(n);
 		}
@@ -5865,14 +5908,14 @@ var Ma = ([e, t, n]) => {
 		for (let i of n.members) s[i] = r + e[i].size / 2, r += e[i].size + t;
 	}
 	return s;
-}, wm = .5, Tm = 10, Em = 6, Dm = 4, Om = 8, km = (e) => e.map((t, n) => {
+}, Ym = .5, Xm = 10, Zm = 6, Qm = 4, $m = 8, eh = (e) => e.map((t, n) => {
 	if (!t) return null;
-	let r = e.slice(0, n).findIndex((e) => !!e && e.upright === t.upright && Math.abs(e.at - t.at) < wm);
+	let r = e.slice(0, n).findIndex((e) => !!e && e.upright === t.upright && Math.abs(e.at - t.at) < Ym);
 	return r < 0 ? null : r;
-}), Am = (e, t, n) => {
-	let r = Math.max(n / 2 - Om, 0);
+}), th = (e, t, n) => {
+	let r = Math.max(n / 2 - $m, 0);
 	return Math.min(Math.max(e, t - r), t + r);
-}, jm = (e, t, n, r, i) => ({
+}, nh = (e, t, n, r, i) => ({
 	...Ec({
 		key: `reference|${e}`,
 		class: `tablechart-reference ${t.classes}`.trim(),
@@ -5880,7 +5923,7 @@ var Ma = ([e, t, n]) => {
 		data: { line: t.look }
 	}, r),
 	elbow: i
-}), Mm = (e, t, n, r, i, a) => ({
+}), rh = (e, t, n, r, i, a) => ({
 	...Dc({
 		key: `reference-label|${e}`,
 		class: `tablechart-badge ${t.classes}`.trim(),
@@ -5892,74 +5935,73 @@ var Ma = ([e, t, n]) => {
 		bracket: n.bracket,
 		open: +!n.met
 	} : {}
-}), Nm = (e, t, n) => {
-	let r = Xp(e, t);
+}), ih = (e, t, n) => {
+	let r = bm(e, t);
 	if (!r) return;
-	let i = at(Yp(e, t, !1), n)[0] - at(Yp(e, t, !0), n)[0];
+	let i = st(ym(e, t, !1), n)[0] - st(ym(e, t, !0), n)[0];
 	return [...r, Math.max(i, 0)];
-}, Pm = (e, { specs: t, data: n, ask: r, layer: i, covered: a, side: o }) => {
+}, ah = (e, { specs: t, data: n, ask: r, layer: i, covered: a, side: o }) => {
 	if (!t.length || !e.value) return e;
-	let s = t.map((t) => um(t, e, n, r)), c = km(s), l = s.map((e, t) => c[t] !== null || c.includes(t)), u = s.map((e) => e ? W(e.value, n.formats[e.series] ?? {
-		prefix: "",
-		suffix: "",
-		decimals: 0
-	}) : ""), d = s.map((e, n) => e && t[n].text ? Yp(t[n].text, u[n], l[n]) : ""), f = (e) => ({
+	let s = t.map((t) => Fm(t, e, n, r)), c = eh(s), l = s.map((e, t) => c[t] !== null || c.includes(t)), u = s.map((e, r) => e ? U(e.value, jm(t[r], n, e.series)) : ""), d = s.map((e, n) => e && t[n].text ? ym(t[n].text, u[n], l[n]) : ""), f = (e) => ({
 		text: d[e],
 		met: l[e],
-		bracket: Nm(t[e].text, u[e], i)
-	}), p = d.map((e) => e ? at(e, i) : [0, 0]), m = (e) => !!d[e] && c[e] === null, h = s.flatMap((e, t) => e?.upright && m(t) ? [t] : []), g = s.flatMap((e, t) => e && !e.upright && m(t) ? [t] : []), _ = (e) => Yp(t[e].text, u[e], !1), v = s.flatMap((e, t) => e?.upright && d[t] ? [t] : []), y = new Map(v.map((e) => [e, at(_(e), i)])), b = v.reduce((e, t) => e + y.get(t)[0], 0) + Em * Math.max(v.length - 1, 0) <= e.width, x = b && h.length ? Math.max(...v.map((e) => y.get(e)[1])) : 0, S = vm(v.length, Tm), C = x ? pm(e, x + S) : e, w = C.plot ?? {
+		bracket: ih(t[e].text, u[e], i)
+	}), p = d.map((e) => e ? st(e, i) : [0, 0]), m = (e) => !!d[e] && c[e] === null, h = s.flatMap((e, t) => e?.upright && m(t) ? [t] : []), g = s.flatMap((e, t) => e && !e.upright && m(t) ? [t] : []), _ = (e) => ym(t[e].text, u[e], !1), v = s.flatMap((e, t) => e?.upright && d[t] ? [t] : []), y = new Map(v.map((e) => [e, st(_(e), i)])), b = v.reduce((e, t) => e + y.get(t)[0], 0) + Zm * Math.max(v.length - 1, 0) <= e.width, x = b && h.length ? Math.max(...v.map((e) => y.get(e)[1])) : 0, S = Um(v.length, Xm), C = x ? x + S : 0, w = C ? Rm(e, C) : e, T = C ? s.map((e) => e && !e.upright ? {
+		...e,
+		at: e.at + C
+	} : e) : s, E = w.plot ?? {
 		left: 0,
 		top: 0,
-		right: C.width,
-		bottom: C.height
-	}, T = +!r.empty, E = [], D = kc(C, i), O = Qp(C, D), k = /* @__PURE__ */ new Set(), A = [], j = /* @__PURE__ */ new Map(), ee = Cm(h.map((e) => ({
-		at: s[e]?.at ?? 0,
+		right: w.width,
+		bottom: w.height
+	}, D = +!r.empty, O = [], k = kc(w, i), A = Sm(w, k), j = /* @__PURE__ */ new Set(), M = [], ee = /* @__PURE__ */ new Map(), te = Jm(h.map((e) => ({
+		at: T[e]?.at ?? 0,
 		size: p[e][0]
-	})), Em, 0, C.width);
+	})), Zm, 0, w.width);
 	for (let [e, t] of h.entries()) {
 		if (!b) continue;
 		let [n, r] = p[t];
-		j.set(t, [
-			ee[e] - n / 2,
+		ee.set(t, [
+			te[e] - n / 2,
 			0,
 			n,
 			r
 		]);
 	}
-	let te = s.filter((e, t) => e && !e.upright && d[t]).length, ne = Cm(g.map((e) => ({
-		at: s[e]?.at ?? 0,
+	let ne = T.filter((e, t) => e && !e.upright && d[t]).length, re = Jm(g.map((e) => ({
+		at: T[e]?.at ?? 0,
 		size: p[e][1]
-	})), Dm, w.top, w.bottom);
+	})), Qm, E.top, E.bottom);
 	for (let [e, t] of g.entries()) {
-		let n = s[t], [r, i] = p[t];
-		if (o === "beside" && j.set(t, [
-			w.right + vm(te, 12),
-			ne[e] - i / 2,
+		let n = T[t], [r, i] = p[t];
+		if (o === "beside" && ee.set(t, [
+			E.right + Um(ne, 12),
+			re[e] - i / 2,
 			r,
 			i
 		]), o !== "on") continue;
-		let a = nm(rm(n.at, w.left, w.right, p[t]), O);
+		let a = Em(Dm(n.at, E.left, E.right, p[t]), A);
 		if (a) {
-			j.set(t, a), O.labels.push(a);
-			for (let [e, t] of D) Zp(a, t) && k.add(e);
+			ee.set(t, a), A.labels.push(a);
+			for (let [e, t] of k) xm(a, t) && j.add(e);
 		}
 	}
-	let re = [], M = [], N = vm(te, 12), ie = _m(g.flatMap((e) => j.has(e) && o === "beside" ? [{
+	let N = [], ie = [], ae = Um(ne, 12), oe = Hm(g.flatMap((e) => ee.has(e) && o === "beside" ? [{
 		index: e,
-		line: s[e]?.at ?? 0,
-		label: j.get(e)[1] + j.get(e)[3] / 2
-	}] : [])), ae = _m(h.flatMap((e) => {
-		let t = j.get(e);
+		line: T[e]?.at ?? 0,
+		label: ee.get(e)[1] + ee.get(e)[3] / 2
+	}] : [])), se = Hm(h.flatMap((e) => {
+		let t = ee.get(e);
 		return t ? [{
 			index: e,
-			line: s[e]?.at ?? 0,
-			label: Am(s[e]?.at ?? 0, t[0] + t[2] / 2, t[2])
+			line: T[e]?.at ?? 0,
+			label: th(T[e]?.at ?? 0, t[0] + t[2] / 2, t[2])
 		}] : [];
 	}));
-	for (let [e, n] of s.entries()) {
+	for (let [e, n] of T.entries()) {
 		if (!n) continue;
-		let i = c[e], a = i === null ? T : 0, s = j.get(i ?? e);
-		d[e] && !s && E.push({
+		let i = c[e], a = i === null ? D : 0, s = ee.get(i ?? e);
+		d[e] && !s && O.push({
 			index: e,
 			text: d[e],
 			look: t[e].look,
@@ -5969,12 +6011,12 @@ var Ma = ([e, t, n]) => {
 		});
 		let l;
 		if (n.upright) {
-			let r = s && i === null ? s[1] + s[3] : w.top, o = ae.get(e), c = s && i === null ? r + (o ? S * (o.slot + 1) / (o.count + 1) : S / 2) : r, u = s && i === null ? Am(n.at, s[0] + s[2] / 2, s[2]) : n.at;
-			l = jm(e, t[e], a, [
+			let r = s && i === null ? s[1] + s[3] : E.top, o = se.get(e), c = s && i === null ? r + (o ? S * (o.slot + 1) / (o.count + 1) : S / 2) : r, u = s && i === null ? th(n.at, s[0] + s[2] / 2, s[2]) : n.at;
+			l = nh(e, t[e], a, [
 				n.at,
 				c,
 				n.at,
-				w.bottom
+				E.bottom
 			], {
 				x: u,
 				y: r,
@@ -5982,7 +6024,7 @@ var Ma = ([e, t, n]) => {
 				upright: !0
 			});
 		} else {
-			let r = o === "beside" && s && i === null, [c, u] = o === "on" && s && i === null && Math.abs(s[1] + s[3] / 2 - n.at) < 1 ? s[0] > w.left ? [w.left, s[0]] : [s[0] + s[2], w.right] : [w.left, w.right], d = ie.get(e), f = w.right + (d ? N * (d.count - d.slot) / (d.count + 1) : N / 2), p = r ? {
+			let r = o === "beside" && s && i === null, [c, u] = o === "on" && s && i === null && Math.abs(s[1] + s[3] / 2 - n.at) < 1 ? s[0] > E.left ? [E.left, s[0]] : [s[0] + s[2], E.right] : [E.left, E.right], d = oe.get(e), f = E.right + (d ? ae * (d.count - d.slot) / (d.count + 1) : ae / 2), p = r ? {
 				x: s[0],
 				y: s[1] + s[3] / 2,
 				bend: f,
@@ -5993,40 +6035,40 @@ var Ma = ([e, t, n]) => {
 				bend: u,
 				upright: !1
 			};
-			l = jm(e, t[e], a, [
+			l = nh(e, t[e], a, [
 				c,
 				n.at,
 				u,
 				n.at
 			], p);
 		}
-		re.push(l), M.push(e), s && d[e] && A.push(Mm(e, t[e], f(e), s, a, !!r.empty));
+		N.push(l), ie.push(e), s && d[e] && M.push(rh(e, t[e], f(e), s, a, !!r.empty));
 	}
-	let P = Ac(C.marks, D, k, re), oe = re.flatMap((e, t) => Vp(C.marks, a[M[t]] ?? [], M[t])), se = re.flatMap((e, t) => oe.some((e) => e.into === `cover|${M[t]}`) ? Hp(e, M[t]) : [e]), ce = qp(E, C.height, C.width, i, T);
+	let ce = Ac(w.marks, k, j, N), P = N.flatMap((e, t) => dm(w.marks, a[ie[t]] ?? [], ie[t])), le = N.flatMap((e, t) => P.some((e) => e.into === `cover|${ie[t]}`) ? fm(e, ie[t]) : [e]), ue = _m(O, w.height, w.width, i, D);
 	return {
-		...C,
-		height: C.height + ce.height,
+		...w,
+		height: w.height + ue.height,
 		marks: [
-			...jc(P, se),
-			...oe,
-			...A.reverse(),
-			...ce.marks
+			...jc(ce, le),
+			...P,
+			...M.reverse(),
+			...ue.marks
 		]
 	};
-}, Fm = (e) => (e ?? "").trim().replace(/\s+/g, " "), Im = (e) => {
+}, oh = (e) => (e ?? "").trim().replace(/\s+/g, " "), sh = (e) => {
 	let t = Array.from(e.querySelectorAll(":scope > .chart-annotations > [data-annotation=\"note\"]"));
-	if (!t.length && !v(e).length) return [];
-	let n = b(e, !1), r = n.flatMap((t, n) => {
-		let r = t.note ? y(e, n) : null, i = r ? zf(r) : "";
+	if (!t.length && !b(e).length) return [];
+	let n = C(e, !1), r = n.flatMap((t, n) => {
+		let r = t.note ? S(e, n) : null, i = r ? lp(r) : "";
 		return i ? [{
 			row: n,
 			text: i,
 			classes: ""
 		}] : [];
 	}), i = t.flatMap((e) => {
-		let t = zf(e);
+		let t = lp(e);
 		if (!t) return [];
-		let r = Fm(e.getAttribute("data-row")), i = /^\d+$/.test(r) ? Number(r) - 1 : n.findIndex((e) => e.label === r);
+		let r = oh(e.getAttribute("data-row")), i = /^\d+$/.test(r) ? Number(r) - 1 : n.findIndex((e) => e.label === r);
 		return i < 0 || i >= n.length ? (console.warn(`[tablechart] A note is for row "${r}", which is not there.`), []) : [{
 			row: i,
 			text: t,
@@ -6034,7 +6076,7 @@ var Ma = ([e, t, n]) => {
 		}];
 	});
 	return [...r, ...i];
-}, Lm = 4, Rm = (e) => at("Note", e, "note")[1] + Lm, zm = !1, Bm = (e) => e.kind === "text" && e.class.includes("tablechart-badge") && e.opacity > 0, Vm = (e, t, [n, r]) => [t, t + r + Lm / 2].flatMap((t) => [
+}, ch = 4, lh = (e) => st("Note", e, "note")[1] + ch, uh = !1, dh = (e) => e.kind === "text" && e.class.includes("tablechart-badge") && e.opacity > 0, fh = (e, t, [n, r]) => [t, t + r + ch / 2].flatMap((t) => [
 	[
 		e - n / 2,
 		t,
@@ -6042,41 +6084,41 @@ var Ma = ([e, t, n]) => {
 		r
 	],
 	[
-		e + Lm,
+		e + ch,
 		t,
 		n,
 		r
 	],
 	[
-		e - Lm - n,
+		e - ch - n,
 		t,
 		n,
 		r
 	]
-]), Hm = (e, t, n, r) => ({
+]), ph = (e, t, n, r) => ({
 	key: e,
 	class: `${t} ${n.classes}`.trim(),
 	row: n.row,
 	opacity: r,
 	data: { kind: "note" }
-}), Um = (e, { specs: t, ask: n, count: r, layer: i, covered: a }) => {
+}), mh = (e, { specs: t, ask: n, count: r, layer: i, covered: a }) => {
 	if (!t.length || !e.value || !e.plot) return e;
-	if (e.value.across) return zm || console.warn("[tablechart] A note works on a chart with its rows across, such as a line or column chart."), zm = !0, e;
-	let o = e.plot, s = e.value.atOf(0)(0), c = Math.min(Math.max(Number.isFinite(s) ? s : o.bottom, o.top), o.bottom), l = kc(e, i), u = Qp(e, l);
-	u.labels.push(...e.marks.filter(Bm).map((e) => im(e, at(e.text, i))));
+	if (e.value.across) return uh || console.warn("[tablechart] A note works on a chart with its rows across, such as a line or column chart."), uh = !0, e;
+	let o = e.plot, s = e.value.atOf(0)(0), c = Math.min(Math.max(Number.isFinite(s) ? s : o.bottom, o.top), o.bottom), l = kc(e, i), u = Sm(e, l);
+	u.labels.push(...e.marks.filter(dh).map((e) => Om(e, st(e.text, i))));
 	let d = /* @__PURE__ */ new Set(), f = [], p = [], m = [];
 	for (let [o, s] of t.entries()) {
 		let t = e.marks.find((e) => e.key === `name|${s.row}`);
 		if (t?.kind !== "text") continue;
-		let h = t.x, g = n.empty || Pe(n, r, s.row) ? 0 : 1, _ = Vm(h, 0, at(s.text, i, "note")), v = nm(_, u) ?? _[0];
-		if (u.labels.push(v), g) for (let [e, t] of l) Zp(v, t) && d.add(e);
-		let y = v[0] < h && h < v[0] + v[2], b = Ec(Hm(`note|${o}`, "tablechart-reference", s, g), [
+		let h = t.x, g = n.empty || Ie(n, r, s.row) ? 0 : 1, _ = fh(h, 0, st(s.text, i, "note")), v = Em(_, u) ?? _[0];
+		if (u.labels.push(v), g) for (let [e, t] of l) xm(v, t) && d.add(e);
+		let y = v[0] < h && h < v[0] + v[2], b = Ec(ph(`note|${o}`, "tablechart-reference", s, g), [
 			h,
 			y ? v[1] + v[3] : 0,
 			h,
 			c
-		]), x = Vp(e.marks, a[o] ?? [], `note${o}`);
-		m.push(...x), f.push(...x.length ? Hp(b, `note${o}`) : [b]), p.push(Dc(Hm(`note-label|${o}`, "tablechart-badge", s, g), s.text, v, !!n.empty));
+		]), x = dm(e.marks, a[o] ?? [], `note${o}`);
+		m.push(...x), f.push(...x.length ? fm(b, `note${o}`) : [b]), p.push(Dc(ph(`note-label|${o}`, "tablechart-badge", s, g), s.text, v, !!n.empty));
 	}
 	return {
 		...e,
@@ -6086,39 +6128,39 @@ var Ma = ([e, t, n]) => {
 			...p
 		]
 	};
-}, Wm = (e, t, n, r, i, a = .05) => {
+}, hh = (e, t, n, r, i, a = .05) => {
 	let o = e;
 	for (let s = 0; a + s * .05 <= 1.001; s++) {
 		let c = Math.min(a + s * .05, 1);
 		if (o = e.slice(0, 3).map((e, n) => Math.round(e + (t[n] - e) * c)), Z(i, o, n) >= r) break;
 	}
 	return o;
-}, Gm = (e, t, n) => {
+}, gh = (e, t, n) => {
 	let [r, i, a] = [
 		e,
 		t,
 		n
-	].map((e) => Ra(e));
-	return (r[0] - i[0]) * (a[0] - i[0]) < 0 ? t : za(r.map((e, t) => (e + a[t]) / 2));
-}, Km = (e, t, n) => {
+	].map((e) => za(e));
+	return (r[0] - i[0]) * (a[0] - i[0]) < 0 ? t : Ba(r.map((e, t) => (e + a[t]) / 2));
+}, _h = (e, t, n) => {
 	let r = document.createElement("div");
 	r.className = "tablechart-value", e.append(r);
-	let i = ya(r, "currentColor").slice(0, 3), a = /* @__PURE__ */ new Map(), o = t.map((e, t) => e.map((e, o) => {
+	let i = ba(r, "currentColor").slice(0, 3), a = /* @__PURE__ */ new Map(), o = t.map((e, t) => e.map((e, o) => {
 		let s = `${t}|${n[o].join(" ")}`;
 		if (!a.has(s)) {
-			r.className = n[o].join(" "), r.setAttribute("style", wr(t));
-			let c = ya(r, "var(--_color)").slice(0, 3), l = va(e).slice(0, 3);
+			r.className = n[o].join(" "), r.setAttribute("style", K(t));
+			let c = ba(r, "var(--_color)").slice(0, 3), l = ya(e).slice(0, 3);
 			a.set(s, {
 				ink: l,
-				through: Gm(i, c, l)
+				through: gh(i, c, l)
 			});
 		}
 		return a.get(s);
 	}));
 	return r.remove(), o;
-}, qm = (e, t, n, r) => {
-	if (!Cf(e, "textcolor")) return [];
-	let i = Af(e), a = document.createElement("span");
+}, vh = (e, t, n, r) => {
+	if (!qf(e, "textcolor")) return [];
+	let i = ep(e), a = document.createElement("span");
 	t.append(a);
 	let o = !1;
 	for (let e = 0; e < r.length; e++) if (r[e].length) {
@@ -6126,25 +6168,25 @@ var Ma = ([e, t, n]) => {
 		break;
 	}
 	let s = Array.from({ length: n }, (e, t) => {
-		if (a.setAttribute("style", wr(t)), !o) return a.className = "", Array(r.length).fill(i(ya(a, "var(--_color)")));
+		if (a.setAttribute("style", K(t)), !o) return a.className = "", Array(r.length).fill(i(ba(a, "var(--_color)")));
 		let n = /* @__PURE__ */ new Map();
 		return r.map((e) => {
 			let t = e.length ? e.join(" ") : "", r = n.get(t);
-			return r === void 0 && (a.className = t, r = i(ya(a, "var(--_color)")), n.set(t, r)), r;
+			return r === void 0 && (a.className = t, r = i(ba(a, "var(--_color)")), n.set(t, r)), r;
 		});
 	});
 	return a.remove(), s;
-}, Jm = (e, t, n) => {
-	if (!Cf(e, "textcolor")) return [];
-	let r = Fa(e), i = Tf(e).slice(0, 3), a = va(getComputedStyle(e).color).slice(0, 3), o = document.createElement("span");
+}, yh = (e, t, n) => {
+	if (!qf(e, "textcolor")) return [];
+	let r = Ia(e), i = Yf(e).slice(0, 3), a = ya(getComputedStyle(e).color).slice(0, 3), o = document.createElement("span");
 	t.append(o);
 	let s = Array.from({ length: n }, (t, n) => {
-		o.setAttribute("style", wr(n));
-		let s = ya(o, "var(--_color)").slice(0, 3);
-		return !Ld(e, n) && Z(r, s, i) < r.goal ? xa(Wm(s, a, i, r.goal, r)) : "";
+		o.setAttribute("style", K(n));
+		let s = ba(o, "var(--_color)").slice(0, 3);
+		return !cf(e, n) && Z(r, s, i) < r.goal ? Sa(hh(s, a, i, r.goal, r)) : "";
 	});
 	return o.remove(), s;
-}, Ym = {
+}, bh = {
 	inks: [],
 	fills: [],
 	text: [],
@@ -6152,17 +6194,17 @@ var Ma = ([e, t, n]) => {
 	method: null,
 	width: 0,
 	rule: ""
-}, Xm = (e, t, n, r, i) => {
-	let a = getComputedStyle(e), o = (e) => G(a, `--tablechart-bar-border${e}`);
-	if (o("") === "none") return Ym;
-	let s = Fa(e), c = Tf(e).slice(0, 3), l = va(a.color).slice(0, 3), u = Cf(e, "bordercolor"), d = document.createElement("span");
+}, xh = (e, t, n, r, i) => {
+	let a = getComputedStyle(e), o = (e) => W(a, `--tablechart-bar-border${e}`);
+	if (o("") === "none") return bh;
+	let s = Ia(e), c = Yf(e).slice(0, 3), l = ya(a.color).slice(0, 3), u = qf(e, "bordercolor"), d = document.createElement("span");
 	t.append(d);
 	let f = 0, p = [], m = Array.from({ length: r }, (t, n) => {
-		d.setAttribute("style", wr(n));
-		let r = G(d, "--tablechart-bar-border-color"), a = ba(ya(d, "var(--_color)"), c).slice(0, 3);
+		d.setAttribute("style", K(n));
+		let r = W(d, "--tablechart-bar-border-color"), a = xa(ba(d, "var(--_color)"), c).slice(0, 3);
 		if (p.push(a), i.has(n)) return null;
-		let o = u && !Ld(e, n) && Z(s, a, c) < s.part, m = r ? ya(d, r).slice(0, 3) : o ? Va([a], l, c, s) : null;
-		return m && (f = Math.max(f, Z(s, ba(m, a), c))), m;
+		let o = u && !cf(e, n) && Z(s, a, c) < s.part, m = r ? ba(d, r).slice(0, 3) : o ? Ha([a], l, c, s) : null;
+		return m && (f = Math.max(f, Z(s, xa(m, a), c))), m;
 	});
 	d.remove();
 	let h = Number.parseFloat(o("-width")) || 1;
@@ -6173,39 +6215,39 @@ var Ma = ([e, t, n]) => {
 		surface: c,
 		method: s,
 		width: h,
-		rule: f && u ? Zm(n, c, Math.max(f, s.text), h, e) : ""
+		rule: f && u ? Sh(n, c, Math.max(f, s.text), h, e) : ""
 	};
-}, Zm = (e, t, n, r, i) => {
+}, Sh = (e, t, n, r, i) => {
 	let a = document.createElementNS("http://www.w3.org/2000/svg", "line");
 	a.setAttribute("class", "tablechart-rule"), e.append(a);
-	let o = getComputedStyle(a), s = Number.parseFloat(o.strokeOpacity) * Number.parseFloat(o.opacity), c = Wm(t, va(o.stroke).slice(0, 3), t, n, Fa(i), s), l = Math.max(Number.parseFloat(o.strokeWidth) || 1, r);
-	return a.remove(), `--tablechart-baseline-color: ${xa(c)}; --tablechart-baseline-opacity: 1; --tablechart-baseline-width: ${l}px;`;
-}, Qm = (e, t, n, r) => {
+	let o = getComputedStyle(a), s = Number.parseFloat(o.strokeOpacity) * Number.parseFloat(o.opacity), c = hh(t, ya(o.stroke).slice(0, 3), t, n, Ia(i), s), l = Math.max(Number.parseFloat(o.strokeWidth) || 1, r);
+	return a.remove(), `--tablechart-baseline-color: ${Sa(c)}; --tablechart-baseline-opacity: 1; --tablechart-baseline-width: ${l}px;`;
+}, Ch = (e, t, n, r) => {
 	let i = document.createElementNS("http://www.w3.org/2000/svg", "path");
 	t.append(i);
-	let a = Fa(e), o = Tf(e).slice(0, 3), s = r.map((e) => {
+	let a = Ia(e), o = Yf(e).slice(0, 3), s = r.map((e) => {
 		i.setAttribute("class", `tablechart-reference ${e}`.trim());
-		let t = va(getComputedStyle(i).stroke).slice(0, 3);
+		let t = ya(getComputedStyle(i).stroke).slice(0, 3);
 		return n.map((e) => {
 			let n = Z(a, t, e);
 			return n < a.thin && Z(a, o, e) > n;
 		});
 	});
 	return i.remove(), s;
-}, $m = 1.5, eh = (e, t) => {
+}, wh = 1.5, Th = (e, t) => {
 	let n = document.createElementNS("http://www.w3.org/2000/svg", "path");
 	n.setAttribute("class", "tablechart-grid"), t.append(n);
-	let r = getComputedStyle(n), [i, a, o, s] = va(r.stroke), c = s * Number.parseFloat(r.strokeOpacity || "1") * Number.parseFloat(r.opacity || "1");
+	let r = getComputedStyle(n), [i, a, o, s] = ya(r.stroke), c = s * Number.parseFloat(r.strokeOpacity || "1") * Number.parseFloat(r.opacity || "1");
 	n.remove();
-	let l = Tf(e).slice(0, 3);
-	return Z(Na, ba([
+	let l = Yf(e).slice(0, 3);
+	return Z(Pa, xa([
 		i,
 		a,
 		o,
 		c
-	], l), l) >= $m;
-}, th = (e) => e.kind === "segment" && e.class === "tablechart-grid" && e.opacity > 0, nh = (e, t) => {
-	let n = e.marks.filter(th);
+	], l), l) >= wh;
+}, Eh = (e) => e.kind === "segment" && e.class === "tablechart-grid" && e.opacity > 0, Dh = (e, t) => {
+	let n = e.marks.filter(Eh);
 	if (!n.length) return e;
 	let r = kc(e, t), i = e.marks.map((e) => {
 		let t = e.kind === "text" ? r.get(e.key) : void 0;
@@ -6219,19 +6261,19 @@ var Ma = ([e, t, n]) => {
 		...e,
 		marks: i
 	};
-}, rh = (e, t, n, { count: r, classes: i, boxes: a, lines: o, endNames: s, references: c }) => {
-	let l = qm(e, t, r, i), u = a ? Xm(e, t, n, r, o) : void 0, d = i.findIndex((e) => !e.length), f = l.map((e) => e[d] ?? "");
+}, Oh = (e, t, n, { count: r, classes: i, boxes: a, lines: o, endNames: s, references: c }) => {
+	let l = vh(e, t, r, i), u = a ? xh(e, t, n, r, o) : void 0, d = i.findIndex((e) => !e.length), f = l.map((e) => e[d] ?? "");
 	for (let e = 0; e < 12; e++) a && f[e] ? t.style.setProperty(`--_inside-${e + 1}`, f[e]) : t.style.removeProperty(`--_inside-${e + 1}`);
 	return {
 		inks: l,
 		plainInks: f,
-		over: a && o.size ? Km(t, l, i) : void 0,
+		over: a && o.size ? _h(t, l, i) : void 0,
 		borders: u,
-		nameInks: s ? Jm(e, t, r) : [],
-		covers: c.length && u?.fills.length ? Qm(e, n, u.fills, c) : [],
-		gridHalos: eh(e, n)
+		nameInks: s ? yh(e, t, r) : [],
+		covers: c.length && u?.fills.length ? Ch(e, n, u.fills, c) : [],
+		gridHalos: Th(e, n)
 	};
-}, ih = (e, t) => JSON.stringify([
+}, kh = (e, t) => JSON.stringify([
 	e.inks,
 	e.over,
 	e.borders,
@@ -6245,12 +6287,12 @@ var Ma = ([e, t, n]) => {
 	t.covers,
 	t.gridHalos,
 	t.nameInks
-]), ah = (e, t, n) => {
+]), Ah = (e, t, n) => {
 	for (let [r, i] of Array.from(e?.children ?? []).entries()) {
 		let e = n(r) && t?.inks[r];
-		e ? i.style.setProperty("--_border", ea(e)) : i.style.removeProperty("--_border");
+		e ? i.style.setProperty("--_border", ta(e)) : i.style.removeProperty("--_border");
 	}
-}, oh = (e, t, n) => {
+}, jh = (e, t, n) => {
 	let r = document.createElement("p");
 	r.className = s, r.hidden = !0, r.setAttribute("aria-hidden", "true");
 	let i = document.createElement("span");
@@ -6259,27 +6301,27 @@ var Ma = ([e, t, n]) => {
 	i.textContent = e.dataset.chartCroptext ?? (typeof a == "string" ? a : a[t] ?? a.default ?? "Showing the last {shown} of {rows} rows. The table still contains all rows.");
 	let o = e.getAttribute("data-chart-keys");
 	return o && n.langattribute && i.setAttribute(n.langattribute, `${o}-crop`), r.append(i, document.createElement("span")), r;
-}, sh = (e, t, n, r) => {
+}, Mh = (e, t, n, r) => {
 	e.hidden = !n;
 	let [i, a] = Array.from(e.children), o = (e) => new Intl.NumberFormat(r.locale).format(e);
 	a.textContent = (i.textContent ?? "").replace("{shown}", o(t - n)).replace("{rows}", o(t));
-}, ch = {
+}, Nh = {
 	angle: 90,
 	distance: 4,
 	hold: 300
-}, lh = (e, t) => {
+}, Ph = (e, t) => {
 	let n = e.getAttribute("data-chart-touchdrag"), r = t.touchdrag;
 	if (n !== null) try {
 		r = n.trim() === "" || JSON.parse(n);
 	} catch {
-		f.log(`data-chart-touchdrag="${n}" is not true, false or an object such as {"angle": 45}.`, e);
+		m.log(`data-chart-touchdrag="${n}" is not true, false or an object such as {"angle": 45}.`, e);
 	}
 	return r === !1 ? null : {
-		...ch,
+		...Nh,
 		...typeof r == "object" ? r : {}
 	};
-}, uh = (e, t, n, r, i) => {
-	let a = lh(t, n);
+}, Fh = (e, t, n, r, i) => {
+	let a = Ph(t, n);
 	if (!a) return;
 	let o = null, s = null, c = 0, l = () => {
 		s = "chart", e.setAttribute("data-dragging", "");
@@ -6309,7 +6351,7 @@ var Ma = ([e, t, n]) => {
 			}
 		}
 	}, { passive: !1 }), e.addEventListener("touchend", u), e.addEventListener("touchcancel", u);
-}, dh = 300, fh = 10, ph = (e) => {
+}, Ih = 300, Lh = 10, Rh = (e) => {
 	let t = null;
 	return (n) => {
 		if (n.type === "pointerdown") return t = {
@@ -6317,16 +6359,16 @@ var Ma = ([e, t, n]) => {
 			y: n.clientY,
 			time: n.timeStamp
 		}, null;
-		if (n.type === "pointermove") return t && Math.hypot(n.clientX - t.x, n.clientY - t.y) > fh && (t = null), e.hasAttribute("data-dragging") ? "drag" : null;
+		if (n.type === "pointermove") return t && Math.hypot(n.clientX - t.x, n.clientY - t.y) > Lh && (t = null), e.hasAttribute("data-dragging") ? "drag" : null;
 		let r = t;
-		return t = null, n.type !== "pointerup" || !r ? null : n.timeStamp - r.time < dh ? "short" : "long";
+		return t = null, n.type !== "pointerup" || !r ? null : n.timeStamp - r.time < Ih ? "short" : "long";
 	};
-}, mh = 8, hh = (e) => e.opacity > 0 && !e.into && e.source?.series !== void 0, gh = (e, t) => e.marks.filter((e) => e.kind === "run" && hh(e) && e.xs.length === t), _h = (e, t) => {
+}, zh = 8, Bh = (e) => e.opacity > 0 && !e.into && e.source?.series !== void 0, Vh = (e, t) => e.marks.filter((e) => e.kind === "run" && Bh(e) && e.xs.length === t), Hh = (e, t) => {
 	let n = /* @__PURE__ */ new Map(), r = (e, t) => {
 		let r = n.get(e) ?? [];
 		r.push(t), n.set(e, r);
 	};
-	for (let t of e.marks) hh(t) && t.source?.row !== void 0 && (t.kind === "box" && r(t.source.row, {
+	for (let t of e.marks) Bh(t) && t.source?.row !== void 0 && (t.kind === "box" && r(t.source.row, {
 		left: t.x,
 		top: t.y,
 		right: t.x + t.width,
@@ -6337,23 +6379,23 @@ var Ma = ([e, t, n]) => {
 		right: t.x + t.size,
 		bottom: t.y + t.size
 	}));
-	for (let n of gh(e, t)) for (let [e, t] of n.xs.entries()) {
+	for (let n of Vh(e, t)) for (let [e, t] of n.xs.entries()) {
 		if (n.gaps[e]) continue;
 		let i = n.tops[e];
 		r(e, {
-			left: t - mh / 2,
-			top: i - mh / 2,
-			right: t + mh / 2,
-			bottom: i + mh / 2
+			left: t - zh / 2,
+			top: i - zh / 2,
+			right: t + zh / 2,
+			bottom: i + zh / 2
 		});
 	}
 	return n;
-}, vh = (e) => ({
+}, Uh = (e) => ({
 	left: Math.min(...e.map((e) => e.left)),
 	top: Math.min(...e.map((e) => e.top)),
 	right: Math.max(...e.map((e) => e.right)),
 	bottom: Math.max(...e.map((e) => e.bottom))
-}), yh = (e, t) => new Map([..._h(e, t)].map(([e, t]) => [e, vh(t)])), bh = (e, t, n, r, i) => {
+}), Wh = (e, t) => new Map([...Hh(e, t)].map(([e, t]) => [e, Uh(t)])), Gh = (e, t, n, r, i) => {
 	let a = t.plot ?? {
 		left: 0,
 		top: 0,
@@ -6367,30 +6409,30 @@ var Ma = ([e, t, n]) => {
 		r < c && (c = r, s = t);
 	}
 	return s;
-}, xh = (e, t, n) => [...new Map(gh(e, t).flatMap((e) => e.gaps[n] ? [] : [[e.source?.series ?? 0, e.tops[n]]]))].sort((e, t) => e[1] - t[1]), Sh = (e, t) => {
+}, Kh = (e, t, n) => [...new Map(Vh(e, t).flatMap((e) => e.gaps[n] ? [] : [[e.source?.series ?? 0, e.tops[n]]]))].sort((e, t) => e[1] - t[1]), qh = (e, t) => {
 	let n = (e) => t ? e.top + e.bottom : e.left + e.right;
 	return [...e].sort((e, t) => n(e[1]) - n(t[1])).map(([e]) => e);
-}, Ch = 2 * Math.PI, wh = 8, Th = (e) => e.marks.filter((e) => e.kind === "arc" && e.key.startsWith("slice|") && e.span > 0), Eh = (e) => new Map(Th(e).map((e) => {
+}, Jh = 2 * Math.PI, Yh = 8, Xh = (e) => e.marks.filter((e) => e.kind === "arc" && e.key.startsWith("slice|") && e.span > 0), Zh = (e) => new Map(Xh(e).map((e) => {
 	let t = e.start + e.span / 2, [n, r] = [e.cx + Math.sin(t) * e.outer, e.cy - Math.cos(t) * e.outer];
 	return [e.source?.series ?? 0, {
-		left: n - mh / 2,
-		top: r - mh / 2,
-		right: n + mh / 2,
-		bottom: r + mh / 2
+		left: n - zh / 2,
+		top: r - zh / 2,
+		right: n + zh / 2,
+		bottom: r + zh / 2
 	}];
-})), Dh = (e, t, n) => {
-	for (let r of Th(e)) {
+})), Qh = (e, t, n) => {
+	for (let r of Xh(e)) {
 		let e = Math.hypot(t - r.cx, n - r.cy);
-		if (!(e > r.outer + wh || e < r.inner - wh) && (((Math.atan2(t - r.cx, r.cy - n) + Ch) % Ch - r.start) % Ch + Ch) % Ch <= r.span) return r.source?.series ?? null;
+		if (!(e > r.outer + Yh || e < r.inner - Yh) && (((Math.atan2(t - r.cx, r.cy - n) + Jh) % Jh - r.start) % Jh + Jh) % Jh <= r.span) return r.source?.series ?? null;
 	}
 	return null;
-}, Oh = {
+}, $h = {
 	false: "ArrowLeft",
 	true: "ArrowUp"
-}, kh = {
+}, eg = {
 	false: "ArrowRight",
 	true: "ArrowDown"
-}, Ah = (e, t) => {
+}, tg = (e, t) => {
 	let { figure: n, plot: r } = e;
 	r.setAttribute("role", "group"), r.setAttribute("aria-label", e.label);
 	let i = () => {
@@ -6400,13 +6442,13 @@ var Ma = ([e, t, n]) => {
 		attributes: !0,
 		attributeFilter: ["data-left-out"]
 	});
-	let a = (t) => e.slices ? [...e.areas(t).keys()].sort((e, t) => e - t) : Sh(e.areas(t), e.across()), o = null, s = (n, r = null) => {
+	let a = (t) => e.slices ? [...e.areas(t).keys()].sort((e, t) => e - t) : qh(e.areas(t), e.across()), o = null, s = (n, r = null) => {
 		let i = e.scene(), a = i && e.areas(i).get(n);
 		if (!i || !a) return;
-		let s = xh(i, e.rows, n), [c, l] = s.find((e) => e[0] === r) ?? s[0] ?? [null, a.top];
+		let s = Kh(i, e.rows, n), [c, l] = s.find((e) => e[0] === r) ?? s[0] ?? [null, a.top];
 		o = [n, c], t.show(n, l, a);
 	}, c = (t, [n, r], i) => {
-		let a = xh(t, e.rows, n), o = a.findIndex((e) => e[0] === r);
+		let a = Kh(t, e.rows, n), o = a.findIndex((e) => e[0] === r);
 		return a[Math.min(Math.max(o + (i ? 1 : -1), 0), a.length - 1)]?.[0] ?? r;
 	};
 	r.addEventListener("keydown", (n) => {
@@ -6416,8 +6458,8 @@ var Ma = ([e, t, n]) => {
 		let i = e.across(), l = a(r), u = o ? l.indexOf(o[0]) : -1, d = n.key, f = d === "ArrowUp" || d === "ArrowDown";
 		if (o && e.lines && !i && f) s(o[0], c(r, o, d === "ArrowDown"));
 		else if (d === "Home" || d === "End") s(l[d === "Home" ? 0 : l.length - 1], o?.[1]);
-		else if (d === Oh[`${i}`]) s(l[Math.max(0, u < 0 ? l.length - 1 : u - 1)], o?.[1]);
-		else if (d === kh[`${i}`]) s(l[Math.min(l.length - 1, u + 1)], o?.[1]);
+		else if (d === $h[`${i}`]) s(l[Math.max(0, u < 0 ? l.length - 1 : u - 1)], o?.[1]);
+		else if (d === eg[`${i}`]) s(l[Math.min(l.length - 1, u + 1)], o?.[1]);
 		else return;
 		n.preventDefault();
 	}), r.addEventListener("focus", () => {
@@ -6427,14 +6469,14 @@ var Ma = ([e, t, n]) => {
 	}), r.addEventListener("blur", () => {
 		o && t.shown() !== null && t.hide();
 	});
-}, jh = (e, t, n, r = {
+}, ng = (e, t, n, r = {
 	x: 0,
 	y: 0,
 	scale: 1
 }, i = 2, a = 8, o = 12) => {
 	let s = e.getBoundingClientRect(), c = s.width, l = s.height, u = Number.parseFloat(getComputedStyle(e).borderLeftWidth) || 0, d = t.getBoundingClientRect().height / 2 + (i - u) * r.scale, f = o * r.scale, { clientWidth: p, clientHeight: m } = document.documentElement, h = n.top - a, g = m - n.bottom - a, _ = l + d <= h ? !0 : l + d <= g ? !1 : h >= g, v = _ ? n.top - d - l : n.bottom + d, y = n.left + n.width / 2, b = Math.max(a, Math.min(y - c / 2, p - c - a));
 	e.style.left = `${(b - r.x) / r.scale}px`, e.style.top = `${(Math.max(a, Math.min(v, m - l - a)) - r.y) / r.scale}px`, e.dataset.side = _ ? "top" : "bottom", t.style.left = `${Math.max(f, Math.min(y - b, c - f)) / r.scale - u}px`;
-}, Mh = "tablechart-tooltip", Nh = [
+}, rg = "tablechart-tooltip", ig = [
 	"--tablechart-surface",
 	"--_surface",
 	"--_backdrop",
@@ -6446,101 +6488,101 @@ var Ma = ([e, t, n]) => {
 	"--tablechart-tooltip-shadow",
 	"--tablechart-series-cap",
 	"--tablechart-bar-border-width"
-], $ = null, Ph, Fh, Ih = null, Lh = null, Rh = 0, zh = 300, Bh = 0, Vh = {
+], $ = null, ag, og, sg = null, cg = null, lg = 0, ug = 300, dg = 0, fg = {
 	left: 0,
 	top: 0,
 	scale: 1
-}, Hh = () => {
-	clearTimeout(Rh), cancelAnimationFrame(Bh), Bh = 0, $ && Ih && ($.hidden = !0, $.removeAttribute("data-leaving"), $.style.removeProperty("translate"), Ih = null, Lh = null);
-}, Uh = () => {
-	if (!$ || !Ih || Bh) return;
-	if (matchMedia("(prefers-reduced-motion: reduce)").matches) return Hh();
-	let e = $, t = Ih.plot, n = performance.now();
+}, pg = () => {
+	clearTimeout(lg), cancelAnimationFrame(dg), dg = 0, $ && sg && ($.hidden = !0, $.removeAttribute("data-leaving"), $.style.removeProperty("translate"), sg = null, cg = null);
+}, mg = () => {
+	if (!$ || !sg || dg) return;
+	if (matchMedia("(prefers-reduced-motion: reduce)").matches) return pg();
+	let e = $, t = sg.plot, n = performance.now();
 	e.setAttribute("data-leaving", "");
 	let r = (i) => {
 		let a = t.getBoundingClientRect();
-		e.style.translate = `${(a.left - Vh.left) / Vh.scale}px ${(a.top - Vh.top) / Vh.scale}px`, i - n < zh ? Bh = requestAnimationFrame(r) : Hh();
+		e.style.translate = `${(a.left - fg.left) / fg.scale}px ${(a.top - fg.top) / fg.scale}px`, i - n < ug ? dg = requestAnimationFrame(r) : pg();
 	};
-	Bh = requestAnimationFrame(r);
-}, Wh = () => {
-	clearTimeout(Rh), Rh = window.setTimeout(Hh, 120);
-}, Gh = () => Ih, Kh = () => Lh, qh = (e, t) => t / Number.parseFloat(getComputedStyle(e).width) || 1, Jh = (e) => {
+	dg = requestAnimationFrame(r);
+}, hg = () => {
+	clearTimeout(lg), lg = window.setTimeout(pg, 120);
+}, gg = () => sg, _g = () => cg, vg = (e, t) => t / Number.parseFloat(getComputedStyle(e).width) || 1, yg = (e) => {
 	let t = e.tooltipparent;
 	return (typeof t == "string" ? document.querySelector(t) : t) ?? document.body;
-}, Yh = () => {
+}, bg = () => {
 	let e = document.createElement("div");
-	return e.className = Mh, e.setAttribute("aria-hidden", "true"), e.hidden = !0, Ph = document.createElement("div"), Fh = document.createElement("div"), Fh.className = `${Mh}-arrow`, e.append(Ph, Fh), document.body.append(e), e.addEventListener("pointerenter", () => clearTimeout(Rh)), e.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && Wh()), document.addEventListener("pointerdown", (t) => {
+	return e.className = rg, e.setAttribute("aria-hidden", "true"), e.hidden = !0, ag = document.createElement("div"), og = document.createElement("div"), og.className = `${rg}-arrow`, e.append(ag, og), document.body.append(e), e.addEventListener("pointerenter", () => clearTimeout(lg)), e.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && hg()), document.addEventListener("pointerdown", (t) => {
 		let n = t.target;
-		Ih && !Ih.plot.contains(n) && !e.contains(n) && Uh();
-	}), window.addEventListener("resize", Hh), e;
-}, Xh = (e, t, n, r, i) => {
-	if (clearTimeout(Rh), Ih?.figure === e.figure && Lh === t && !Bh) return;
-	(Bh || Ih && Ih.figure !== e.figure) && Hh(), $ ??= Yh(), Ph.replaceChildren(...n);
+		sg && !sg.plot.contains(n) && !e.contains(n) && mg();
+	}), window.addEventListener("resize", pg), e;
+}, xg = (e, t, n, r, i) => {
+	if (clearTimeout(lg), sg?.figure === e.figure && cg === t && !dg) return;
+	(dg || sg && sg.figure !== e.figure) && pg(), $ ??= bg(), ag.replaceChildren(...n);
 	let a = getComputedStyle(e.figure);
-	for (let e of Nh) {
-		let t = G(a, e);
+	for (let e of ig) {
+		let t = W(a, e);
 		t ? $.style.setProperty(e, t) : $.style.removeProperty(e);
 	}
 	$.style.setProperty("--_color", a.color), $.style.colorScheme = a.colorScheme, $.style.fontFamily = a.fontFamily;
-	let o = Jh(i);
-	$.parentElement !== o && o.append($), Ih = e, Lh = t, $.hidden = !1, $.style.left = "0px", $.style.top = "0px";
+	let o = yg(i);
+	$.parentElement !== o && o.append($), sg = e, cg = t, $.hidden = !1, $.style.left = "0px", $.style.top = "0px";
 	let s = $.getBoundingClientRect(), c = {
 		x: s.left,
 		y: s.top,
-		scale: qh($, s.width)
+		scale: vg($, s.width)
 	}, l = e.plot.getBoundingClientRect();
-	$.style.fontSize = `${Number.parseFloat(a.fontSize) * qh(e.plot, l.width) / c.scale}px`, jh($, Fh, r, c), Vh = {
+	$.style.fontSize = `${Number.parseFloat(a.fontSize) * vg(e.plot, l.width) / c.scale}px`, ng($, og, r, c), fg = {
 		left: l.left,
 		top: l.top,
 		scale: c.scale
 	};
-}, Zh = (e) => {
-	Ih?.figure === e && Hh();
-}, Qh = !1, $h = !0, eg = NaN, tg = NaN, ng = !1, rg = () => Qh, ig = () => !$h, ag = () => {
-	Qh = !1;
-}, og = () => {
-	if (ng) return;
-	ng = !0, document.addEventListener("pointermove", (e) => {
-		e.pointerType === "mouse" && ($h = e.screenX !== eg || e.screenY !== tg, eg = e.screenX, tg = e.screenY, $h && (Qh = !1));
+}, Sg = (e) => {
+	sg?.figure === e && pg();
+}, Cg = !1, wg = !0, Tg = NaN, Eg = NaN, Dg = !1, Og = () => Cg, kg = () => !wg, Ag = () => {
+	Cg = !1;
+}, jg = () => {
+	if (Dg) return;
+	Dg = !0, document.addEventListener("pointermove", (e) => {
+		e.pointerType === "mouse" && (wg = e.screenX !== Tg || e.screenY !== Eg, Tg = e.screenX, Eg = e.screenY, wg && (Cg = !1));
 	}, {
 		capture: !0,
 		passive: !0
 	});
 	let e = (e) => {
-		Qh = !0, e.type === "scroll" ? Uh() : e.target.closest?.(".tablechart-plot[tabindex]") || Hh();
+		Cg = !0, e.type === "scroll" ? mg() : e.target.closest?.(".tablechart-plot[tabindex]") || pg();
 	};
 	document.addEventListener("keydown", e, !0), window.addEventListener("scroll", e, {
 		capture: !0,
 		passive: !0
 	});
-}, sg = (e, t) => {
+}, Mg = (e, t) => {
 	let { figure: n, plot: r } = e;
-	r.setAttribute("data-hover", ""), r.addEventListener("selectstart", (e) => e.preventDefault()), og();
+	r.setAttribute("data-hover", ""), r.addEventListener("selectstart", (e) => e.preventDefault()), jg();
 	let i = null, a = (t) => {
 		let n = e.own?.();
 		return i?.scene !== t && (i = {
 			scene: t,
-			areas: n?.areas ? n.areas(t) : e.slices ? Eh(t) : yh(t, e.rows)
+			areas: n?.areas ? n.areas(t) : e.slices ? Zh(t) : Wh(t, e.rows)
 		}), i.areas;
 	}, o = () => t.shown() === null ? void 0 : t.hide(), s = null, c = ([n, r]) => {
 		let i = e.scene(), s = i && a(i).get(n);
 		return s ? t.show(n, r, s) : o();
-	}, l = ph(r), u = (t, i) => {
+	}, l = Rh(r), u = (t, i) => {
 		let c = e.scene();
 		if (!c || n.hasAttribute("data-waiting")) return null;
 		if (e.auto && !n.hasAttribute("data-left-out")) return o(), null;
-		let l = r.getBoundingClientRect(), u = qh(r, l.width), [d, f] = [(t - l.left) / u, (i - l.top) / u], p = c.plot ?? {
+		let l = r.getBoundingClientRect(), u = vg(r, l.width), [d, f] = [(t - l.left) / u, (i - l.top) / u], p = c.plot ?? {
 			left: 0,
 			top: 0,
 			right: c.width,
 			bottom: c.height
-		}, m = r.hasAttribute("data-dragging"), h = (e, t, n) => m ? Math.min(Math.max(e, t), n) : e, [g, _] = [h(d, p.left, p.right), h(f, p.top, p.bottom)], v = e.own?.(), y = v?.rowAt ? v.rowAt(c, g, _) : e.slices ? Dh(c, g, _) : bh(a(c), c, g, _, e.across());
+		}, m = r.hasAttribute("data-dragging"), h = (e, t, n) => m ? Math.min(Math.max(e, t), n) : e, [g, _] = [h(d, p.left, p.right), h(f, p.top, p.bottom)], v = e.own?.(), y = v?.rowAt ? v.rowAt(c, g, _) : e.slices ? Qh(c, g, _) : Gh(a(c), c, g, _, e.across());
 		return s = y === null ? null : [y, f], y !== null && !e.moving() ? [y, f] : (o(), null);
 	}, d = (e) => {
 		let n = e.pointerType !== "mouse", r = n ? l(e) : null;
 		if (n && !r) return;
-		if (e.type === "pointerdown" || n) ag();
-		else if (e.type === "pointerup" || ig() || rg()) return;
+		if (e.type === "pointerdown" || n) Ag();
+		else if (e.type === "pointerup" || kg() || Og()) return;
 		if (e.target.closest?.(".tablechart-legend")) return o();
 		let i = u(e.clientX, e.clientY);
 		if (i !== null) {
@@ -6548,7 +6590,7 @@ var Ma = ([e, t, n]) => {
 			c(i);
 		}
 	};
-	return Ah({
+	return tg({
 		figure: n,
 		plot: r,
 		label: e.label,
@@ -6566,14 +6608,14 @@ var Ma = ([e, t, n]) => {
 		e.pointerType === "mouse" && (s = null, t.shown() !== null && t.leave());
 	}), {
 		settled: () => {
-			s && !rg() && c(s);
+			s && !Og() && c(s);
 		},
 		at: (e, t) => {
 			let n = u(e, t);
 			n && c(n);
 		}
 	};
-}, cg = "cross|", lg = 1, ug = 4, dg = "tablechart-crosshair-line", fg = "tablechart-crosshair-value", pg = "tablechart-crosshair-name", mg = (e, t) => {
+}, Ng = "cross|", Pg = 1, Fg = 4, Ig = "tablechart-crosshair-line", Lg = "tablechart-crosshair-value", Rg = "tablechart-crosshair-name", zg = (e, t) => {
 	let n = /* @__PURE__ */ new Map();
 	for (let r of e.marks) {
 		if (r.kind !== "run" || r.opacity <= 0 || r.into || r.source?.series === void 0) continue;
@@ -6593,10 +6635,10 @@ var Ma = ([e, t, n]) => {
 		});
 	}
 	return [...n.values()];
-}, hg = (e, t, n, r, i, a) => ({
+}, Bg = (e, t, n, r, i, a) => ({
 	kind: "segment",
-	key: `${cg}${e}`,
-	class: dg,
+	key: `${Ng}${e}`,
+	class: Ig,
 	style: "",
 	row: t,
 	opacity: 1,
@@ -6604,32 +6646,32 @@ var Ma = ([e, t, n]) => {
 	y1: r,
 	x2: i,
 	y2: a
-}), gg = (e, { series: t, x: n, y: r }, i) => {
+}), Vg = (e, { series: t, x: n, y: r }, i) => {
 	let a = e.marks.find((e) => e.kind === "point" && e.key === `point|${t}|${i}`);
 	return a ? {
 		...a,
-		key: `${cg}point|${t}`,
+		key: `${Ng}point|${t}`,
 		class: `${a.class} tablechart-crosshair-point`,
 		x: n,
 		y: r,
 		opacity: 1
 	} : null;
-}, _g = (e, t, n) => {
-	let r = V(t, n);
-	return [U(e, t, n) + .5 * r + 2, 1.2 * r + 2];
-}, vg = (e, t, n, r) => {
+}, Hg = (e, t, n) => {
+	let r = qe(t, n);
+	return [H(e, t, n) + .5 * r + 2, 1.2 * r + 2];
+}, Ug = (e, t, n, r) => {
 	let i = e.map((e, t) => t).sort((t, n) => e[t] - e[n]), a = [...e], o = n + t / 2 - t;
 	for (let e of i) a[e] = Math.max(a[e], o + t), o = a[e];
 	let s = Math.max(0, o - (r - t / 2));
 	return a.map((e) => Math.max(n + t / 2, e - s));
-}, yg = (e, t, n) => e === "left" ? t.left - lg - n / 2 : e === "right" ? t.right + lg + n / 2 : t.left + n / 2, bg = (e, t, n, r) => {
-	let i = e.map(({ series: e }) => W(t.data.values[e][t.row] ?? 0, t.data.formats[e])), a = i.map((e) => _g(e, t.layer, fg)), o = Math.max(0, ...a.map((e) => e[1])), s = vg(e.map((e) => e.y), o, 0, r);
+}, Wg = (e, t, n) => e === "left" ? t.left - Pg - n / 2 : e === "right" ? t.right + Pg + n / 2 : t.left + n / 2, Gg = (e, t, n, r) => {
+	let i = e.map(({ series: e }) => U(t.data.values[e][t.row] ?? 0, t.data.formats[e])), a = i.map((e) => Hg(e, t.layer, Lg)), o = Math.max(0, ...a.map((e) => e[1])), s = Ug(e.map((e) => e.y), o, 0, r);
 	return e.map(({ series: e }, r) => {
-		let o = a[r][0], c = yg(t.axis, n, o), l = `${wr(e)} --_ink: ${t.inks[e] || "currentColor"};`;
+		let o = a[r][0], c = Wg(t.axis, n, o), l = `${K(e)} --_ink: ${t.inks[e] || "currentColor"};`;
 		return {
 			kind: "text",
-			key: `${cg}value|${e}`,
-			class: fg,
+			key: `${Ng}value|${e}`,
+			class: Lg,
 			style: l,
 			row: t.row,
 			opacity: 1,
@@ -6638,18 +6680,18 @@ var Ma = ([e, t, n]) => {
 			text: i[r]
 		};
 	});
-}, xg = (e, t, n) => {
+}, Kg = (e, t, n) => {
 	let r = e.marks.filter((e) => e.kind === "text" && e.key.startsWith("name|")), i = r.find((e) => e.key === `name|${t.row}` && e.opacity > 0) ?? r.find((e) => e.opacity > 0), a = e.plot ?? {
 		left: 0,
 		top: 0,
 		right: e.width,
 		bottom: e.height
-	}, [o, s] = _g(t.title, t.layer, pg), c = Math.min(Math.max(n, o / 2), e.width - o / 2), l = t.touch ? a.top - s / 2 - ug : i?.y ?? a.bottom + s / 2;
+	}, [o, s] = Hg(t.title, t.layer, Rg), c = Math.min(Math.max(n, o / 2), e.width - o / 2), l = t.touch ? a.top - s / 2 - Fg : i?.y ?? a.bottom + s / 2;
 	return {
 		name: {
 			kind: "text",
-			key: `${cg}name`,
-			class: pg,
+			key: `${Ng}name`,
+			class: Rg,
 			style: `--_text: ${t.text};`,
 			row: t.row,
 			opacity: 1,
@@ -6659,19 +6701,19 @@ var Ma = ([e, t, n]) => {
 		},
 		covered: new Set(e.marks.flatMap((e) => {
 			if (e.kind !== "text" || !e.key.startsWith("name|") || e.opacity <= 0) return [];
-			let n = U(e.text, t.layer, "tablechart-name") * (e.fit ?? 1) / 2;
+			let n = H(e.text, t.layer, "tablechart-name") * (e.fit ?? 1) / 2;
 			return e.x + n < c - o / 2 || e.x - n > c + o / 2 || Math.abs(e.y - l) > s ? [] : [e.key];
 		}))
 	};
-}, Sg = (e, t) => {
-	let n = mg(e, t.row);
+}, qg = (e, t) => {
+	let n = zg(e, t.row);
 	if (!n.length) return e;
 	let r = e.plot ?? {
 		left: 0,
 		top: 0,
 		right: e.width,
 		bottom: e.height
-	}, i = n.reduce((e, n) => Math.abs(n.y - t.near) < Math.abs(e.y - t.near) ? n : e), a = i.x, o = t.touch ? r.top - ug : r.top, s = [hg("down", t.row, a, o, a, r.bottom), hg("across", t.row, r.left, i.y, r.right, i.y)], c = n.flatMap((n) => gg(e, n, t.row) ?? []), { name: l, covered: u } = xg(e, t, a), d = e.marks.reduce((e, t, n) => t.class.includes("tablechart-grid") ? n : e, -1), f = e.marks.map((e) => u.has(e.key) ? {
+	}, i = n.reduce((e, n) => Math.abs(n.y - t.near) < Math.abs(e.y - t.near) ? n : e), a = i.x, o = t.touch ? r.top - Fg : r.top, s = [Bg("down", t.row, a, o, a, r.bottom), Bg("across", t.row, r.left, i.y, r.right, i.y)], c = n.flatMap((n) => Vg(e, n, t.row) ?? []), { name: l, covered: u } = Kg(e, t, a), d = e.marks.reduce((e, t, n) => t.class.includes("tablechart-grid") ? n : e, -1), f = e.marks.map((e) => u.has(e.key) ? {
 		...e,
 		opacity: 0
 	} : e);
@@ -6680,73 +6722,73 @@ var Ma = ([e, t, n]) => {
 		marks: [
 			...f,
 			...c,
-			...bg(n, t, r, e.height),
+			...Gg(n, t, r, e.height),
 			l
 		]
 	};
-}, Cg = (e, t) => {
+}, Jg = (e, t) => {
 	let n = document.createElement("span");
-	n.className = "tablechart-probe", n.dataset.series = String(t + 1), n.style.cssText = Tr(t), e.append(n);
-	let r = G(n, "--_color");
+	n.className = "tablechart-probe", n.dataset.series = String(t + 1), n.style.cssText = Er(t), e.append(n);
+	let r = W(n, "--_color");
 	return n.remove(), r;
-}, wg = ({ layer: e, samples: t, borders: n, bordered: r, legend: i }, a) => {
+}, Yg = ({ layer: e, samples: t, borders: n, bordered: r, legend: i }, a) => {
 	let o = r(a) ? n?.inks[a] : void 0, s = (i?.children[a])?.style.getPropertyValue("--_square") || void 0;
 	return {
 		sample: t[a] ?? "box",
-		color: Cg(e, a),
-		border: o ? ea(o) : void 0,
+		color: Jg(e, a),
+		border: o ? ta(o) : void 0,
 		square: s
 	};
-}, Tg = (e, t, n) => d(e)?.querySelectorAll("tbody tr")[n]?.querySelector("th")?.textContent?.trim() || t.names[n] || "", Eg = ({ figure: e, data: t, off: n, waiting: r, stacked: i, totalLabel: a, keyOf: o, own: s }, c) => {
+}, Xg = (e, t, n) => d(e)?.querySelectorAll("tbody tr")[n]?.querySelector("th")?.textContent?.trim() || t.names[n] || "", Zg = ({ figure: e, data: t, off: n, waiting: r, stacked: i, totalLabel: a, keyOf: o, own: s }, c) => {
 	let l = t.series.length > 1, u = t.series.flatMap((e, i) => n.has(i) || r?.(i, c) || t.values[i][c] == null ? [] : [i]);
 	if (!u.length) return null;
 	let d = u.map((e) => ({
 		name: l ? t.series[e].name : t.rowGroups?.[c] ?? "",
-		value: W(t.values[e][c] ?? 0, t.formats[e]),
+		value: U(t.values[e][c] ?? 0, t.formats[e]),
 		key: l ? o(e) : void 0
 	}));
 	if (i && d.length > 1) {
 		let e = t.stack?.total(t, c, u) ?? u.reduce((e, n) => e + (t.values[n][c] ?? 0), 0);
 		d.push({
 			name: a,
-			value: W(e, t.formats[u[0]])
+			value: U(e, t.formats[u[0]])
 		});
 	}
-	let f = y(e, c)?.textContent?.trim() || void 0;
+	let f = S(e, c)?.textContent?.trim() || void 0;
 	return {
-		title: Tg(e, t, c),
+		title: Xg(e, t, c),
 		lines: s ? s(t, c, d) : d,
 		note: f
 	};
-}, Dg = ({ figure: e, data: t, off: n, waiting: r, keyOf: i }, a) => {
+}, Qg = ({ figure: e, data: t, off: n, waiting: r, keyOf: i }, a) => {
 	let o = t.values[a]?.[0];
 	if (n.has(a) || r?.(a, 0) || o == null) return null;
-	let s = t.slices?.rows[a] ?? a, c = d(e)?.querySelectorAll("tbody tr")[s]?.querySelector("th")?.textContent?.trim() || t.series[a].name, l = y(e, s)?.textContent?.trim() || void 0;
+	let s = t.slices?.rows[a] ?? a, c = d(e)?.querySelectorAll("tbody tr")[s]?.querySelector("th")?.textContent?.trim() || t.series[a].name, l = S(e, s)?.textContent?.trim() || void 0;
 	return {
 		title: c,
 		lines: [{
 			name: t.names[0] ?? "",
-			value: W(o, t.formats[a]),
+			value: U(o, t.formats[a]),
 			key: i(a)
 		}],
 		note: l
 	};
-}, Og = "tablechart-tooltip", kg = (e) => {
+}, $g = "tablechart-tooltip", e_ = (e) => {
 	let t = document.createElement("span");
-	return t.className = `${Og}-key`, t.style.setProperty("--_color", e.color), e.sample === "box" ? (t.dataset.key = "box", e.border && t.style.setProperty("--_border", e.border), e.square && t.style.setProperty("--_square", e.square), t) : (t.dataset.key = "line", t.append(cd(e.sample)), t);
-}, Ag = (e, t, n = !1, r) => {
+	return t.className = `${$g}-key`, t.style.setProperty("--_color", e.color), e.sample === "box" ? (t.dataset.key = "box", e.border && t.style.setProperty("--_border", e.border), e.square && t.style.setProperty("--_square", e.square), t) : (t.dataset.key = "line", t.append(Nd(e.sample)), t);
+}, t_ = (e, t, n = !1, r) => {
 	let i = document.createElement("div");
-	i.className = `${Og}-line`, r && i.append(kg(r));
+	i.className = `${$g}-line`, r && i.append(e_(r));
 	let a = document.createElement("span");
-	if (a.className = `${Og}-${n ? "title" : "name"}`, a.textContent = e, i.append(a), t) {
+	if (a.className = `${$g}-${n ? "title" : "name"}`, a.textContent = e, i.append(a), t) {
 		e && a.append(":");
 		let n = document.createElement("span");
-		n.className = `${Og}-value`, n.textContent = t, i.append(n);
+		n.className = `${$g}-value`, n.textContent = t, i.append(n);
 	}
 	return i;
-}, jg = ({ title: e, lines: t, note: n }) => {
-	let r = t.length === 1 && !t[0].name, i = e ? [Ag(e, r ? t[0].value : "", !0)] : [], a = r ? [] : t.map((e) => Ag(e.name, e.value, !1, e.key)), o = n ? [Object.assign(document.createElement("div"), {
-		className: `${Og}-note`,
+}, n_ = ({ title: e, lines: t, note: n }) => {
+	let r = t.length === 1 && !t[0].name, i = e ? [t_(e, r ? t[0].value : "", !0)] : [], a = r ? [] : t.map((e) => t_(e.name, e.value, !1, e.key)), o = n ? [Object.assign(document.createElement("div"), {
+		className: `${$g}-note`,
 		textContent: n
 	})] : [];
 	return [
@@ -6754,24 +6796,24 @@ var Ma = ([e, t, n]) => {
 		...a,
 		...o
 	];
-}, Mg = (e, t, n, r) => {
+}, r_ = (e, t, n, r) => {
 	let i = (e) => {
-		let n = t.getBoundingClientRect(), r = qh(t, n.width);
+		let n = t.getBoundingClientRect(), r = vg(t, n.width);
 		return new DOMRect(n.left + e.left * r, n.top + e.top * r, (e.right - e.left) * r, (e.bottom - e.top) * r);
 	};
 	return {
 		show: (a, o, s) => {
 			let c = r(a);
-			c ? Xh({
+			c ? xg({
 				figure: e,
 				plot: t
-			}, a, jg(c), i(s), n) : Zh(e);
+			}, a, n_(c), i(s), n) : Sg(e);
 		},
-		hide: () => Zh(e),
-		leave: Wh,
-		shown: () => Gh()?.figure === e ? Kh() : null
+		hide: () => Sg(e),
+		leave: hg,
+		shown: () => gg()?.figure === e ? _g() : null
 	};
-}, Ng = (e, t, n) => {
+}, i_ = (e, t, n) => {
 	let r = null, i = () => {
 		r !== null && (r = null, n());
 	};
@@ -6785,12 +6827,12 @@ var Ma = ([e, t, n]) => {
 		leave: i,
 		shown: () => r
 	};
-}, Pg = (e) => {
+}, a_ = (e) => {
 	let { figure: t, plot: n, layer: r, config: i, tooltip: a, data: o, move: s } = e;
 	if (!a) return null;
 	let c = a === "crosshair" && (e.lines || !!e.ownCross()), l = null, u = () => l && s.goal() === l.shown ? l.base : s.goal(), d = !1;
 	n.addEventListener("pointerdown", (e) => d = e.pointerType === "touch", { passive: !0 }), n.addEventListener("pointermove", (e) => d = e.pointerType === "touch", { passive: !0 }), n.addEventListener("keydown", () => d = !1);
-	let f = c ? Ng(n, (n, i) => {
+	let f = c ? i_(n, (n, i) => {
 		let a = u();
 		if (!a) return;
 		let c = {
@@ -6800,17 +6842,17 @@ var Ma = ([e, t, n]) => {
 			layer: r,
 			axis: e.axis(),
 			inks: e.inks(),
-			title: Tg(t, o, n),
+			title: Xg(t, o, n),
 			text: getComputedStyle(t).color,
 			touch: d
 		}, f = e.ownCross();
 		l = {
 			base: a,
-			shown: (typeof f == "function" ? f : Sg)(a, c)
+			shown: (typeof f == "function" ? f : qg)(a, c)
 		}, s.go(l.shown);
 	}, () => {
 		l && s.goal() === l.shown && s.go(l.base), l = null;
-	}) : Mg(t, n, i, (n) => {
+	}) : r_(t, n, i, (n) => {
 		let r = {
 			figure: t,
 			data: o,
@@ -6818,15 +6860,16 @@ var Ma = ([e, t, n]) => {
 			waiting: e.waiting(),
 			stacked: e.stacked,
 			totalLabel: i.totallabel,
-			keyOf: (t) => wg(e.keys(), t),
+			keyOf: (t) => Yg(e.keys(), t),
 			own: e.own()
 		}, a = e.ownRows();
 		return a?.tip ? a.tip(o, n, {
 			off: e.off,
-			title: (e) => Tg(t, o, e),
-			keyOf: r.keyOf
-		}) : e.slices ? Dg(r, n) : Eg(r, n);
-	}), p = a === "auto", m = sg({
+			title: (e) => Xg(t, o, e),
+			keyOf: r.keyOf,
+			scene: u() ?? void 0
+		}) : e.slices ? Qg(r, n) : Zg(r, n);
+	}), p = a === "auto", m = Mg({
 		figure: t,
 		plot: n,
 		auto: p,
@@ -6839,8 +6882,8 @@ var Ma = ([e, t, n]) => {
 		slices: e.slices,
 		own: e.ownRows
 	}, f);
-	return uh(n, t, i, () => !p || t.hasAttribute("data-left-out"), m.at), m;
-}, Fg = {
+	return Fh(n, t, i, () => !p || t.hasAttribute("data-left-out"), m.at), m;
+}, o_ = {
 	"": null,
 	deuteranopia: [
 		.367322,
@@ -6875,33 +6918,33 @@ var Ma = ([e, t, n]) => {
 		.691367,
 		.3039
 	]
-}, Ig = (e) => {
+}, s_ = (e) => {
 	let t = e / 255;
 	return t <= .04045 ? t / 12.92 : ((t + .055) / 1.055) ** 2.4;
-}, Lg = (e, t) => {
-	let n = e.slice(0, 3).map(Ig);
+}, c_ = (e, t) => {
+	let n = e.slice(0, 3).map(s_);
 	return t ? [
 		0,
 		1,
 		2
 	].map((e) => Math.min(1, Math.max(0, t[e * 3] * n[0] + t[e * 3 + 1] * n[1] + t[e * 3 + 2] * n[2]))) : n;
-}, Rg = ([e, t, n]) => {
+}, l_ = ([e, t, n]) => {
 	let r = Math.cbrt(.4122214708 * e + .5363325363 * t + .0514459929 * n), i = Math.cbrt(.2119034982 * e + .6806995451 * t + .1073969566 * n), a = Math.cbrt(.0883024619 * e + .2817188376 * t + .6299787005 * n);
 	return [
 		.2104542553 * r + .793617785 * i - .0040720468 * a,
 		1.9779984951 * r - 2.428592205 * i + .4505937099 * a,
 		.0259040371 * r + .7827717662 * i - .808675766 * a
 	];
-}, zg = (e, t, n) => {
-	let r = Fg[n] ?? null, [i, a] = [e, t].map((e) => Rg(Lg(e, r)));
+}, u_ = (e, t, n) => {
+	let r = o_[n] ?? null, [i, a] = [e, t].map((e) => l_(c_(e, r)));
 	return Math.hypot(i[0] - a[0], i[1] - a[1], i[2] - a[2]);
-}, Bg = .07, Vg = {
+}, d_ = .07, f_ = {
 	"": "",
 	deuteranopia: ", with deuteranopia (red and green)",
 	protanopia: ", with protanopia (red and green)",
 	tritanopia: ", with tritanopia (blue and yellow)"
-}, Hg = (e, t) => {
-	let n = Z(Na, yf, e) >= Z(Na, bf, e) ? yf : bf, r = (t) => Z(Na, ba([...n, t], e), e), i = 1;
+}, p_ = (e, t) => {
+	let n = Z(Pa, Uf, e) >= Z(Pa, Wf, e) ? Uf : Wf, r = (t) => Z(Pa, xa([...n, t], e), e), i = 1;
 	for (let e = .05; e <= 1; e += .05) if (r(e) >= 3) {
 		i = Math.round(e * 100) / 100;
 		break;
@@ -6910,62 +6953,62 @@ var Ma = ([e, t, n]) => {
 		contrast: r(t),
 		needed: i
 	};
-}, Ug = 5, Wg = (e) => e.length > Ug ? `${e.slice(0, Ug).join("; ")}, and ${e.length - Ug} more pairs` : e.join("; "), Gg = (t, n) => {
+}, m_ = 5, h_ = (e) => e.length > m_ ? `${e.slice(0, m_).join("; ")}, and ${e.length - m_} more pairs` : e.join("; "), g_ = (t, n) => {
 	let r = Number.parseFloat(getComputedStyle(t).getPropertyValue("--tablechart-pattern-opacity")) || .2, i = [], a = [], o = 3, s = 0;
 	for (let [e, t] of n.entries()) for (let c of n.slice(e + 1)) {
-		let e = Object.keys(Fg).find((e) => zg(t.colour, c.colour, e) < Bg);
+		let e = Object.keys(o_).find((e) => u_(t.colour, c.colour, e) < d_);
 		if (e === void 0) continue;
-		let n = `"${t.name}" and "${c.name}"${Vg[e]}`;
+		let n = `"${t.name}" and "${c.name}"${f_[e]}`;
 		if (!(t.patterned && c.patterned && t.pattern !== c.pattern)) {
 			i.push(n);
 			continue;
 		}
-		let l = [t, c].map((e) => Hg(e.colour, r)), u = Math.min(...l.map((e) => e.contrast));
+		let l = [t, c].map((e) => p_(e.colour, r)), u = Math.min(...l.map((e) => e.contrast));
 		u >= 3 || (a.push(n), o = Math.min(o, u), s = Math.max(s, ...l.map((e) => e.needed)));
 	}
 	if (!i.length && !a.length) return;
 	let c = [`[${e}] Some series look nearly the same.`];
-	i.length && c.push(`${Wg(i)}. Different patterns tell them apart: data-chart-patterns, with the patterns script.`), a.length && c.push(`${Wg(a)}. Their patterns have a contrast of ${o.toFixed(2)}:1 with their colour. Telling them apart by pattern needs 3:1 (WCAG 1.4.11): --tablechart-pattern-opacity of at least ${s}.`), console.warn(c.join("\n"), t);
-}, Kg = (e, t, n, r) => {
+	i.length && c.push(`${h_(i)}. Different patterns tell them apart: data-chart-patterns, with the patterns script.`), a.length && c.push(`${h_(a)}. Their patterns have a contrast of ${o.toFixed(2)}:1 with their colour. Telling them apart by pattern needs 3:1 (WCAG 1.4.11): --tablechart-pattern-opacity of at least ${s}.`), console.warn(c.join("\n"), t);
+}, __ = (e, t, n, r) => {
 	let i = document.createElement("span");
 	t.append(i);
 	let a = n.flatMap((t, n) => {
-		if (Ld(e, n)) return [];
-		i.setAttribute("style", wr(n));
+		if (cf(e, n)) return [];
+		i.setAttribute("style", K(n));
 		let a = r?.[n] ?? "none";
 		return [{
 			name: t,
-			colour: ya(i, "var(--_color)"),
+			colour: ba(i, "var(--_color)"),
 			pattern: a,
 			patterned: a !== "none"
 		}];
 	});
-	i.remove(), Gg(e, a);
-}, qg = {
+	i.remove(), g_(e, a);
+}, v_ = {
 	show: (e) => `${(Math.floor(e * 100) / 100).toFixed(2)}:1`,
 	need: (e, t) => `${e}:1`,
 	partRule: "WCAG 1.4.11",
 	textRule: "WCAG 1.4.3"
-}, Jg = {
+}, y_ = {
 	show: (e) => `Lc ${Math.trunc(e)}`,
 	need: (e, t) => `Lc ${t < 0 ? -e : e}`,
 	partRule: "APCA",
 	textRule: "APCA"
-}, Yg = (e) => {
-	let t = Fa(e);
+}, b_ = (e) => {
+	let t = Ia(e);
 	return {
 		...t,
-		...t === Pa ? Jg : qg
+		...t === Fa ? y_ : v_
 	};
-}, Xg = (t, n, r) => {
-	let i = Yg(t), a = Tf(t).slice(0, 3), o = document.createElement("span");
+}, x_ = (t, n, r) => {
+	let i = b_(t), a = Yf(t).slice(0, 3), o = document.createElement("span");
 	n.append(o);
-	let s = r.names.map((e, t) => (o.setAttribute("style", wr(t)), ba(ya(o, "var(--_color)"), a).slice(0, 3)));
+	let s = r.names.map((e, t) => (o.setAttribute("style", K(t)), xa(ba(o, "var(--_color)"), a).slice(0, 3)));
 	o.remove();
 	let c = (e) => Math.abs(e) < i.part, l = (n, r, a) => console.warn(`[${e}] ${n} a contrast of ${i.show(r)} with ${a}. It needs at least ${i.need(i.part, r)} (${i.partRule}).`, t);
 	if (r.names.forEach((e, n) => {
-		if (r.patterned[n] || Ld(t, n)) return;
-		let o = r.borders[n], u = i.measure(o ? ba(o, s[n]) : s[n], a);
+		if (r.patterned[n] || cf(t, n)) return;
+		let o = r.borders[n], u = i.measure(o ? xa(o, s[n]) : s[n], a);
 		if (!c(u)) return;
 		let d = o ? " a border with" : "", f = r.kinds ? `The ${e} have${d}` : r.slices ? `Slice "${e}" has${d}` : r.bars && !r.lines?.has(n) ? `The bars of column "${e}" have${d}` : `Line "${e}" has`;
 		l(f, u, "the background");
@@ -6975,7 +7018,7 @@ var Ma = ([e, t, n]) => {
 		let n = u[t], [o, d] = [n, e].filter((e) => !r.patterned[e]).map((e) => [i.measure(s[e], a), e]).sort((e, t) => Math.abs(e[0]) - Math.abs(t[0]))[0] ?? [];
 		o !== void 0 && c(o) && l(`In a stack, the gap between "${r.names[n]}" and "${r.names[e]}" has`, o, `"${r.names[d]}"`);
 	});
-}, Zg = (e, t, n, r) => {
+}, S_ = (e, t, n, r) => {
 	let i = e.getAttribute(t), a = n;
 	if (i !== null) try {
 		a = i.trim() === "" || JSON.parse(i);
@@ -6983,11 +7026,11 @@ var Ma = ([e, t, n]) => {
 		a = !0;
 	}
 	return typeof a == "boolean" ? a : a[r] !== !1;
-}, Qg = (e, t, n) => Zg(e, "data-chart-checks", t.checks, n), $g = (e, n) => {
-	let r = t.filter((t) => !Zg(e, "data-chart-autocontrast", n.autocontrast, t));
+}, C_ = (e, t, n) => S_(e, "data-chart-checks", t.checks, n), w_ = (e, n) => {
+	let r = t.filter((t) => !S_(e, "data-chart-autocontrast", n.autocontrast, t));
 	r.length ? e.setAttribute("data-autocontrast", r.join(" ")) : e.removeAttribute("data-autocontrast");
-}, e_ = (t, n, r, i) => {
-	let a = Yg(t), o = Tf(t), s = document.createElement("div");
+}, T_ = (t, n, r, i) => {
+	let a = b_(t), o = Yf(t), s = document.createElement("div");
 	n.append(s);
 	let c = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Map(), u = /* @__PURE__ */ new Map(), d = (e) => {
 		let t = `${e.class}|${e.style}|${e.data?.place ?? ""}`, n = u.get(t);
@@ -7001,16 +7044,16 @@ var Ma = ([e, t, n]) => {
 	}, f = /* @__PURE__ */ new Map(), p = (e) => {
 		let t = f.get(e);
 		if (t) return t;
-		s.setAttribute("style", wr(e));
-		let n = ba(ya(s, "var(--_color)"), o);
+		s.setAttribute("style", K(e));
+		let n = xa(ba(s, "var(--_color)"), o);
 		return f.set(e, n), n;
 	};
 	for (let e of r.marks) {
-		if (e.kind !== "text" || !e.opacity || !e.text.trim() || e.source?.series !== void 0 && Ld(t, e.source.series)) continue;
-		let n = d(e), r = va(n.color), s = n.needed, u = Number(e.key.split("|")[1]);
-		if (dr(e)) {
+		if (e.kind !== "text" || !e.opacity || !e.text.trim() || e.source?.series !== void 0 && cf(t, e.source.series)) continue;
+		let n = d(e), r = ya(n.color), s = n.needed, u = Number(e.key.split("|")[1]);
+		if (pr(e)) {
 			if (i.patterned[u]) continue;
-			let t = p(u), o = a.measure(ba(r, t), t);
+			let t = p(u), o = a.measure(xa(r, t), t);
 			if (Math.abs(o) >= s) continue;
 			let c = l.get(`${n.color}|${t}`) ?? {
 				names: [],
@@ -7020,7 +7063,7 @@ var Ma = ([e, t, n]) => {
 			c.names.push(`"${i.names[e.row] ?? ""}" ("${e.text}")`), l.set(`${n.color}|${t}`, c);
 			continue;
 		}
-		let f = a.measure(ba(r, o), o);
+		let f = a.measure(xa(r, o), o);
 		if (Math.abs(f) >= s) continue;
 		let m = c.get(n.color) ?? {
 			names: [],
@@ -7036,11 +7079,11 @@ var Ma = ([e, t, n]) => {
 		let o = n.length > 1, s = `${m}${o ? "s" : ""}`;
 		console.warn(`[${e}] The text inside the ${s} of ${n.join(", ")} has a contrast of ${a.show(r)} with ${o ? "those" : "that"} ${s}. Text needs at least ${a.need(i, r)} (${a.textRule}).`, t);
 	}
-}, t_ = (e, t, n, r) => {
-	let { names: i, boxes: a, lines: o, stacked: s, patterned: c } = r, l = Qg(e, n, "contrast");
+}, E_ = (e, t, n, r) => {
+	let { names: i, boxes: a, lines: o, stacked: s, patterned: c } = r, l = C_(e, n, "contrast");
 	if (l) {
 		let n = i.map((e, t) => r.borders?.inks[t] ?? null);
-		Xg(e, t, {
+		x_(e, t, {
 			names: i,
 			bars: a,
 			slices: r.shape === "slice",
@@ -7051,17 +7094,17 @@ var Ma = ([e, t, n]) => {
 			patterned: c
 		});
 	}
-	a && !r.kinds && f.enabled && Qg(e, n, "similarcolours") && Kg(e, t, i, r.patterns);
+	a && !r.kinds && m.enabled && C_(e, n, "similarcolours") && __(e, t, i, r.patterns);
 	let u = !l;
 	return (n) => {
-		u || (u = !0, e_(e, t, n, {
+		u || (u = !0, T_(e, t, n, {
 			names: r.rows,
 			shape: r.shape,
 			stacked: s,
 			patterned: c
 		}));
 	};
-}, n_ = (e) => {
+}, D_ = (e) => {
 	let t = e.isConnected ? e.getScreenCTM() : null;
 	if (!t?.a || !t.d) return;
 	let n = window.devicePixelRatio || 1, r = (e, t) => (r) => (Math.round((e * r + t) * n) / n - t) / e;
@@ -7070,24 +7113,24 @@ var Ma = ([e, t, n]) => {
 		y: r(t.d, t.f),
 		scale: t.a
 	};
-}, r_ = "http://www.w3.org/2000/svg", i_ = null, a_ = (e) => {
-	i_ = e;
-}, o_ = /* @__PURE__ */ new WeakMap(), s_ = 0, c_ = (e, t, n, r) => !i_?.tile || !n.boxes && !n.slices ? null : i_.order(e, r, t.series, n.boxes ?? "slice", t.names.length), l_ = (e, t) => i_?.paper?.(e, t), u_ = (e, t) => (o_.has(e) || o_.set(e, `tf-pattern-${++s_}`), `${o_.get(e)}-${t}`), d_ = (e, t) => {
+}, O_ = "http://www.w3.org/2000/svg", k_ = null, A_ = (e) => {
+	k_ = e;
+}, j_ = /* @__PURE__ */ new WeakMap(), M_ = 0, N_ = (e, t, n, r) => !k_?.tile || !n.boxes && !n.slices ? null : k_.order(e, r, t.series, n.boxes ?? "slice", t.names.length), P_ = (e, t) => k_?.paper?.(e, t), F_ = (e, t) => (j_.has(e) || j_.set(e, `tf-pattern-${++M_}`), `${j_.get(e)}-${t}`), I_ = (e, t) => {
 	let n = document.createElement("span");
 	e.append(n);
-	let r = Array.from({ length: t }, (e, t) => (n.setAttribute("style", wr(t)), xa(ya(n, "var(--_color)"))));
+	let r = Array.from({ length: t }, (e, t) => (n.setAttribute("style", K(t)), Sa(ba(n, "var(--_color)"))));
 	return n.remove(), r;
-}, f_ = (e, t, n, r, i) => {
-	if (!i_?.tile) return;
-	let a = d_(n, i.length), o = () => f_(e, t, n, r, i), s = t.querySelector(":scope > defs");
+}, L_ = (e, t, n, r, i) => {
+	if (!k_?.tile) return;
+	let a = I_(n, i.length), o = () => L_(e, t, n, r, i), s = t.querySelector(":scope > defs");
 	s?.replaceChildren();
 	for (let e of i.keys()) t.style.removeProperty(`--_pattern-${e + 1}`);
 	i.forEach((n, i) => {
 		if (n === "none") return;
-		let c = u_(e, i), l = i_?.tile?.(e, n, a[i], c, o);
+		let c = F_(e, i), l = k_?.tile?.(e, n, a[i], c, o);
 		if (!l) return;
-		s ??= t.insertBefore(document.createElementNS(r_, "defs"), t.firstChild);
-		let u = document.createElementNS(r_, "pattern"), d = {
+		s ??= t.insertBefore(document.createElementNS(O_, "defs"), t.firstChild);
+		let u = document.createElementNS(O_, "pattern"), d = {
 			id: c,
 			patternUnits: "userSpaceOnUse",
 			width: String(l.size),
@@ -7096,17 +7139,17 @@ var Ma = ([e, t, n]) => {
 		};
 		for (let [e, t] of Object.entries(d)) u.setAttribute(e, t);
 		u.innerHTML = l.markup, s.append(u), t.style.setProperty(`--_pattern-${i + 1}`, `url("#${c}")`);
-		let f = r?.children[i], p = i_?.square?.(e, n, a[i], `${c}-square`, o);
+		let f = r?.children[i], p = k_?.square?.(e, n, a[i], `${c}-square`, o);
 		f && p && f.style.setProperty("--_square", p), f?.toggleAttribute("data-pattern", !!p);
 	});
-}, p_ = "http://www.w3.org/2000/svg", m_ = (e) => Math.round(e * 100) / 100, h_ = (e, t = {}) => {
-	let n = document.createElementNS(p_, e);
+}, R_ = "http://www.w3.org/2000/svg", z_ = (e) => Math.round(e * 100) / 100, B_ = (e, t = {}) => {
+	let n = document.createElementNS(R_, e);
 	for (let e in t) {
 		let r = t[e];
-		n.setAttribute(e, String(typeof r == "number" ? m_(r) : r));
+		n.setAttribute(e, String(typeof r == "number" ? z_(r) : r));
 	}
 	return n;
-}, g_ = (e, t, r) => {
+}, V_ = (e, t, r) => {
 	let i = document.createElement("div");
 	i.className = o;
 	let a = (i) => {
@@ -7114,11 +7157,11 @@ var Ma = ([e, t, n]) => {
 		a.type = "button", a.className = `tablechart-${i}`, a.dataset.go = i;
 		let o = document.createElement("span");
 		o.className = "tablechart-control-icon", o.setAttribute("aria-hidden", "true");
-		let s = h_("svg", {
+		let s = B_("svg", {
 			viewBox: "0 0 16 16",
 			focusable: "false"
 		});
-		s.appendChild(h_("path", { d: i === "next" ? "M6 3l5 5-5 5" : "M10 3L5 8l5 5" })), o.appendChild(s);
+		s.appendChild(B_("path", { d: i === "next" ? "M6 3l5 5-5 5" : "M10 3L5 8l5 5" })), o.appendChild(s);
 		let c = document.createElement("span");
 		c.className = "tablechart-control-label", c.textContent = e[i];
 		let l = t[i];
@@ -7137,14 +7180,14 @@ var Ma = ([e, t, n]) => {
 	return i.append(a("previous"), a("next")), i.addEventListener("mousedown", (e) => {
 		e.detail > 1 && e.preventDefault();
 	}), i;
-}, __ = [
+}, H_ = [
 	"axis-break",
 	"trend",
 	"bracket"
-], v_ = (e, t = !1) => {
+], U_ = (e, t = !1) => {
 	let n = e.hasAttribute("data-fragment");
 	if (!n && !e.querySelector("[data-fragment]")) return null;
-	let r = Array.from(d(e)?.querySelectorAll("tbody tr") ?? []), i = Array.from(d(e)?.querySelector("thead tr:last-child")?.children ?? []).slice(1), a = Array.from(e.querySelectorAll("[data-annotation]")).filter((e) => __.includes(e.getAttribute("data-annotation") ?? "")), o = (e) => e.hasAttribute("data-fragment"), s = r.map((e) => Array.from(e.querySelectorAll(":scope > td")));
+	let r = Array.from(d(e)?.querySelectorAll("tbody tr") ?? []), i = Array.from(d(e)?.querySelector("thead tr:last-child")?.children ?? []).slice(1), a = Array.from(e.querySelectorAll("[data-annotation]")).filter((e) => H_.includes(e.getAttribute("data-annotation") ?? "")), o = (e) => e.hasAttribute("data-fragment"), s = r.map((e) => Array.from(e.querySelectorAll(":scope > td")));
 	if (!n && !r.some(o) && !i.some(o) && !s.flat().some(o) && !a.some(o)) return null;
 	let c = t ? i.findIndex((e) => e.hasAttribute("data-group") && o(e)) : -1;
 	if (t && !n && c < 0) return null;
@@ -7212,29 +7255,29 @@ var Ma = ([e, t, n]) => {
 		count: l.length,
 		indexes: l
 	};
-}, y_ = (e, t, n) => e.cells[n]?.[t]?.step ?? e.series[t]?.step ?? e.rows[n]?.step ?? null, b_ = (e, t, n) => {
+}, W_ = (e, t, n) => e.cells[n]?.[t]?.step ?? e.series[t]?.step ?? e.rows[n]?.step ?? null, G_ = (e, t, n) => {
 	let r = e.cells[n]?.[t];
 	return r && r.step !== null ? r.slot : e.series[t]?.step == null ? e.rows[n]?.slot ?? 0 : n;
-}, x_ = (e, t) => (n, r) => {
-	let i = y_(e, n, r);
+}, K_ = (e, t) => (n, r) => {
+	let i = W_(e, n, r);
 	return i !== null && i >= t;
-}, S_ = (e, t, n) => {
+}, q_ = (e, t, n) => {
 	let r = e.cells.map((e) => e[t]?.step ?? Infinity), i = e.series[t]?.step ?? Math.min(...r);
 	return Number.isFinite(i) && i >= n;
-}, C_ = (e, t, n, r, i, a) => {
-	let o = $t(e, t) ? v_(e, !!i) : null;
+}, J_ = (e, t, n, r, i, a) => {
+	let o = tn(e, t) ? U_(e, !!i) : null;
 	if (!o) return null;
 	let s = 0, c = !1, l = (e, t) => r ? [0, r[e]] : [e, t], u = (e) => {
-		if (r) return x_(o, s)(...l(e, 0));
+		if (r) return K_(o, s)(...l(e, 0));
 		let t = i?.(e);
-		return t ? t.length > 0 && t.every((t) => x_(o, s)(e, t)) : S_(o, e, s);
+		return t ? t.length > 0 && t.every((t) => K_(o, s)(e, t)) : q_(o, e, s);
 	};
 	e.setAttribute("data-steps", "");
 	let d = e.getAttribute("data-chart-keys"), f = {
 		previous: t.previouslabel,
 		next: t.nextlabel,
 		hint: t.stephint
-	}, p = t.controls ? g_(f, {
+	}, p = t.controls ? V_(f, {
 		previous: d && `${d}-previous`,
 		next: d && `${d}-next`,
 		hint: d && `${d}-step`
@@ -7266,27 +7309,27 @@ var Ma = ([e, t, n]) => {
 		count: o.count,
 		indexes: o.indexes,
 		waiting: () => {
-			let e = x_(o, s);
+			let e = K_(o, s);
 			return c ? void 0 : (t, n) => e(...l(t, n));
 		},
 		arriving: (e) => (t, n) => {
-			let r = y_(o, ...l(t, n));
-			return r !== null && r >= e && r < s ? b_(o, ...l(t, n)) : null;
+			let r = W_(o, ...l(t, n));
+			return r !== null && r >= e && r < s ? G_(o, ...l(t, n)) : null;
 		},
 		to: g,
 		printing: (e) => {
 			c = e;
 		}
 	};
-}, w_ = (e) => {
+}, Y_ = (e) => {
 	let t = e.split("|"), n = (e) => e && /^\d+$/.test(e) ? Number(e) : null;
 	return t[0] === "total" || t[0] === "name" && t[1] !== "end" ? [null, n(t[1])] : t[0] === "name" ? [n(t[2]), null] : [n(t[1]), n(t[2])];
-}, T_ = (e) => e.filter((e) => e !== null), E_ = (e, t, n, r) => {
+}, X_ = (e) => e.filter((e) => e !== null), Z_ = (e, t, n, r) => {
 	let i = (e) => {
-		let r = T_(Array.from({ length: n }, (n, r) => t(r, e)));
+		let r = X_(Array.from({ length: n }, (n, r) => t(r, e)));
 		return r.length ? Math.max(...r) : null;
 	}, a = ([e, n]) => n === null ? null : (e === null ? null : t(e, n)) ?? i(n), o = (n, i) => {
-		let a = T_(e.marks.map((e) => e.kind === "point" && w_(e.key)[0] === i ? t(i, e.row) : null));
+		let a = X_(e.marks.map((e) => e.kind === "point" && Y_(e.key)[0] === i ? t(i, e.row) : null));
 		if (!a.length) return n;
 		let [o, s] = [Math.min(...a), Math.max(...a)];
 		return {
@@ -7299,7 +7342,7 @@ var Ma = ([e, t, n]) => {
 	return {
 		...e,
 		marks: e.marks.map((e) => {
-			let t = w_(e.key);
+			let t = Y_(e.key);
 			if (e.kind === "run" && t[0] !== null) return o(e, t[0]);
 			let n = a(t);
 			return n === null ? e : {
@@ -7308,7 +7351,7 @@ var Ma = ([e, t, n]) => {
 			};
 		})
 	};
-}, D_ = (e, t, n, r) => {
+}, Q_ = (e, t, n, r) => {
 	let i = (e) => Array.from({ length: n }, (e, t) => t).filter((n) => t(e, n) !== null), a = (e, t) => {
 		let n = i(e)[0] ?? t;
 		return (t - n + +(n > 0)) * r;
@@ -7316,7 +7359,7 @@ var Ma = ([e, t, n]) => {
 	return {
 		...e,
 		marks: e.marks.map((e) => {
-			let [t, n] = w_(e.key);
+			let [t, n] = Y_(e.key);
 			if (t === null) return e;
 			let o = i(t);
 			if (!o.length) return e;
@@ -7334,25 +7377,25 @@ var Ma = ([e, t, n]) => {
 			};
 		})
 	};
-}, O_ = (e, t, n, r, i, a) => {
+}, $_ = (e, t, n, r, i, a) => {
 	let o = n.names.map((e, t) => t), s = n.series.map((e, t) => t);
 	if (r) {
-		let n = s.flatMap((e) => o.map((n) => t(e, n) ?? -1)), r = Bu(a, Math.max(0, ...n) + 1);
-		return [E_(e, t, s.length, r.stagger / r.duration), {
+		let n = s.flatMap((e) => o.map((n) => t(e, n) ?? -1)), r = ud(a, Math.max(0, ...n) + 1);
+		return [Z_(e, t, s.length, r.stagger / r.duration), {
 			duration: r.duration,
 			ease: a.ease
 		}];
 	}
 	if (i) return [e, {
-		duration: Vu(a).duration,
+		duration: dd(a).duration,
 		ease: a.ease
 	}];
-	let c = Uu(a, Math.max(1, ...s.map((e) => o.filter((n) => t(e, n) !== null).length)));
-	return [D_(e, t, o.length, c.stagger / c.duration), {
+	let c = pd(a, Math.max(1, ...s.map((e) => o.filter((n) => t(e, n) !== null).length)));
+	return [Q_(e, t, o.length, c.stagger / c.duration), {
 		duration: c.duration,
 		ease: a.ease
 	}];
-}, k_ = (e, t, n) => {
+}, ev = (e, t, n) => {
 	let r = {
 		figure: e,
 		refresh: n.refresh,
@@ -7377,182 +7420,186 @@ var Ma = ([e, t, n]) => {
 		}
 	};
 	return r;
-}, A_ = 0, j_ = (e) => e.hasAttribute("aria-label") || e.hasAttribute("aria-labelledby"), M_ = (e) => {
+}, tv = 0, nv = (e) => e.hasAttribute("aria-label") || e.hasAttribute("aria-labelledby"), rv = (e) => {
 	let t = "";
 	for (let n = e.previousSibling; n && (t = (n.textContent ?? "") + t, !t.trim()); n = n.previousSibling);
 	return t.trim();
-}, N_ = (e) => {
+}, iv = (e) => {
 	for (let t of e.querySelectorAll("br")) {
-		if (t.previousElementSibling?.classList.contains("tablechart-sr") || /[.!?:;,…]$/.test(M_(t))) continue;
+		if (t.previousElementSibling?.classList.contains("tablechart-sr") || /[.!?:;,…]$/.test(rv(t))) continue;
 		let e = document.createElement("span");
 		e.className = n, e.textContent = ". ", t.before(e);
 	}
-}, P_ = (e) => {
+}, av = (e) => {
 	let t = e.querySelector(":scope > figcaption");
 	if (!t) return;
-	N_(t);
+	iv(t);
 	let n = (e) => {
-		t.id ||= `tablechart-title-${++A_}`, e.setAttribute("aria-labelledby", t.id);
+		t.id ||= `tablechart-title-${++tv}`, e.setAttribute("aria-labelledby", t.id);
 	};
-	j_(e) || n(e);
+	nv(e) || n(e);
 	let r = d(e);
-	r && !j_(r) && !r.querySelector(":scope > caption") && n(r);
-}, F_ = (e, t, n) => {
+	r && !nv(r) && !r.querySelector(":scope > caption") && n(r);
+}, ov = (e, t, n) => {
 	let r = ["aria-labelledby", "aria-label"].find((t) => e.hasAttribute(t));
 	!r || e.hasAttribute("role") && e.getAttribute("role") !== "group" || (n ? (e.setAttribute("role", "group"), t.removeAttribute("aria-hidden"), t.setAttribute("role", "img"), t.setAttribute(r, e.getAttribute(r) ?? "")) : (e.removeAttribute("role"), t.setAttribute("aria-hidden", "true"), t.setAttribute("role", "presentation"), t.removeAttribute(r)));
-}, I_ = [
+}, sv = [
 	"never",
 	"auto",
 	"print",
 	"always"
-], L_ = (e, t, n) => {
+], cv = (e, t, n) => {
 	let r = e.getAttribute(t);
-	return r && I_.includes(r) ? r : n;
-}, R_ = (e, t, n) => {
-	let r = L_(e, "data-chart-table", n.table);
-	r === "never" ? e.removeAttribute("data-table") : e.setAttribute("data-table", r), e.setAttribute("data-summary", L_(e, "data-chart-summary", n.summary)), e.toggleAttribute("data-long", t.names.length * t.series.length > n.tablelimit);
-}, z_ = (e, t, { off: n, waiting: r }) => {
+	return r && sv.includes(r) ? r : n;
+}, lv = (e, t, n) => {
+	let r = cv(e, "data-chart-table", n.table);
+	r === "never" ? e.removeAttribute("data-table") : e.setAttribute("data-table", r), e.setAttribute("data-summary", cv(e, "data-chart-summary", n.summary)), e.toggleAttribute("data-long", t.names.length * t.series.length > n.tablelimit);
+}, uv = (e, t, { off: n, waiting: r }) => {
 	let i = ({ key: e, row: t, source: n, until: r }) => r === void 0 ? [e] : Array.from({ length: r - t + 1 }, (e, r) => `value|${n?.series}|${t + r}`), a = new Set(e.marks.flatMap((e) => e.kind === "text" && e.opacity > 0 ? i(e) : [])), o = (e, i) => t.values[e][i] !== null && !n.has(e) && !r?.(e, i), s = (e, n) => t.values.every((t, r) => r === e || !o(r, n) || !t[n]);
 	return t.values.some((e, t) => e.some((e, n) => o(t, n) && !a.has(`value|${t}|${n}`) && !(a.has(`total|${n}`) && s(t, n))));
-}, B_ = null, V_ = /* @__PURE__ */ new Set(), H_ = () => B_, U_ = (e) => (V_.add(e), () => V_.delete(e)), W_ = (e) => {
+}, dv = null, fv = /* @__PURE__ */ new Set(), pv = () => dv, mv = (e) => (fv.add(e), () => fv.delete(e)), hv = (e) => {
 	let t = e.replace(/\s+/g, " ").trim();
 	return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, "\"\"")}"` : t;
-}, G_ = (e) => (e.querySelector(":scope > figcaption")?.textContent ?? "").replace(/\s+/g, " ").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "chart", K_ = (e) => {
+}, gv = (e) => (e.querySelector(":scope > figcaption")?.textContent ?? "").replace(/\s+/g, " ").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "chart", _v = (e) => {
 	let t = d(e);
-	return t ? Array.from(t.querySelectorAll("tr")).map((e) => Array.from(e.children).filter((e) => e.tagName === "TH" || e.tagName === "TD")).filter((e) => e.length > 0).map((e) => e.map((e) => W_(e.textContent ?? "")).join(",")).join("\r\n") : "";
-}, q_ = (e, t) => {
-	let n = K_(e);
+	return t ? Array.from(t.querySelectorAll("tr")).map((e) => Array.from(e.children).filter((e) => e.tagName === "TH" || e.tagName === "TD")).filter((e) => e.length > 0).map((e) => e.map((e) => hv(e.textContent ?? "")).join(",")).join("\r\n") : "";
+}, vv = (e, t) => {
+	let n = _v(e);
 	if (!n) return;
 	let r = new Blob(["﻿" + n], { type: "text/csv;charset=utf-8" }), i = URL.createObjectURL(r), a = document.createElement("a");
-	a.href = i, a.download = t ?? `${G_(e)}.csv`, document.body.append(a), a.click(), a.remove(), setTimeout(() => URL.revokeObjectURL(i), 0);
-}, J_ = "http://www.w3.org/2000/svg", Y_ = [
+	a.href = i, a.download = t ?? `${gv(e)}.csv`, document.body.append(a), a.click(), a.remove(), setTimeout(() => URL.revokeObjectURL(i), 0);
+}, yv = "http://www.w3.org/2000/svg", bv = [
 	"table",
 	"csv",
 	"svg",
 	"plot"
-], X_ = {
+], xv = {
 	button: "Chart options",
 	showTable: "Show data table",
 	hideTable: "Hide data table",
 	csv: "Download CSV",
 	svg: "Download SVG",
 	plot: "Download SVG (chart only)"
-}, Z_ = (e) => Y_.includes(e), Q_ = (e, t) => {
+}, Sv = (e) => bv.includes(e), Cv = (e, t) => {
 	let n = e.getAttribute("data-chart-menu");
-	return n === "false" ? [] : n === "" || n === "true" ? [...Y_] : n === null ? t.menu === !0 ? [...Y_] : Array.isArray(t.menu) ? t.menu.filter(Z_) : [] : n.split(/[\s,]+/).map((e) => e.trim().toLowerCase()).filter(Z_);
-}, $_ = () => {
-	let e = document.createElementNS(J_, "svg");
+	return n === "false" ? [] : n === "" || n === "true" ? [...bv] : n === null ? t.menu === !0 ? [...bv] : Array.isArray(t.menu) ? t.menu.filter(Sv) : [] : n.split(/[\s,]+/).map((e) => e.trim().toLowerCase()).filter(Sv);
+}, wv = () => {
+	let e = document.createElementNS(yv, "svg");
 	e.setAttribute("aria-hidden", "true"), e.setAttribute("viewBox", "0 0 16 16"), e.setAttribute("width", "16"), e.setAttribute("height", "16");
 	for (let t of [
 		3,
 		8,
 		13
 	]) {
-		let n = document.createElementNS(J_, "circle");
+		let n = document.createElementNS(yv, "circle");
 		n.setAttribute("cx", String(t)), n.setAttribute("cy", "8"), n.setAttribute("r", "1.4"), e.append(n);
 	}
 	return e;
-}, ev = (e, t) => {
-	let n = !!d(e), r = e.getAttribute("data-table") === "always", i = !!H_();
+}, Tv = (e, t) => {
+	let n = !!d(e), r = e.getAttribute("data-table") === "always", i = !!pv();
 	return t.filter((e) => e === "table" ? n && !r : e === "csv" ? n : e === "svg" || e === "plot" ? i : !1);
-}, tv = (e, t) => {
-	let n = Q_(e, t);
+}, Ev = (e, t) => {
+	let n = Cv(e, t);
 	if (!n.length) return () => {};
 	let r = {
-		...X_,
+		...xv,
 		...t.menulabels
 	}, i = null, a = null, o = null, s = !1, c = (e = !1) => {
 		s && a && o && (s = !1, a.setAttribute("aria-expanded", "false"), o.hidden = !0, e && a.focus());
 	}, l = (t) => {
-		t === "table" ? e.toggleAttribute("data-menu-table") : t === "csv" ? q_(e) : t === "svg" ? H_()?.downloadSvg(e, void 0, { padding: 12 }) : t === "plot" && H_()?.downloadSvg(e, `${G_(e)}-chart.svg`, {
+		t === "table" ? e.toggleAttribute("data-menu-table") : t === "csv" ? vv(e) : t === "svg" ? pv()?.downloadSvg(e, void 0, { padding: 12 }) : t === "plot" && pv()?.downloadSvg(e, `${gv(e)}-chart.svg`, {
 			title: !1,
 			background: !1,
 			decorative: !0
 		}), c(!0);
 	}, u = (t) => t === "table" ? e.hasAttribute("data-menu-table") ? r.hideTable : r.showTable : t === "csv" ? r.csv : t === "svg" ? r.svg : r.plot, d = () => {
 		if (!o) return [];
-		let t = ev(e, n).map((e) => {
+		let t = Tv(e, n).map((e) => {
 			let t = document.createElement("button");
-			return t.type = "button", t.setAttribute("role", "menuitem"), t.dataset.action = e, t.textContent = u(e), t.addEventListener("click", () => l(e)), t;
+			return t.type = "button", t.setAttribute("role", "menuitem"), t.tabIndex = -1, t.dataset.action = e, t.textContent = u(e), t.addEventListener("click", () => l(e)), t;
 		});
 		return o.replaceChildren(...t), t;
 	}, f = (e) => {
 		if (!a || !o) return;
 		let t = d();
-		t.length && (s = !0, a.setAttribute("aria-expanded", "true"), o.hidden = !1, e && t[0].focus());
+		t.length && (s = !0, a.setAttribute("aria-expanded", "true"), o.hidden = !1, e && t[e === "first" ? 0 : t.length - 1].focus());
 	}, p = (e) => {
 		s && i && !i.contains(e.target) && c(!1);
 	}, m = (e) => {
 		if (!s || !o) return;
 		let t = Array.from(o.querySelectorAll("[role=\"menuitem\"]"));
 		if (!t.length) return;
+		if (e.key === "Tab") {
+			c(!1);
+			return;
+		}
 		if (e.key === "Escape") {
 			e.preventDefault(), c(!0);
 			return;
 		}
 		let n = t.indexOf(document.activeElement);
-		e.key === "ArrowDown" ? (e.preventDefault(), t[(n + 1) % t.length].focus()) : e.key === "ArrowUp" ? (e.preventDefault(), t[(n - 1 + t.length) % t.length].focus()) : e.key === "Home" ? (e.preventDefault(), t[0].focus()) : e.key === "End" && (e.preventDefault(), t[t.length - 1].focus());
+		e.key === "ArrowDown" ? (e.preventDefault(), t[(n + 1) % t.length].focus()) : e.key === "ArrowUp" ? (e.preventDefault(), t[(n < 0 ? t.length : n) - 1].focus()) : e.key === "Home" ? (e.preventDefault(), t[0].focus()) : e.key === "End" && (e.preventDefault(), t[t.length - 1].focus());
 	}, h = () => {
-		!i && ev(e, n).length && (i = document.createElement("div"), i.className = "tablechart-menu", a = document.createElement("button"), a.type = "button", a.className = "tablechart-menu-button", a.setAttribute("aria-haspopup", "menu"), a.setAttribute("aria-expanded", "false"), a.setAttribute("aria-label", r.button), a.append($_()), o = document.createElement("div"), o.className = "tablechart-menu-list", o.setAttribute("role", "menu"), o.hidden = !0, a.addEventListener("click", (e) => {
-			s ? c(!1) : f(e.detail === 0);
+		!i && Tv(e, n).length && (i = document.createElement("div"), i.className = "tablechart-menu", a = document.createElement("button"), a.type = "button", a.className = "tablechart-menu-button", a.setAttribute("aria-haspopup", "menu"), a.setAttribute("aria-expanded", "false"), a.setAttribute("aria-label", r.button), a.append(wv()), o = document.createElement("div"), o.className = "tablechart-menu-list", o.setAttribute("role", "menu"), o.hidden = !0, a.addEventListener("click", (e) => {
+			s ? c(!1) : f(e.detail === 0 ? "first" : null);
 		}), a.addEventListener("keydown", (e) => {
-			s || e.key !== "ArrowDown" && e.key !== "ArrowUp" || (e.preventDefault(), e.stopPropagation(), f(!0));
+			s || e.key !== "ArrowDown" && e.key !== "ArrowUp" || (e.preventDefault(), e.stopPropagation(), f(e.key === "ArrowUp" ? "last" : "first"));
 		}), i.addEventListener("keydown", m), i.addEventListener("focusout", (e) => {
 			s && i && !i.contains(e.relatedTarget) && c(!1);
 		}), i.append(a, o), e.setAttribute("data-menu", ""), e.prepend(i), document.addEventListener("click", p));
 	};
 	h();
-	let g = U_(h);
+	let g = mv(h);
 	return () => {
 		g(), document.removeEventListener("click", p), i?.remove(), e.removeAttribute("data-menu"), e.removeAttribute("data-menu-table");
 	};
-}, nv = /* @__PURE__ */ new WeakMap(), rv = (e, t) => {
-	nv.set(e, t);
-}, iv = (e) => {
-	nv.delete(e);
-}, av = 4, ov = (e) => {
+}, Dv = /* @__PURE__ */ new WeakMap(), Ov = (e, t) => {
+	Dv.set(e, t);
+}, kv = (e) => {
+	Dv.delete(e);
+}, Av = 4, jv = (e) => {
 	let t = e.closest("[data-chart-group]");
 	if (!t) return null;
 	let n = t.getAttribute("data-chart-group"), r = n ? Array.from(document.querySelectorAll(`[data-chart-group="${CSS.escape(n)}"]`)) : [t];
 	return {
-		figures: r.flatMap((e) => e.matches("figure") ? [e] : Array.from(e.querySelectorAll("figure"))).filter((e) => nv.has(e)),
+		figures: r.flatMap((e) => e.matches("figure") ? [e] : Array.from(e.querySelectorAll("figure"))).filter((e) => Dv.has(e)),
 		shared: r.some((e) => e.hasAttribute("data-chart-group-scale"))
 	};
-}, sv = (e) => nv.get(e), cv = (e, t) => {
+}, Mv = (e) => Dv.get(e), Nv = (e, t) => {
 	let n = e.getBoundingClientRect().top;
-	return t.filter((e) => Math.abs(e.getBoundingClientRect().top - n) < av);
-}, lv = (e) => e.reduce((e, t) => Math.max(e, t), -Infinity), uv = (e) => {
-	let t = ov(e);
-	if (!t?.shared || !nv.has(e) || t.figures.length < 2) return;
+	return t.filter((e) => Math.abs(e.getBoundingClientRect().top - n) < Av);
+}, Pv = (e) => e.reduce((e, t) => Math.max(e, t), -Infinity), Fv = (e) => {
+	let t = jv(e);
+	if (!t?.shared || !Dv.has(e) || t.figures.length < 2) return;
 	let n = t.figures.flatMap((e) => {
-		let t = sv(e).needs();
+		let t = Mv(e).needs();
 		return t ? [{
 			one: e,
 			needs: t
 		}] : [];
 	});
 	if (n.length < 2) return;
-	let r = new Set(cv(e, t.figures)), i = n.flatMap(({ one: e, needs: t }) => r.has(e) ? [t] : []), a = i.length ? i : n.map(({ needs: e }) => e);
+	let r = new Set(Nv(e, t.figures)), i = n.flatMap(({ one: e, needs: t }) => r.has(e) ? [t] : []), a = i.length ? i : n.map(({ needs: e }) => e);
 	return {
-		low: -lv(n.map(({ needs: e }) => -e.low)),
-		high: lv(n.map(({ needs: e }) => e.high)),
-		plot: lv(a.map((e) => e.plot)),
-		above: lv(a.map((e) => e.above)),
-		below: lv(a.map((e) => e.below))
+		low: -Pv(n.map(({ needs: e }) => -e.low)),
+		high: Pv(n.map(({ needs: e }) => e.high)),
+		plot: Pv(a.map((e) => e.plot)),
+		above: Pv(a.map((e) => e.above)),
+		below: Pv(a.map((e) => e.below))
 	};
-}, dv = (e) => {
-	let t = ov(e);
-	if (t?.shared) for (let n of t.figures) n !== e && sv(n).follow();
-}, fv = (e) => lv(Array.from(e.children).flatMap((e) => getComputedStyle(e).position === "absolute" ? [] : [e.getBoundingClientRect().bottom])), pv = (e) => {
-	let t = ov(e);
+}, Iv = (e) => {
+	let t = jv(e);
+	if (t?.shared) for (let n of t.figures) n !== e && Mv(n).follow();
+}, Lv = (e) => Pv(Array.from(e.children).flatMap((e) => getComputedStyle(e).position === "absolute" ? [] : [e.getBoundingClientRect().bottom])), Rv = (e) => {
+	let t = jv(e);
 	if (!t) return;
-	for (let e of t.figures) sv(e).plot.style.marginBottom = "";
-	let n = t.figures.filter((e) => !sv(e).apart), r = (e) => sv(e).foot?.() ?? sv(e).plot.getBoundingClientRect().bottom, i = new Map(n.map((e) => [e, fv(e) - r(e)])), a = new Map(n.map((e) => [e, cv(e, n)]));
+	for (let e of t.figures) Mv(e).plot.style.marginBottom = "";
+	let n = t.figures.filter((e) => !Mv(e).apart), r = (e) => Mv(e).foot?.() ?? Mv(e).plot.getBoundingClientRect().bottom, i = new Map(n.map((e) => [e, Lv(e) - r(e)])), a = new Map(n.map((e) => [e, Nv(e, n)]));
 	for (let e of n) {
-		let t = a.get(e) ?? [], n = t.length > 1 ? lv(t.map((e) => i.get(e) ?? 0)) - (i.get(e) ?? 0) : 0;
-		n > .5 && (sv(e).plot.style.marginBottom = `${Math.round(n * 100) / 100}px`);
+		let t = a.get(e) ?? [], n = t.length > 1 ? Pv(t.map((e) => i.get(e) ?? 0)) - (i.get(e) ?? 0) : 0;
+		n > .5 && (Mv(e).plot.style.marginBottom = `${Math.round(n * 100) / 100}px`);
 	}
-}, mv = (e, t, n, r, i = !0) => {
+}, zv = (e, t, n, r, i = !0) => {
 	let a = new IntersectionObserver((e) => {
 		let t = e[e.length - 1];
 		t.isIntersecting ? t.intersectionRatio >= r && n.inView() : n.outOfView();
@@ -7561,7 +7608,7 @@ var Ma = ([e, t, n]) => {
 			c = 0, l() && (s = t.clientWidth, n.resized());
 		}));
 	}), d = (e) => {
-		Wd(e), n.print(e);
+		hf(e), n.print(e);
 	}, [f, p] = [() => d(!0), () => d(!1)], m = matchMedia("print"), h = (e) => n.paper(e.matches), g = i ? [a, o] : [];
 	for (let t of g) t.observe(e);
 	return u.observe(t), window.addEventListener("resize", n.scaled), window.addEventListener("beforeprint", f), window.addEventListener("afterprint", p), m.addEventListener("change", h), {
@@ -7577,48 +7624,46 @@ var Ma = ([e, t, n]) => {
 			window.removeEventListener("resize", n.scaled), window.removeEventListener("beforeprint", f), window.removeEventListener("afterprint", p), m.removeEventListener("change", h);
 		}
 	};
-}, hv = "http://www.w3.org/2000/svg", gv = 3e3, _v = (e) => e.marks.filter((e) => e.opacity > 0).length;
+}, Bv = "http://www.w3.org/2000/svg", Vv = 3e3, Hv = (e) => e.marks.filter((e) => e.opacity > 0).length;
 ml();
-var vv = (e, t) => {
+var Uv = (e, t) => {
 	let n = getComputedStyle(e).getPropertyValue("--tablechart-type").trim();
 	return (t === "column" || t === "bar") && (n === "column" || n === "bar") ? n : t;
-}, yv = (e, t, n) => {
-	let r = R(e, n.langattribute);
-	return t.read ? t.read(e, r) : t.kinds ? yl(e, r, n.langattribute) : t.slices ? hl(e, r, n.langattribute) : r;
-}, bv = [
+}, Wv = (e, t, n) => {
+	let r = Tl(e, n.langattribute);
+	return t.read ? t.read(e, r) : t.kinds ? Al(e, r, n.langattribute) : t.slices ? El(e, r, n.langattribute) : r;
+}, Gv = [
 	"rising steps",
 	"falling steps",
 	"totals"
-], xv = 700, Sv = (e, t) => e.length === t.length && e.every((e, n) => e.length === t[n].length && e.every((e, r) => e === t[n][r])), Cv = ({ values: e, points: t }) => t ? [
+], Kv = 700, qv = (e, t) => e.length === t.length && e.every((e, n) => e.length === t[n].length && e.every((e, r) => e === t[n][r])), Jv = ({ values: e, points: t }) => t ? [
 	...e,
 	t.x,
 	t.y,
 	...t.size ? [t.size] : []
-] : e, wv = 500, Tv = (e, t = u) => {
-	let n = d(e), r = 0;
-	if (n) for (let e = 0; e < n.tBodies.length; e++) r += n.tBodies[e].rows.length;
-	e.toggleAttribute("data-huge", r > wv), e.dispatchEvent(new CustomEvent("tablechart:table", { bubbles: !0 })), P_(e), $g(e, t);
-	let o = e.getAttribute("data-chart") || "column", s = fl(o);
-	if (!s) return console.warn(`[Tablechart] Unknown chart type "${o}" in data-chart.`, e), null;
-	let c = fl(vv(e, o)) ?? s, l = c.build === "rows", f = Qt(e, t), p = !l && f === "grow", m = !!c.boxes, h = yv(e, c, t), g = bd(h, c, o), _ = gt(e, xd(e, h, c, g, t), c, o, e.hasAttribute("data-chart-stack")), v = _.data, y = _.groups ?? (v.waterfall ? v.series.length : null), b = /* @__PURE__ */ new Set(), x = Zt(e, t), S = Uf(e), C = Wf(S), w = Jf(e), T = Ep(e), E = Im(e);
-	T && (T.from !== null || T.to !== null) && !c.boxes && console.warn("[tablechart] This kind of chart cannot break its scale.");
+] : e, Yv = 500, Xv = (e, t = u) => {
+	e.toggleAttribute("data-huge", f(d(e)) > Yv), e.dispatchEvent(new CustomEvent("tablechart:table", { bubbles: !0 })), av(e), w_(e, t);
+	let n = e.getAttribute("data-chart") || "column", r = fl(n);
+	if (!r) return console.warn(`[Tablechart] Unknown chart type "${n}" in data-chart.`, e), null;
+	let o = fl(Uv(e, n)) ?? r, s = o.build === "rows", c = en(e, t), l = !s && c === "grow", p = !!o.boxes, m = Wv(e, o, t), h = Gd(m, o, n), g = vt(e, Kd(e, m, o, h, t), o, n, e.hasAttribute("data-chart-stack")), _ = g.data, v = g.groups ?? (_.waterfall ? _.series.length : null), y = /* @__PURE__ */ new Set(), b = $t(e, t), x = pp(e), S = mp(x, _.points ? !0 : void 0), C = _.points ? mp(x, !1) : void 0, w = vp(e), T = Xp(e), E = sh(e);
+	T && (T.from !== null || T.to !== null) && !o.boxes && console.warn("[tablechart] This kind of chart cannot break its scale.");
 	let D = 0, O = xo(e, t), k = document.createElement("div");
 	k.className = "tablechart-plot";
-	let A = document.createElementNS(hv, "svg"), j = document.createElement("div");
+	let A = document.createElementNS(Bv, "svg"), j = document.createElement("div");
 	j.className = "tablechart-values", k.append(A, j);
-	let ee = c.minBand ? oh(e, o, t) : null;
-	A.setAttribute("aria-hidden", "true"), j.setAttribute("aria-hidden", "true"), A.setAttribute("role", "presentation"), R_(e, h, t);
-	let te = tv(e, t);
-	e.style.setProperty("--_series-count", String(v.series.length));
-	let ne = Number.parseFloat(e.dataset.chartAspect ?? "");
-	ne > 0 && e.style.setProperty("--_room", String(ne));
-	let re = y === null ? void 0 : v.series, M = Nd(e, t, re), N = Pd(M, b, v.series.length);
-	Id(e, N, v.series.length), wf(e);
-	let ie = c.slices ? "--tablechart-slice-color-end" : "--tablechart-series-color-end";
+	let M = o.minBand ? jh(e, n, t) : null;
+	A.setAttribute("aria-hidden", "true"), j.setAttribute("aria-hidden", "true"), A.setAttribute("role", "presentation"), lv(e, m, t);
+	let ee = Ev(e, t);
+	e.style.setProperty("--_series-count", String(_.series.length));
+	let te = Number.parseFloat(e.dataset.chartAspect ?? "");
+	te > 0 && e.style.setProperty("--_room", String(te));
+	let ne = v === null ? void 0 : _.series, re = rf(e, t, ne), N = af(re, y, _.series.length);
+	sf(e, N, _.series.length), Jf(e);
+	let ie = o.slices ? "--tablechart-slice-color-end" : "--tablechart-series-color-end";
 	e.toggleAttribute("data-series-range", !!getComputedStyle(e).getPropertyValue(ie).trim());
-	let ae = Rd(v, c), P = (!!c.stacked || e.hasAttribute("data-chart-stack")) && !ae.size;
-	k.toggleAttribute("data-side-by-side", m && !P && !v.grouped && !v.waterfall && v.series.length - g.size > 1);
-	let oe = _d(e, v, c, ae.size > 0, O, t), se = !!c.lines && v.series.length > 1 && !oe, ce = v.series.length, le = c_(e, v, c, t), ue = le?.map((t, n) => t === "none" ? null : u_(e, n)), F = {
+	let ae = lf(_, o), oe = (!!o.stacked || e.hasAttribute("data-chart-stack")) && !ae.size;
+	k.toggleAttribute("data-side-by-side", p && !oe && !_.grouped && !_.waterfall && _.series.length - h.size > 1);
+	let se = Hd(e, _, o, ae.size > 0, O, t), ce = !!o.lines && _.series.length > 1 && !se, P = _.series.length, le = N_(e, _, o, t), ue = le?.map((t, n) => t === "none" ? null : F_(e, n)), F = {
 		inks: [],
 		plainInks: [],
 		nameInks: [],
@@ -7626,75 +7671,76 @@ var vv = (e, t) => {
 		gridHalos: !1
 	}, I = null, de, fe = "", pe = 0, me = () => {
 		let e = I?.waiting();
-		return e && y !== null ? (t, n) => e(0, n) : e;
+		return e && v !== null ? (t, n) => e(0, n) : e;
 	}, he = (n = !1) => ({
-		off: b,
+		off: y,
 		agreed: de,
 		muted: N,
-		grows: p,
+		grows: l,
 		empty: n,
-		hidden: y === null ? void 0 : ft(v, b),
+		hidden: v === null ? void 0 : mt(_, y),
 		waiting: me(),
 		namesInSequence: (e.getAttribute("data-chart-names-entrance") ?? t.namesEntrance) === "in-sequence",
-		stacked: P,
-		smooth: x === "smooth",
-		flat: x === "step",
-		floats: !!c.floats,
+		stacked: oe,
+		smooth: b === "smooth",
+		flat: b === "step",
+		floats: !!o.floats,
 		ringFill: t.ringfill,
 		right: ae,
 		width: k.clientWidth,
-		axis: zd(e, t, c.axis),
-		grid: Yt(e, "data-chart-grid", t.grid),
-		ticks: Yt(e, "data-chart-ticks", t.ticks),
+		axis: uf(e, t, o.axis),
+		grid: Zt(e, "data-chart-grid", t.grid),
+		ticks: Zt(e, "data-chart-ticks", t.ticks),
 		inks: F.inks,
 		plainInks: F.plainInks,
 		overInks: F.over,
 		borders: F.borders,
 		patterns: ue,
-		endNames: se,
+		endNames: ce,
 		nameInks: F.nameInks,
-		halos: Cf(e, "texthalos"),
-		lines: g,
+		halos: qf(e, "texthalos"),
+		lines: h,
 		lineHalos: {
-			line: Cf(e, "linehalos"),
-			point: Cf(e, "markerhalos")
+			line: qf(e, "linehalos"),
+			point: qf(e, "markerhalos")
 		},
-		valueAlign: Bd(e),
-		labels: Vd(e, t),
+		valueAlign: df(e),
+		labels: ff(e, t),
 		pick: O,
-		scale: Oe(e.dataset.chartScaleY ?? e.dataset.chartScale) ?? void 0,
-		scaleX: Oe(e.dataset.chartScaleX) ?? void 0,
+		scale: je(e.dataset.chartScaleY ?? e.dataset.chartScale) ?? void 0,
+		scaleX: je(e.dataset.chartScaleX) ?? void 0,
 		names: e.hasAttribute("data-chart-names") ? e.getAttribute("data-chart-names") !== "false" : t.names,
 		ordered: e.hasAttribute("data-chart-ordered"),
-		reach: C,
-		cut: c.boxes && !ae?.size && T ? {
+		reach: S,
+		reachX: C,
+		cut: o.boxes && !ae?.size && T ? {
 			...T,
-			gap: Tp(e)
+			gap: Yp(e)
 		} : void 0,
-		snap: m ? n_(A) : void 0,
-		css: Mn(e),
+		snap: p ? D_(A) : void 0,
+		css: Pn(e),
 		aspect: t.aspect,
 		barFill: t.barfill
-	}), ge = (e) => e, _e = null, ve = () => !b.size && (!I?.waiting() || I.step === I.count), ye = () => {
-		de = uv(e);
+	}), ge = (e) => e, _e = null, ve = () => !y.size && (!I?.waiting() || I.step === I.count), ye = () => {
+		de = Fv(e);
 		let t = JSON.stringify(de ?? null);
 		return t !== fe && (fe = t, _e = null, !0);
 	}, be = () => {
 		let e = k.clientWidth;
 		return _e?.width !== e && (_e = {
-			scene: c.scene(v, {
+			scene: o.scene(_, {
 				...he(),
 				off: /* @__PURE__ */ new Set(),
 				hidden: void 0,
-				muted: Pd(M, /* @__PURE__ */ new Set(), ce),
+				muted: af(re, /* @__PURE__ */ new Set(), P),
 				waiting: void 0
 			}, j),
 			width: e
 		}), _e.scene;
 	}, xe = /* @__PURE__ */ new Set(), Se = (e) => {
-		let t = c.scene(v, e, j);
+		let t = o.scene(_, e, j);
 		return xe = new Set(t.marks.map((e) => e.key)), t;
-	}, Ce = (e) => w.length || S.length || E.length || T ? {
+	}, Ce = (e) => w.length || x.length || E.length || T ? {
 		...e,
 		marks: e.marks.map((e) => xe.has(e.key) || e.into || e.frame ? e : {
 			...e,
@@ -7704,371 +7750,371 @@ var vv = (e, t) => {
 		let r = {
 			...t,
 			outerRoom: t.empty ? D : 0
-		}, i = Cp(n(r), {
+		}, i = qp(n(r), {
 			specs: w,
-			data: v,
+			data: _,
 			ask: r,
 			layer: j
 		});
 		for (let e = 0; !t.empty && i.overflow > 0 && e < 3; e++) r = {
 			...r,
 			outerRoom: (r.outerRoom ?? 0) + i.overflow
-		}, i = Cp(n(r), {
+		}, i = qp(n(r), {
 			specs: w,
-			data: v,
+			data: _,
 			ask: r,
 			layer: j
 		});
-		return !t.empty && D !== (r.outerRoom ?? 0) && queueMicrotask(() => dv(e)), t.empty || (D = r.outerRoom ?? 0), {
+		return !t.empty && D !== (r.outerRoom ?? 0) && queueMicrotask(() => Iv(e)), t.empty || (D = r.outerRoom ?? 0), {
 			scene: i.scene,
 			asked: r
 		};
 	}, L = (n = !1, r = !1) => {
-		ye(), e.style.setProperty("--_counter", `${Xe(j, "tablechart-value").toFixed(4)}em`);
+		ye(), e.style.setProperty("--_counter", `${Qe(j, "tablechart-value").toFixed(4)}em`);
 		let i = !n && !ve(), a = {
 			...he(n),
 			whole: i ? be() : null
-		}, o = xm(S, v, {
+		}, s = Km(x, _, {
 			...a,
 			off: /* @__PURE__ */ new Set(),
 			hidden: void 0
-		}, j, pl(c)), s = xm(S, v, a, j, pl(c)), l = o.side, u = l === "beside" ? Math.max(o.room, s.room) : 0, d = E.length && !pl(c) ? {
+		}, j, pl(o)), c = Km(x, _, a, j, pl(o)), l = s.side, u = l === "beside" ? Math.max(s.room, c.room) : 0, d = E.length && !pl(o) ? {
 			...a,
-			noteRoom: Rm(j)
+			noteRoom: lh(j)
 		} : a, f = u ? {
 			...d,
 			endRoom: Math.max(a.endRoom ?? 0, u)
-		} : d, p = (e) => Pm(zp(Se(e), T, e), {
-			specs: S,
-			data: v,
+		} : d, p = (e) => ah(lm(Se(e), T, e), {
+			specs: x,
+			data: _,
 			ask: e,
 			layer: j,
 			covered: F.covers,
 			side: l
-		}), m = (e) => Um(p(e), {
+		}), m = (e) => mh(p(e), {
 			specs: E,
 			ask: e,
-			count: v.series.length,
+			count: _.series.length,
 			layer: j,
-			covered: F.covers.slice(S.length)
-		}), h = (e) => e.grid && e.halos && F.gridHalos ? nh(m(e), j) : m(e), { scene: g, asked: _ } = w.length ? we(f, h) : {
+			covered: F.covers.slice(x.length)
+		}), h = (e) => e.grid && e.halos && F.gridHalos ? Dh(m(e), j) : m(e), { scene: g, asked: v } = w.length ? we(f, h) : {
 			scene: h(f),
 			asked: f
 		};
 		return g.needs?.plot && (pe = g.needs.plot), !n && !i && (_e = {
 			scene: g,
-			width: _.width
-		}), n || e.toggleAttribute("data-left-out", (c.pointing?.leavesOut ? c.pointing.leavesOut(g) : z_(g, v, _)) || !!c.omits?.(g)), !n && ee && sh(ee, v.names.length, g.cropped ?? 0, t), fr(ge(Ce(g), r && !n, _.css ?? Dn), v.classes);
+			width: v.width
+		}), n || e.toggleAttribute("data-left-out", (o.pointing?.leavesOut ? o.pointing.leavesOut(g) : uv(g, _, v)) || !!o.omits?.(g)), !n && M && Mh(M, _.names.length, g.cropped ?? 0, t), mr(ge(Ce(g), r && !n, v.css ?? kn), _.classes);
 	}, Te = {
 		svg: A,
 		layer: j
-	}, Ee = null, De = () => {}, ke = () => {
+	}, Ee = null, De = () => {}, Oe = () => {
 		let n = e.classList.contains(i);
 		e.classList.toggle(a, n), n && !t.replay && De();
-	}, Ae = !1, je = _u((e) => {
-		ga(Te, e), le && Ae && l_(A, !0);
+	}, ke = !1, Ae = ku((e) => {
+		_a(Te, e), le && ke && P_(A, !0);
 	}, () => {
-		Ee?.settled(), ke();
+		Ee?.settled(), Oe();
 	}), Me = {
-		...je,
+		...Ae,
 		go: (e, t, n) => {
-			je.go(e, t, n), je.moving() || ke();
+			Ae.go(e, t, n), Ae.moving() || Oe();
 		}
 	}, Ne = null, R = (e, t, n) => {
 		Ne = null, Me.go(e, t, n);
-	}, z = (n, r) => Gd() || !$t(e, t) || _v(n) > gv ? null : r ?? { duration: zu(e).element }, Pe = (n) => {
+	}, Pe = (n, r) => gf() || !tn(e, t) || Hv(n) > Vv ? null : r ?? { duration: ld(e).element }, Fe = (n) => {
 		let r = L(!1, !0);
-		if (Ue(r), n === void 0 && (Ne = null, En(e), e.classList.remove(a)), !en(e, t)) return R(r);
-		let i = zu(e), o = r.marks.reduce((e, t) => Math.max(e, t.row + 1), 1), s = Cu(L(!0), n === void 0 ? Me.shown() : null, r);
-		if (c.slices && f === "sweep") {
-			let [e, t] = Ju(r, i), a = n ?? performance.now(), o = z(e, {
+		if (We(r), n === void 0 && (Ne = null, On(e), e.classList.remove(a)), !nn(e, t)) return R(r);
+		let i = ld(e), u = r.marks.reduce((e, t) => Math.max(e, t.row + 1), 1), d = zu(L(!0), n === void 0 ? Me.shown() : null, r);
+		if (o.slices && c === "sweep") {
+			let [e, t] = vd(r, i), a = n ?? performance.now(), o = Pe(e, {
 				...t,
 				since: a
 			});
-			Me.go(e, s, o), o && (Ne = {
+			Me.go(e, d, o), o && (Ne = {
 				began: a,
-				ends: a + t.duration * Ie(e)
+				ends: a + t.duration * Le(e)
 			});
 			return;
 		}
-		if (c.kinds) {
-			let [e, t] = ed(r, i, f === "sweep"), a = n ?? performance.now(), o = z(e, {
+		if (o.kinds) {
+			let [e, t] = Td(r, i, c === "sweep", d), a = n ?? performance.now(), o = Pe(e, {
 				...t,
 				since: a
 			});
-			Me.go(e, s, o), o && (Ne = {
+			Me.go(e, d, o), o && (Ne = {
 				began: a,
-				ends: a + t.duration * Ie(e)
+				ends: a + t.duration * Le(e)
 			});
 			return;
 		}
-		let u = l && f === "sweep" ? id(r, i, o) : null;
-		if (u) {
-			let [e, t] = ju(s, u[0]), r = n ?? performance.now(), i = z(t, {
-				...u[1],
+		let f = s && c === "sweep" ? kd(r, i, u) : null;
+		if (f) {
+			let [e, t] = td(d, f[0], f[1].ease), r = n ?? performance.now(), i = Pe(t, {
+				...f[1],
 				since: r
 			});
 			Me.go(t, e, i), i && (Ne = {
 				began: r,
-				ends: r + u[1].duration * Ie(t)
+				ends: r + f[1].duration * Le(t)
 			});
 			return;
 		}
-		let d = !l && !p, m = d ? Hu(i, o) : l ? Bu(i, o) : Vu(i), h = l ? bu(r, m.stagger / m.duration) : r, [g, _] = d ? ju(...Fu(s, r, Hu(i, o))) : ju(s, h), v = n ?? performance.now(), y = z(_, {
+		let p = !s && !l, m = p ? fd(i, u) : s ? ud(i, u) : dd(i), h = s ? Iu(r, m.stagger / m.duration) : r, [g, _] = p ? td(...ad(d, r, fd(i, u)), i.ease) : td(d, h, i.ease), v = n ?? performance.now(), y = Pe(_, {
 			duration: m.duration,
 			ease: i.ease,
 			since: v
 		});
 		Me.go(_, g, y), y && (Ne = {
 			began: v,
-			ends: v + m.duration * Ie(_)
+			ends: v + m.duration * Le(_)
 		});
-	}, Fe = () => {
-		Pe(), lf(e, Ne ? Ne.ends - Ne.began : 0);
-	}, Ie = (e) => e.marks.reduce((e, t) => Math.max(e, (t.delay ?? 0) + (t.length ?? 1)), 1), Le = () => !Ne || performance.now() >= Ne.ends ? !1 : (Pe(Ne.began), !0), Re = (n) => {
-		b.has(n) ? b.delete(n) : (y ?? ce) - b.size > 1 && b.add(n), B && dd(B, b), c.slices && xl(e, v, b, t), Ge();
+	}, Ie = () => {
+		Fe(), Nf(e, Ne ? Ne.ends - Ne.began : 0);
+	}, Le = (e) => e.marks.reduce((e, t) => Math.max(e, (t.delay ?? 0) + (t.length ?? 1)), 1), Re = () => !Ne || performance.now() >= Ne.ends ? !1 : (Fe(Ne.began), !0), ze = (n) => {
+		y.has(n) ? y.delete(n) : (v ?? P) - y.size > 1 && y.add(n), z && Id(z, y), o.slices && Ml(e, _, y, t), Ke();
 		let r = L();
-		R(r, null, z(r)), dv(e);
+		R(r, null, Pe(r)), Iv(e);
 	};
-	c.slices && xl(e, v, b, t);
-	let ze = v.series.slice(0, y ?? ce), Be = e.getAttribute("data-chart-legend") === "false" ? null : c.legendMore?.(v) ?? null, Ve = oe || Be ? {
-		names: oe ? ze.map((e) => e.name) : [],
-		samples: oe?.samples.slice(0, y ?? ce) ?? []
-	} : null, B = Ve && ld({
-		...Ve,
-		toggles: !!oe?.toggles,
-		press: Re,
-		keys: ze.map((e) => e.key),
-		keyAttribute: v.keyAttribute
+	o.slices && Ml(e, _, y, t);
+	let Be = _.series.slice(0, v ?? P), Ve = e.getAttribute("data-chart-legend") === "false" ? null : o.legendMore?.(_) ?? null, He = se || Ve ? {
+		names: se ? Be.map((e) => e.name) : [],
+		samples: se?.samples.slice(0, v ?? P) ?? []
+	} : null, z = He && Pd({
+		...He,
+		toggles: !!se?.toggles,
+		press: ze,
+		keys: Be.map((e) => e.key),
+		keyAttribute: _.keyAttribute
 	});
-	B && Be && B.append(Be), B && B.toggleAttribute("data-key", !!c.slices), e.querySelector(":scope > table")?.before(k), ee && k.after(ee), F = rh(e, j, A, {
-		count: ce,
-		classes: v.classes,
-		boxes: m || !!c.slices,
-		lines: g,
-		endNames: se,
-		references: [...S, ...E].map((e) => e.classes)
+	z && Ve && z.append(Ve), z && z.toggleAttribute("data-key", !!o.slices), e.querySelector(":scope > table")?.before(k), M && k.after(M), F = Oh(e, j, A, {
+		count: P,
+		classes: _.classes,
+		boxes: p || !!o.slices,
+		lines: h,
+		endNames: ce,
+		references: [...x, ...E].map((e) => e.classes)
 	});
-	let He = (e) => !ue?.[e] && !g.has(e);
-	ah(B || null, F.borders, He);
-	let Ue = t_(e, j, t, {
-		names: c.kinds ? bv : v.series.map((e) => e.name),
-		kinds: c.kinds,
-		rows: c.slices ? v.series.map((e) => e.name) : v.names,
-		boxes: m || !!c.slices,
-		shape: c.slices ? "slice" : c.boxes === "bar" ? "bar" : "column",
-		lines: g,
-		stacked: P,
+	let Ue = (e) => !ue?.[e] && !h.has(e);
+	Ah(z || null, F.borders, Ue);
+	let We = E_(e, j, t, {
+		names: o.kinds ? Gv : _.series.map((e) => e.name),
+		kinds: o.kinds,
+		rows: o.slices ? _.series.map((e) => e.name) : _.names,
+		boxes: p || !!o.slices,
+		shape: o.slices ? "slice" : o.boxes === "bar" ? "bar" : "column",
+		lines: h,
+		stacked: oe,
 		borders: F.borders,
 		patterns: le,
-		patterned: v.series.map((e, t) => !!ue?.[t])
-	}), We = () => {
-		le && f_(e, A, j, B, le);
-		let t = rh(e, j, A, {
-			count: ce,
-			classes: v.classes,
-			boxes: m || !!c.slices,
-			lines: g,
-			endNames: se,
-			references: [...S, ...E].map((e) => e.classes)
-		}), n = ih(t, F);
-		return F = t, n || ah(B || null, F.borders, He), !n;
+		patterned: _.series.map((e, t) => !!ue?.[t])
+	}), Ge = () => {
+		le && L_(e, A, j, z, le);
+		let t = Oh(e, j, A, {
+			count: P,
+			classes: _.classes,
+			boxes: p || !!o.slices,
+			lines: h,
+			endNames: ce,
+			references: [...x, ...E].map((e) => e.classes)
+		}), n = kh(t, F);
+		return F = t, n || Ah(z || null, F.borders, Ue), !n;
 	};
-	Ff(e, () => {
-		We() && !Le() && R(L(V));
+	ap(e, () => {
+		Ge() && !Re() && R(L(B));
 	});
-	let Ge = () => {
-		let t = Pd(M, b, ce);
-		return t.size === N.size && [...t].every((e) => N.has(e)) ? !1 : (N = t, Id(e, N, ce), We(), !0);
+	let Ke = () => {
+		let t = af(re, y, P);
+		return t.size === N.size && [...t].every((e) => N.has(e)) ? !1 : (N = t, sf(e, N, P), Ge(), !0);
 	};
-	B && oe?.place === "top" ? (B.dataset.place = "top", k.before(B)) : B && k.after(B), le && f_(e, A, j, B, le), B && oe?.place === "inside" && (ge = kd(k, B, j), L(!1, !0));
-	let V = !0, H = (n) => {
-		V = n, e.toggleAttribute("data-waiting", n && en(e, t)), e.classList.toggle(i, !n), n && e.classList.remove(a);
-	}, Ke = !1, qe = !1, Je = 0, Ye = !1, Ze = () => !en(e, t);
-	H(!Ze()), V && R(L(!0)), I = C_(e, t, B || null, v.slices?.rows, v.points ? (e) => v.names.flatMap((t, n) => v.values[e]?.[n] == null ? [] : [n]) : null, (t) => {
-		if (V || !I) return;
+	z && se?.place === "top" ? (z.dataset.place = "top", k.before(z)) : z && k.after(z), le && L_(e, A, j, z, le), z && se?.place === "inside" && (ge = ef(k, z, j), L(!1, !0));
+	let B = !0, qe = (n) => {
+		B = n, e.toggleAttribute("data-waiting", n && nn(e, t)), e.classList.toggle(i, !n), n && e.classList.remove(a);
+	}, V = !1, Je = !1, Ye = 0, Xe = !1, Ze = () => !nn(e, t);
+	qe(!Ze()), B && R(L(!0)), I = J_(e, t, z || null, _.slices?.rows, _.points ? (e) => _.names.flatMap((t, n) => _.values[e]?.[n] == null ? [] : [n]) : null, (t) => {
+		if (B || !I) return;
 		let n = L();
-		if (I.step < t) return R(n, null, z(n));
-		if (v.points) {
-			let t = zu(e), r = Bu(t, n.marks.reduce((e, t) => Math.max(e, t.row + 1), 1)), i = bu(n, r.stagger / r.duration);
-			return R(i, wu(Me.shown(), i, !0), z(i, {
+		if (I.step < t) return R(n, null, Pe(n));
+		if (_.points) {
+			let t = ld(e), r = ud(t, n.marks.reduce((e, t) => Math.max(e, t.row + 1), 1)), i = Iu(n, r.stagger / r.duration);
+			return R(i, Bu(Me.shown(), i, !0), Pe(i, {
 				duration: r.duration,
 				ease: t.ease
 			}));
 		}
-		let r = I.arriving(t), [i, a] = O_(n, y === null ? r : (e, t) => r(0, t), v, l, p, zu(e));
-		R(i, wu(Me.shown(), i, l || p), z(i, a));
-	}), Ee = Pg({
+		let r = I.arriving(t), [i, a] = $_(n, v === null ? r : (e, t) => r(0, t), _, s, l, ld(e));
+		R(i, Bu(Me.shown(), i, s || l), Pe(i, a));
+	}), Ee = a_({
 		figure: e,
 		plot: k,
 		layer: j,
 		config: t,
-		tooltip: Hd(e, t),
-		data: v,
+		tooltip: pf(e, t),
+		data: _,
 		move: Me,
-		lines: !!c.lines,
-		slices: !!c.slices,
-		across: () => pl(c),
-		off: b,
-		stacked: P,
+		lines: !!o.lines,
+		slices: !!o.slices,
+		across: () => pl(o),
+		off: y,
+		stacked: oe,
 		waiting: me,
 		keys: () => ({
 			layer: j,
-			samples: gd(e, v, c, O, t),
+			samples: Vd(e, _, o, O, t),
 			borders: F.borders,
-			bordered: He,
-			legend: B || null
+			bordered: Ue,
+			legend: z || null
 		}),
 		inks: () => F.plainInks,
-		own: () => c.tooltip,
-		ownRows: () => c.pointing,
-		ownCross: () => c.crosshair,
-		axis: () => zd(e, t, c.axis)
+		own: () => o.tooltip,
+		ownRows: () => o.pointing,
+		ownCross: () => o.crosshair,
+		axis: () => uf(e, t, o.axis)
 	});
-	let U = n_(A)?.scale, Qe = mv(e, k, {
+	let $e = D_(A)?.scale, H = zv(e, k, {
 		inView: () => {
-			qe = !0, V && !Ke && (Ke = !0, vf(e, t).then(() => {
-				Ke = !1, V && qe && (H(!1), wf(e), We(), Fe());
+			Je = !0, B && !V && (V = !0, Hf(e, t).then(() => {
+				V = !1, B && Je && (qe(!1), Jf(e), Ge(), Ie());
 			}));
 		},
 		outOfView: () => {
-			qe = !1, Ne = null, Me.finish(), !(!t.replay || V || Ze()) && (I?.to(0), H(!0), R(L(!0)));
+			Je = !1, Ne = null, Me.finish(), !(!t.replay || B || Ze()) && (I?.to(0), qe(!0), R(L(!0)));
 		},
 		print: (t) => {
-			I?.printing(t), F_(e, A, t), k.style.maxWidth = t ? `${xv}px` : "", Ae = t, le && !t && l_(A, !1), wf(e), We(), R(L(V && !t));
+			I?.printing(t), ov(e, A, t), k.style.maxWidth = t ? `${Kv}px` : "", ke = t, le && !t && P_(A, !1), Jf(e), Ge(), R(L(B && !t));
 		},
 		paper: (t) => {
-			Ae = t, le && !t && l_(A, !1), wf(e);
-			let n = We();
-			t ? (k.style.maxWidth = "", R(L(!1))) : n && R(L(V));
+			ke = t, le && !t && P_(A, !1), Jf(e);
+			let n = Ge();
+			t ? (k.style.maxWidth = "", R(L(!1))) : n && R(L(B));
 		},
 		resized: () => {
-			let t = fl(vv(e, o));
-			if (t && t !== c && (c = t, _e = null, et = null), Le()) return dv(e);
-			let n = L(V, !0), r = z(n);
-			R(n, Tu(Me.shown(), n), r && {
-				...r,
+			let t = fl(Uv(e, n));
+			if (t && t !== o && (o = t, _e = null, tt = null), Re()) return Iv(e);
+			let r = L(B, !0), i = Pe(r);
+			R(r, Vu(Me.shown(), r), i && {
+				...i,
 				keepClock: !0
-			}), dv(e), pv(e), En(e);
+			}), Iv(e), Rv(e), On(e);
 		},
 		scaled: () => {
-			let e = n_(A)?.scale;
-			!m || !e || !U || Math.abs(e / U - 1) < .002 || (U = e, Le() || R(L(V)));
+			let e = D_(A)?.scale;
+			!p || !e || !$e || Math.abs(e / $e - 1) < .002 || ($e = e, Re() || R(L(B)));
 		}
 	}, t.threshold, t.watch);
-	De = Qe.rest, e.classList.contains("is-built") && !t.replay && De();
-	let $e = () => {
-		V = !0, I?.to(0), V = !1, Pe();
-	}, et = null;
-	fn(e, {
+	De = H.rest, e.classList.contains("is-built") && !t.replay && De();
+	let et = () => {
+		B = !0, I?.to(0), B = !1, Fe();
+	}, tt = null;
+	mn(e, {
 		plot: k,
 		plotHeight: () => pe,
 		again: () => {
-			_e = null, et = null, Le() || R(L(V));
+			_e = null, tt = null, Re() || R(L(B));
 		}
-	}), rv(e, {
+	}), Ov(e, {
 		needs: () => {
-			let t = `${k.clientWidth}|${Gt(e)}|${[...b].join()}|${D}`;
-			return et?.key !== t && (et = {
+			let t = `${k.clientWidth}|${qt(e)}|${[...y].join()}|${D}`;
+			return tt?.key !== t && (tt = {
 				key: t,
-				needs: k.clientWidth ? c.scene(v, {
+				needs: k.clientWidth ? o.scene(_, {
 					...he(),
 					agreed: void 0,
 					outerRoom: D
 				}, j).needs ?? null : null
-			}), et.needs;
+			}), tt.needs;
 		},
-		apart: !!c.slices || pl(c),
+		apart: !!o.slices || pl(o),
 		foot: () => {
 			let e = Me.goal()?.plot?.bottom, t = A.getBoundingClientRect();
 			return e === void 0 || !A.viewBox.baseVal?.height ? null : t.top + e * t.height / A.viewBox.baseVal.height;
 		},
 		follow: () => {
 			if (!ye()) return;
-			let e = L(V);
-			R(e, null, z(e));
+			let e = L(B);
+			R(e, null, Pe(e));
 		},
 		plot: k
 	});
-	let tt = ye();
-	V ? tt && R(L(!0)) : Pe(), dv(e), pv(e), En(e);
-	let nt = () => {
-		let n = gt(e, xd(e, yv(e, c, t), c, g, t), c, o, e.hasAttribute("data-chart-stack")).data, r = !Sv(Cv(v), Cv(n)), { names: i, keys: a, values: s, formats: l, classes: u, pinned: d, rowGroups: f, slices: p, points: m, more: h } = n;
-		Object.assign(v, {
-			names: i,
-			keys: a,
-			values: s,
+	let nt = ye();
+	B ? nt && R(L(!0)) : Fe(), Iv(e), Rv(e), On(e);
+	let rt = () => {
+		let r = vt(e, Kd(e, Wv(e, o, t), o, h, t), o, n, e.hasAttribute("data-chart-stack")).data, i = !qv(Jv(_), Jv(r)), { names: a, keys: s, values: c, formats: l, classes: u, pinned: d, rowGroups: f, slices: p, points: m, more: g } = r;
+		Object.assign(_, {
+			names: a,
+			keys: s,
+			values: c,
 			formats: l,
 			classes: u,
 			pinned: d,
 			rowGroups: f,
 			slices: p,
-			more: h
-		}), m && (v.points = m), c.slices && xl(e, v, b, t);
-		for (let [e, t] of v.series.entries()) Object.assign(t, {
-			name: n.series[e]?.name ?? t.name,
-			key: n.series[e]?.key ?? t.key
+			more: g
+		}), m && (_.points = m), o.slices && Ml(e, _, y, t);
+		for (let [e, t] of _.series.entries()) Object.assign(t, {
+			name: r.series[e]?.name ?? t.name,
+			key: r.series[e]?.key ?? t.key
 		});
-		return S.splice(0, S.length, ...Uf(e)), w.splice(0, w.length, ...Jf(e)), E.splice(0, E.length, ...Im(e)), B && ud(B, v.series.slice(0, y ?? ce).map((e) => e.name)), r;
-	}, rt = hd(e, () => e.tablechart?.refresh()), it = k_(e, I, {
+		return x.splice(0, x.length, ...pp(e)), w.splice(0, w.length, ...vp(e)), E.splice(0, E.length, ...sh(e)), z && Fd(z, _.series.slice(0, v ?? P).map((e) => e.name)), i;
+	}, it = Bd(e, () => e.tablechart?.refresh()), at = ev(e, I, {
 		refresh: () => {
-			let n = nt();
-			_e = null, et = null, $g(e, t), R_(e, h, t), O = xo(e, t), wf(e), e.toggleAttribute("data-series-range", !!getComputedStyle(e).getPropertyValue(ie).trim()), M = Nd(e, t, re);
-			let r = Ge();
-			r || We();
-			let i = L(V);
-			R(i, null, !V && (r || n) ? z(i) : null), dv(e), pv(e);
+			let n = rt();
+			_e = null, tt = null, w_(e, t), lv(e, m, t), O = xo(e, t), Jf(e), e.toggleAttribute("data-series-range", !!getComputedStyle(e).getPropertyValue(ie).trim()), re = rf(e, t, ne);
+			let r = Ke();
+			r || Ge();
+			let i = L(B);
+			R(i, null, !B && (r || n) ? Pe(i) : null), Iv(e), Rv(e);
 		},
-		replay: $e,
+		replay: et,
 		reset: () => {
-			if (I?.to(0), Ze()) return Pe();
-			H(!0), R(L(!0)), Qe.again();
+			if (I?.to(0), Ze()) return Fe();
+			qe(!0), R(L(!0)), H.again();
 		},
 		show: (n = !1) => {
-			if (!V || Ye && !n) return;
-			let r = ++Je;
-			Ye = !n;
+			if (!B || Xe && !n) return;
+			let r = ++Ye;
+			Xe = !n;
 			let i = () => {
-				if (r !== Je || (Ye = !1, !V)) return;
-				if (H(!1), wf(e), We(), !n) return Fe();
+				if (r !== Ye || (Xe = !1, !B)) return;
+				if (qe(!1), Jf(e), Ge(), !n) return Ie();
 				let t = L(!1, !0);
-				Ue(t), En(e), R(t);
+				We(t), On(e), R(t);
 			};
 			if (n || Ze()) return i();
-			vf(e, t).then(i);
+			Hf(e, t).then(i);
 		},
 		hide: (e = !1) => {
-			if (Je += 1, Ye = !1, V || Ze()) return;
-			H(!0);
+			if (Ye += 1, Xe = !1, B || Ze()) return;
+			qe(!0);
 			let t = L(!0);
-			R(t, null, e ? null : z(t));
+			R(t, null, e ? null : Pe(t));
 		},
 		destroy: () => {
-			Qe.stop(), rt(), te(), Zh(e), iv(e);
+			H.stop(), it(), ee(), Sg(e), kv(e);
 		}
 	});
-	return e.tablechart = it, it;
-}, Ev = null, Dv, Ov = () => {
-	Ev?.init(Dv);
-}, kv = "[data-chart]:not(th)", Av = "data-tablechart-ready", jv = (e) => {
+	return e.tablechart = at, at;
+}, Zv = null, Qv, $v = () => {
+	Zv?.init(Qv);
+}, ey = "[data-chart]:not(th)", ty = "data-tablechart-ready", ny = (e) => {
 	let t = {
 		...u,
 		...e
 	};
-	return t.debug && (f.enabled = !0), If(), Ov(), t;
-}, Mv = !1, Nv = (e) => {
+	return t.debug && (m.enabled = !0), op(), $v(), t;
+}, ry = !1, iy = (e) => {
 	let t = e.find((e) => e.tagName !== "FIGURE");
-	!Mv && t && (Mv = !0, console.warn(`[tablechart] A chart is a <${t.tagName.toLowerCase()}>. Use a <figure> with a <figcaption>, so the chart has a title, also for screen readers.`, t));
-}, Pv = async (e, t) => {
-	let n = ve(e.filter((e) => !e.tablechart));
-	Nv(n);
-	let r = await le(n, t), i = n.filter((e) => !r.has(e) && !e.tablechart);
-	return xe(i), T(i, t.langattribute), i.flatMap((e) => Tv(e, t) ?? []);
-}, Fv = 0, Iv = async (e = {}, t = document) => {
-	let n = jv(e);
-	Fv += 1, document.documentElement.removeAttribute(Av);
-	let r = await Pv(Array.from(t.querySelectorAll(e.selector ?? kv)).filter((e) => !e.tablechart && e.tagName !== "TH"), n);
-	return --Fv, Fv || (document.documentElement.setAttribute(Av, ""), document.dispatchEvent(new CustomEvent("tablechart:ready"))), {
+	!ry && t && (ry = !0, console.warn(`[tablechart] A chart is a <${t.tagName.toLowerCase()}>. Use a <figure> with a <figcaption>, so the chart has a title, also for screen readers.`, t));
+}, ay = async (e, t) => {
+	let n = xe(e.filter((e) => !e.tablechart));
+	iy(n);
+	let r = await I(n, t), i = n.filter((e) => !r.has(e) && !e.tablechart);
+	return we(i), O(i, t.langattribute), i.flatMap((e) => Xv(e, t) ?? []);
+}, oy = 0, sy = async (e = {}, t = document) => {
+	let n = ny(e);
+	oy += 1, document.documentElement.removeAttribute(ty);
+	let r = await ay(Array.from(t.querySelectorAll(e.selector ?? ey)).filter((e) => !e.tablechart && e.tagName !== "TH"), n);
+	return --oy, oy || (document.documentElement.setAttribute(ty, ""), document.dispatchEvent(new CustomEvent("tablechart:ready"))), {
 		charts: r,
 		refresh: () => {
 			for (let e of r) e.refresh();
@@ -8077,37 +8123,37 @@ var vv = (e, t) => {
 			for (let e of r) e.destroy();
 		}
 	};
-}, Lv = [
+}, cy = [
 	"top left",
 	"top right",
 	"bottom left",
 	"bottom right"
-], Rv = (t) => {
+], ly = (t) => {
 	let n = t.querySelector(":scope > .chart-annotations > [data-annotation=\"quadrant\"]");
 	if (!n) return;
 	let r = Array.from(n.querySelectorAll("[data-corner]")).flatMap((t) => {
 		let n = (t.getAttribute("data-corner") ?? "").toLowerCase().split(/\s+/), r = `${n.find((e) => e === "top" || e === "bottom")} ${n.find((e) => e === "left" || e === "right")}`;
-		return Lv.includes(r) ? [{
+		return cy.includes(r) ? [{
 			corner: r,
-			markup: zf(t)
-		}] : (console.warn(`[${e}] A quadrant has a corner "${t.getAttribute("data-corner")}". It takes ${Lv.join(", ")}.`), []);
+			markup: lp(t)
+		}] : (console.warn(`[${e}] A quadrant has a corner "${t.getAttribute("data-corner")}". It takes ${cy.join(", ")}.`), []);
 	});
 	return {
 		x: n.getAttribute("data-x"),
 		y: n.getAttribute("data-y"),
 		corners: r
 	};
-}, zv = (e, t, n) => {
+}, uy = (e, t, n) => {
 	let r = Array.from(e.querySelectorAll("thead tr:last-child > *")).findIndex((e) => e.hasAttribute("data-group"));
 	if (!n || r < 0) return t.map(() => null);
 	let i = Array.from(e.querySelectorAll(`tbody tr > :nth-child(${r + 1})`));
 	return t.map((e) => i.find((t) => t.textContent?.trim() === e)?.getAttribute(n) ?? null);
-}, Bv = (e, t) => {
+}, dy = (e, t) => {
 	let [n, r, i] = [
 		0,
 		1,
 		2
-	].map((e) => t.values[e] ?? null), a = n ?? t.names.map(() => null), o = r ?? t.names.map(() => null), s = t.rowGroups ?? [], c = [...new Set(s.filter(Boolean))], l = c.length > 1 ? s.every(Boolean) ? c : [...c, ""] : [""], u = l.length > 1 ? zv(e, l, t.keyAttribute) : [t.series[1]?.key ?? null], d = t.series[1] ?? t.series[0], f = {
+	].map((e) => t.values[e] ?? null), a = n ?? t.names.map(() => null), o = r ?? t.names.map(() => null), s = t.rowGroups ?? [], c = [...new Set(s.filter(Boolean))], l = c.length > 1 ? s.every(Boolean) ? c : [...c, ""] : [""], u = l.length > 1 ? uy(e, l, t.keyAttribute) : [t.series[1]?.key ?? null], d = t.series[1] ?? t.series[0], f = {
 		x: a,
 		y: o,
 		size: i,
@@ -8126,7 +8172,7 @@ var vv = (e, t) => {
 			y: t.series[1]?.key ?? null,
 			size: i ? t.series[2]?.key ?? null : null
 		},
-		quadrant: Rv(e)
+		quadrant: ly(e)
 	}, p = t.names.length, m = Array.from({ length: l.length }, () => Array(p).fill(null));
 	if (l.length === 1) {
 		let e = m[0];
@@ -8155,12 +8201,12 @@ var vv = (e, t) => {
 		values: m,
 		formats: l.map(() => f.formats.y)
 	};
-}, [Vv, Hv, Uv, Wv] = [
+}, [fy, py, my, hy] = [
 	0,
 	1,
 	2,
 	3
-], Gv = (e, t) => {
+], gy = (e, t) => {
 	let n = t.values.slice(0, 4), r = t.names.length, i = n;
 	if (n.length < 4) i = n.map(() => Array(r).fill(null));
 	else {
@@ -8182,16 +8228,16 @@ var vv = (e, t) => {
 		values: i,
 		formats: t.formats.slice(0, 4)
 	};
-}, Kv = (e, t) => {
+}, _y = (e, t) => {
 	let n = [
-		Vv,
-		Hv,
-		Uv,
-		Wv
+		fy,
+		py,
+		my,
+		hy
 	].map((n) => e.values[n]?.[t] ?? null);
 	return n.every((e) => e !== null) ? n : null;
-}, qv = (e) => e.series.map((e) => e.side ?? "right"), Jv = (e, t) => {
-	let n = qv(e), r = n.indexOf("middle"), i = n.flatMap((e, t) => e === "left" ? [t] : []).reverse(), a = n.flatMap((e, t) => e === "right" ? [t] : []), o = e.names.length, s = e.values.length, c = Array.from({ length: s }, () => Array(o)), l = Array.from({ length: s }, (e, n) => t.empty || t.off.has(n)), u = t.waiting;
+}, vy = (e) => e.series.map((e) => e.side ?? "right"), yy = (e, t) => {
+	let n = vy(e), r = n.indexOf("middle"), i = n.flatMap((e, t) => e === "left" ? [t] : []).reverse(), a = n.flatMap((e, t) => e === "right" ? [t] : []), o = e.names.length, s = e.values.length, c = Array.from({ length: s }, () => Array(o)), l = Array.from({ length: s }, (e, n) => t.empty || t.off.has(n)), u = t.waiting;
 	for (let t = 0; t < o; t++) {
 		let n = 0;
 		r >= 0 && (n = (l[r] || u?.(r, t) ? 0 : Math.abs(e.values[r][t] ?? 0)) / 2, c[r][t] = {
@@ -8216,28 +8262,28 @@ var vv = (e, t) => {
 		}
 	}
 	return c;
-}, Yv = (e, t, n) => {
-	let r = qv(e), i = {
+}, by = (e, t, n) => {
+	let r = vy(e), i = {
 		left: -1,
 		middle: 0,
 		right: 1
 	};
 	return n.reduce((n, a) => n + i[r[a]] * Math.abs(e.values[a][t] ?? 0), 0);
-}, Xv = (e, t) => ({
+}, xy = (e, t) => ({
 	...t,
 	rowGroups: void 0,
 	stack: {
-		levels: Jv,
-		total: Yv
+		levels: yy,
+		total: by
 	}
-}), Zv = (e, t, n, r, i, a) => {
-	let o = Kv(e, n);
+}), Sy = (e, t, n, r, i, a) => {
+	let o = _y(e, n);
 	if (!o) return [];
-	let s = o[Wv] >= o[Vv], c = (a(o[Vv]) + a(o[Wv])) / 2, l = Math.max(Math.abs(a(o[Vv]) - a(o[Wv])), 1), [u, d, f, p] = [
-		a(o[Hv]),
+	let s = o[hy] >= o[fy], c = (a(o[fy]) + a(o[hy])) / 2, l = Math.max(Math.abs(a(o[fy]) - a(o[hy])), 1), [u, d, f, p] = [
+		a(o[py]),
 		c - l / 2,
 		c + l / 2,
-		a(o[Uv])
+		a(o[my])
 	], m = t.empty || !!t.waiting?.(0, n);
 	m && ([u, d, f, p] = [
 		,
@@ -8275,13 +8321,13 @@ var vv = (e, t) => {
 		g("wick-low", f, p),
 		_
 	];
-}, Qv = (e, t) => t ? {
+}, Cy = (e, t) => t ? {
 	...e,
 	names: e.names.slice(t),
 	values: e.values.map((e) => e.slice(t)),
 	classes: e.classes.slice(t),
 	keys: e.keys?.slice(t)
-} : e, $v = (e, t) => e.map((e) => {
+} : e, wy = (e, t) => e.map((e) => {
 	let n = e.row + t, r = e.key.replace(/\|\d+$/, `|${n}`);
 	return {
 		...e,
@@ -8292,18 +8338,18 @@ var vv = (e, t) => {
 			row: n
 		} } : {}
 	};
-}), ey = (e, t) => Math.max(0, e - Math.max(1, Math.floor(t / 4))), ty = (e, t, n) => {
+}), Ty = (e, t) => Math.max(0, e - Math.max(1, Math.floor(t / 4))), Ey = (e, t, n) => {
 	let r = {
 		...t,
 		floats: !0,
 		unnumbered: !0
-	}, i = sr(e, r, n), a = ey(e.names.length, i.right - i.left), o = Qv(e, a), s = a ? sr(o, r, n) : i, c = ey(e.names.length, s.right - s.left);
+	}, i = lr(e, r, n), a = Ty(e.names.length, i.right - i.left), o = Cy(e, a), s = a ? lr(o, r, n) : i, c = Ty(e.names.length, s.right - s.left);
 	c > a && ([a, o, s] = [
 		c,
-		Qv(e, c),
-		sr(Qv(e, c), r, n)
+		Cy(e, c),
+		lr(Cy(e, c), r, n)
 	]);
-	let l = (s.right - s.left) / Math.max(o.names.length, 1), u = Ve(l, 1, !1, (t.css ?? Dn).barMax).size, d = Math.max(2 * Math.floor(Math.min(u, l - 2) / 2), 1), f = (e) => Math.round(s.left + (e - a + .5) * l) + .5, p = e.names.slice(a).flatMap((n, r) => Zv(e, t, a + r, f(a + r), d, s.at)), m = t.waiting, h = m && a ? {
+	let l = (s.right - s.left) / Math.max(o.names.length, 1), u = z(l, 1, !1, (t.css ?? kn).barMax).size, d = Math.max(2 * Math.floor(Math.min(u, l - 2) / 2), 1), f = (e) => Math.round(s.left + (e - a + .5) * l) + .5, p = e.names.slice(a).flatMap((n, r) => Sy(e, t, a + r, f(a + r), d, s.at)), m = t.waiting, h = m && a ? {
 		...t,
 		waiting: (e, t) => m(e, t + a)
 	} : t, { axes: g, names: _, rowMarks: v } = Fs(s, o, h, n, {
@@ -8317,11 +8363,11 @@ var vv = (e, t) => {
 		bottom: s.bottom
 	}, b = [
 		...g.under,
-		...$v(v, a),
+		...wy(v, a),
 		...p,
 		...g.over,
 		...g.texts,
-		...$v(_, a)
+		...wy(_, a)
 	];
 	return {
 		width: s.width,
@@ -8337,7 +8383,7 @@ var vv = (e, t) => {
 		},
 		cropped: a
 	};
-}, ny = /^(candle|wick-high|wick-low)\|/, ry = (e) => e.kind === "box" ? {
+}, Dy = /^(candle|wick-high|wick-low)\|/, Oy = (e) => e.kind === "box" ? {
 	left: e.x,
 	top: e.y,
 	right: e.x + e.width,
@@ -8347,10 +8393,10 @@ var vv = (e, t) => {
 	top: Math.min(e.y1, e.y2),
 	right: e.x2,
 	bottom: Math.max(e.y1, e.y2)
-} : null, iy = (e) => {
+} : null, ky = (e) => {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of e.marks) {
-		let e = ny.test(n.key) && n.opacity && n.source?.row !== void 0 ? ry(n) : null;
+		let e = Dy.test(n.key) && n.opacity && n.source?.row !== void 0 ? Oy(n) : null;
 		if (!e || n.source?.row === void 0) continue;
 		let r = t.get(n.source.row) ?? e;
 		t.set(n.source.row, {
@@ -8361,30 +8407,30 @@ var vv = (e, t) => {
 		});
 	}
 	return t;
-}, ay = (e, t, n) => bh(iy(e), e, t, n, !1), oy = (e, t, { title: n }) => {
-	let r = Kv(e, t);
+}, Ay = (e, t, n) => Gh(ky(e), e, t, n, !1), jy = (e, t, { title: n }) => {
+	let r = _y(e, t);
 	if (!r) return null;
 	let i = document.documentElement.lang || void 0, a = new Intl.NumberFormat(i, {
 		style: "percent",
 		signDisplay: "exceptZero",
 		maximumFractionDigits: 1
-	}), o = r[Vv] ? ` (${a.format((r[Wv] - r[Vv]) / r[Vv])})` : "", s = r.map((t, n) => ({
+	}), o = r[fy] ? ` (${a.format((r[hy] - r[fy]) / r[fy])})` : "", s = r.map((t, n) => ({
 		name: e.series[n]?.name ?? "",
-		value: `${W(t, e.formats[n])}${n === Wv ? o : ""}`
+		value: `${U(t, e.formats[n])}${n === hy ? o : ""}`
 	}));
 	return {
 		title: n(t),
 		lines: s
 	};
-}, sy = 8, cy = 4, ly = (e, t) => {
+}, My = 8, Ny = 4, Py = (e, t) => {
 	let n = e.value?.atOf(0) ?? ((e) => e), r = e.value?.low ?? 0;
 	return r + (t - n(r)) / (n(r + 1) - n(r));
-}, uy = (e, t, n, r, i) => {
-	let a = e.layer.closest("figure"), o = a ? Af(a)(va(i)) : "var(--_backdrop)", s = yg(e.axis, t, _g(n, e.layer, fg)[0]);
+}, Fy = (e, t, n, r, i) => {
+	let a = e.layer.closest("figure"), o = a ? ep(a)(ya(i)) : "var(--_backdrop)", s = Wg(e.axis, t, Hg(n, e.layer, Lg)[0]);
 	return {
 		kind: "text",
-		key: `${cg}value`,
-		class: fg,
+		key: `${Ng}value`,
+		class: Lg,
 		style: `--_color: ${i}; --_ink: ${o};`,
 		row: e.row,
 		opacity: 1,
@@ -8392,17 +8438,17 @@ var vv = (e, t) => {
 		y: r,
 		text: n
 	};
-}, dy = (e, t) => {
-	let n = Kv(t.data, t.row), r = e.marks.find((e) => e.key === `candle|${t.row}` && e.kind === "box");
+}, Iy = (e, t) => {
+	let n = _y(t.data, t.row), r = e.marks.find((e) => e.key === `candle|${t.row}` && e.kind === "box");
 	if (!n || !r || r.kind !== "box") return e;
 	let i = e.plot ?? {
 		left: 0,
 		top: 0,
 		right: e.width,
 		bottom: e.height
-	}, a = e.value?.atOf(0) ?? ((e) => e), o = r.x + r.width / 2, s = n.map(a), c = s.reduce((e, n, r) => Math.abs(n - t.near) < Math.abs(s[e] - t.near) ? r : e, 0), l = Math.abs(s[c] - t.near) <= sy, u = l ? s[c] : Math.min(Math.max(t.near, i.top), i.bottom), [d, f] = [Math.min(...s), Math.max(...s)], p = [...[hg("down", t.row, o, i.top, o, d - cy), hg("down-low", t.row, o, f + cy, o, i.bottom)].filter((e) => e.y2 > e.y1), hg("across", t.row, i.left, u, i.right, u)], m = t.layer.parentElement?.querySelector(`.tablechart-candle-body[data-row="${t.row + 1}"]`), h = l && m ? getComputedStyle(m).stroke : t.text, g = t.data.formats.reduce((e, t) => Math.max(e, t.decimals), 0), _ = l ? W(n[c], t.data.formats[c]) : W(ly(e, u), t.data.formats[Wv], g), v = {
+	}, a = e.value?.atOf(0) ?? ((e) => e), o = r.x + r.width / 2, s = n.map(a), c = s.reduce((e, n, r) => Math.abs(n - t.near) < Math.abs(s[e] - t.near) ? r : e, 0), l = Math.abs(s[c] - t.near) <= My, u = l ? s[c] : Math.min(Math.max(t.near, i.top), i.bottom), [d, f] = [Math.min(...s), Math.max(...s)], p = [...[Bg("down", t.row, o, i.top, o, d - Ny), Bg("down-low", t.row, o, f + Ny, o, i.bottom)].filter((e) => e.y2 > e.y1), Bg("across", t.row, i.left, u, i.right, u)], m = t.layer.parentElement?.querySelector(`.tablechart-candle-body[data-row="${t.row + 1}"]`), h = l && m ? getComputedStyle(m).stroke : t.text, g = t.data.formats.reduce((e, t) => Math.max(e, t.decimals), 0), _ = l ? U(n[c], t.data.formats[c]) : U(Py(e, u), t.data.formats[hy], g), v = {
 		kind: "point",
-		key: `${cg}point`,
+		key: `${Ng}point`,
 		class: "tablechart-point tablechart-crosshair-point",
 		style: `--_color: ${h};`,
 		row: t.row,
@@ -8412,7 +8458,7 @@ var vv = (e, t) => {
 		shape: "circle",
 		open: !1,
 		size: 3
-	}, { name: y, covered: b } = xg(e, t, o), x = e.marks.reduce((e, t, n) => t.class.includes("tablechart-grid") ? n : e, -1), S = e.marks.map((e) => b.has(e.key) ? {
+	}, { name: y, covered: b } = Kg(e, t, o), x = e.marks.reduce((e, t, n) => t.class.includes("tablechart-grid") ? n : e, -1), S = e.marks.map((e) => b.has(e.key) ? {
 		...e,
 		opacity: 0
 	} : e);
@@ -8421,25 +8467,25 @@ var vv = (e, t) => {
 		marks: [
 			...S,
 			...l ? [v] : [],
-			uy(t, i, _, u, h),
+			Fy(t, i, _, u, h),
 			y
 		]
 	};
-}, fy = .5, py = (e, t) => {
+}, Ly = .5, Ry = (e, t) => {
 	let n = e.length % 2 ? [...e, ...e] : e, r = n.reduce((e, t, n) => n % 2 ? e : e + t, 0), i = n.reduce((e, t, n) => n % 2 ? e + t : e, 0), a = Math.max(1, Math.round(t / (r + i))), o = Math.max(0, t / a - r) / i, s = n.map((e, t) => t % 2 ? e * o : e);
 	return {
 		dash: s,
 		offset: -(s[s.length - 1] ?? 0) / 2
 	};
-}, my = (e, t, n) => {
-	let [r, i] = [Math.min(e, t), Math.max(e, t)], a = n.filter((e) => e > r + fy && e < i - fy);
+}, zy = (e, t, n) => {
+	let [r, i] = [Math.min(e, t), Math.max(e, t)], a = n.filter((e) => e > r + Ly && e < i - Ly);
 	return [.../* @__PURE__ */ new Set([
 		r,
 		...a,
 		i
 	])].sort((e, t) => e - t);
-}, hy = (e, t, n, r, i) => {
-	let a = Math.abs(e.x1 - e.x2) < fy, o = py(t, r - n), s = a ? {
+}, By = (e, t, n, r, i) => {
+	let a = Math.abs(e.x1 - e.x2) < Ly, o = Ry(t, r - n), s = a ? {
 		y1: n,
 		y2: r
 	} : {
@@ -8453,13 +8499,13 @@ var vv = (e, t) => {
 		style: c,
 		span: !1
 	};
-}, gy = (e, t, n, r) => (t.length % 2 ? [...t, ...t] : t).some((e, t) => t % 2 == 1 && e > 0) ? e.flatMap((e) => {
-	let i = Math.abs(e.x1 - e.x2) < fy ? my(e.y1, e.y2, n) : my(e.x1, e.x2, r);
-	return i.slice(1).map((n, r) => hy(e, t, i[r], n, r));
-}) : e, _y = .62, vy = (e, t) => {
-	let n = e.reduce((e, t) => Math.max(e, Ce(String(t))), 0);
-	return (e) => W(e, t, n);
-}, yy = (e, t) => {
+}, Vy = (e, t, n, r) => (t.length % 2 ? [...t, ...t] : t).some((e, t) => t % 2 == 1 && e > 0) ? e.flatMap((e) => {
+	let i = Math.abs(e.x1 - e.x2) < Ly ? zy(e.y1, e.y2, n) : zy(e.x1, e.x2, r);
+	return i.slice(1).map((n, r) => By(e, t, i[r], n, r));
+}) : e, Hy = .62, Uy = (e, t) => {
+	let n = e.reduce((e, t) => Math.max(e, Te(String(t))), 0);
+	return (e) => U(e, t, n);
+}, Wy = (e, t) => {
 	let n = e.points;
 	if (!n) return [];
 	let r = [], { x: i, y: a } = n;
@@ -8468,10 +8514,10 @@ var vv = (e, t) => {
 		n !== null && i[e] !== null && a[e] !== null && r.push(n);
 	}
 	return r;
-}, by = (e, t, n) => {
+}, Gy = (e, t, n) => {
 	let r = e.points;
 	if (!r) return null;
-	let i = t.width, [a, o] = Yn(t.css ?? Dn, i, _y), s = V(n, "tablechart-tick") || 16, [c, l] = [yy(e, r.x), yy(e, r.y)], u = ke(c.length ? c : [0, 1], Math.max(i / (s * 9), 4), t.scaleX ?? null), d = ke(l.length ? l : [0, 1], Math.max(o / (s * 4), 4), t.scale ?? null), [f, p] = [vy(u.ticks, r.formats.x), vy(d.ticks, r.formats.y)], m = (e, t) => U(t(e), n, "tablechart-tick"), h = H(n, "tablechart-tick"), g = H(n, "tablechart-axis-title"), [_, v] = [r.titles.x ? g : 0, r.titles.y ? g : 0], y = (e, t) => e.ticks.reduce((e, n) => Math.max(e, m(n, t)), 0), b = v + y(d, p) + 12, x = h / 2, S = i - y(u, f) / 2, C = a - _ - h - 12, w = (e) => b + (e - u.min) / (u.max - u.min || 1) * (S - b), T = (e) => C - (e - d.min) / (d.max - d.min || 1) * (C - x), E = (e, t) => w(t) - w(e) > (m(t, f) + m(e, f)) / 2 + 6, D = (e, t) => T(e) - T(t) > h + 3, O = Ae(u, (e) => e.every((t, n) => !n || E(e[n - 1], t))).ticks, k = Ae(d, (e) => e.every((t, n) => !n || D(e[n - 1], t))).ticks;
+	let i = t.width, [a, o] = Zn(t.css ?? kn, i, Hy), s = qe(n, "tablechart-tick") || 16, [c, l] = [[...Wy(e, r.x), ...t.reachX ?? []], [...Wy(e, r.y), ...t.reach ?? []]], u = Me(c.length ? c : [0, 1], Math.max(i / (s * 9), 4), t.scaleX ?? null), d = Me(l.length ? l : [0, 1], Math.max(o / (s * 4), 4), t.scale ?? null), [f, p] = [Uy(u.ticks, r.formats.x), Uy(d.ticks, r.formats.y)], m = (e, t) => H(t(e), n, "tablechart-tick"), h = V(n, "tablechart-tick"), g = V(n, "tablechart-axis-title"), [_, v] = [r.titles.x ? g : 0, r.titles.y ? g : 0], y = (e, t) => e.ticks.reduce((e, n) => Math.max(e, m(n, t)), 0), b = v + y(d, p) + 12, x = h / 2, S = i - Math.max(y(u, f) / 2, t.endRoom ?? 0), C = a - _ - h - 12, w = (e) => b + (e - u.min) / (u.max - u.min || 1) * (S - b), T = (e) => C - (e - d.min) / (d.max - d.min || 1) * (C - x), E = (e, t) => w(t) - w(e) > (m(t, f) + m(e, f)) / 2 + 6, D = (e, t) => T(e) - T(t) > h + 3, O = Ne(u, (e) => e.every((t, n) => !n || E(e[n - 1], t))).ticks, k = Ne(d, (e) => e.every((t, n) => !n || D(e[n - 1], t))).ticks;
 	return {
 		width: i,
 		height: a,
@@ -8490,7 +8536,7 @@ var vv = (e, t) => {
 			text: p
 		}
 	};
-}, xy = 4, Sy = (e, t, n, r) => ({
+}, Ky = 4, qy = (e, t, n, r) => ({
 	kind: "text",
 	key: e,
 	class: "tablechart-tick",
@@ -8501,7 +8547,7 @@ var vv = (e, t) => {
 	x: t,
 	y: n,
 	text: r
-}), Cy = (e, t, n, r) => {
+}), Jy = (e, t, n, r) => {
 	let i = e.points, [a, o] = i ? [i.titles[t], i.keys[t]] : ["", null];
 	if (!a) return [];
 	let s = o && e.keyAttribute ? { translation: [e.keyAttribute, o] } : {};
@@ -8519,23 +8565,23 @@ var vv = (e, t) => {
 		text: a,
 		...s
 	}];
-}, wy = (e, t, n, r) => {
-	let { left: i, right: a, top: o, bottom: s, x: c, y: l } = e, u = H(r, "tablechart-tick"), d = (e, t, n, r, i) => ({
+}, Yy = (e, t, n, r) => {
+	let { left: i, right: a, top: o, bottom: s, x: c, y: l } = e, u = V(r, "tablechart-tick"), d = (e, t, n, r, i) => ({
 		...Os(e, "tablechart-grid", t, n, r, i, 1),
 		span: !0
 	}), f = n.grid ? [...c.ticks.map((e) => d(`grid|x|${e}`, c.at(e), o, c.at(e), s)), ...l.ticks.map((e) => d(`grid|y|${e}`, i, l.at(e), a, l.at(e)))] : [], p = [Os("axis|y", "tablechart-axis", i, o, i, s, 1), Os("axis|x", "tablechart-axis", i, s, a, s, 1)], m = [];
-	for (let e of c.ticks) p.push(Os(`mark|x|${e}`, "tablechart-axis", c.at(e), s, c.at(e), s + xy, 1)), m.push(Sy(`tick|x|${e}`, c.at(e), s + 6 + u / 2, c.text(e)));
+	for (let e of c.ticks) p.push(Os(`mark|x|${e}`, "tablechart-axis", c.at(e), s, c.at(e), s + Ky, 1)), m.push(qy(`tick|x|${e}`, c.at(e), s + 6 + u / 2, c.text(e)));
 	for (let e of l.ticks) {
 		let t = l.text(e);
-		p.push(Os(`mark|y|${e}`, "tablechart-axis", i, l.at(e), i - xy, l.at(e), 1)), m.push(Sy(`tick|y|${e}`, i - 6 - U(t, r, "tablechart-tick") / 2, l.at(e), t));
+		p.push(Os(`mark|y|${e}`, "tablechart-axis", i, l.at(e), i - Ky, l.at(e), 1)), m.push(qy(`tick|y|${e}`, i - 6 - H(t, r, "tablechart-tick") / 2, l.at(e), t));
 	}
-	let h = H(r, "tablechart-axis-title");
-	return m.push(...Cy(t, "x", (i + a) / 2, e.height - h / 2), ...Cy(t, "y", h / 2, (o + s) / 2)), {
+	let h = V(r, "tablechart-axis-title");
+	return m.push(...Jy(t, "x", (i + a) / 2, e.height - h / 2), ...Jy(t, "y", h / 2, (o + s) / 2)), {
 		under: f,
 		over: p,
 		texts: m
 	};
-}, Ty = [
+}, Xy = [
 	"right",
 	"left",
 	"above",
@@ -8544,7 +8590,7 @@ var vv = (e, t) => {
 	"left",
 	"right",
 	"left"
-], Ey = 4, Dy = 12, Oy = (e, t) => {
+], Zy = 4, Qy = 12, $y = (e, t) => {
 	let n = /* @__PURE__ */ new Map();
 	for (let r of t.filter((e) => e.on)) {
 		let t = `${e.points?.x[r.row]} ${e.points?.y[r.row]}`;
@@ -8557,41 +8603,41 @@ var vv = (e, t) => {
 		for (let n of e) r.set(n.row, n === t ? e.length - 1 : -1);
 	}
 	return r;
-}, ky = ({ x: e, y: t, radius: n }, [r, i], a) => {
-	let [o, s, c, l] = a, u = i * .1, d = n * .7 + Ey / 2, f = (e, t) => [
+}, eb = ({ x: e, y: t, radius: n }, [r, i], a) => {
+	let [o, s, c, l] = a, u = i * .1, d = n * .7 + Zy / 2, f = (e, t) => [
 		Math.max(o, Math.min(e, o + c - r)),
 		Math.max(s, Math.min(t, s + l - i)) + u,
 		r,
 		i - 2 * u
 	];
 	return [
-		f(e + n + Ey, t - i / 2),
-		f(e - n - Ey - r, t - i / 2),
-		f(e - r / 2, t - n - Ey - i),
-		f(e - r / 2, t + n + Ey),
+		f(e + n + Zy, t - i / 2),
+		f(e - n - Zy - r, t - i / 2),
+		f(e - r / 2, t - n - Zy - i),
+		f(e - r / 2, t + n + Zy),
 		f(e + d, t - d - i),
 		f(e - d - r, t - d - i),
 		f(e + d, t + d),
 		f(e - d - r, t + d)
 	];
-}, Ay = (e, t, n) => {
-	let r = H(n, "tablechart-name"), i = Dy * V(n, "tablechart-name");
+}, tb = (e, t, n) => {
+	let r = V(n, "tablechart-name"), i = Qy * qe(n, "tablechart-name");
 	return new Map(e.map((e) => {
-		let a = t(e.row), o = U(a, n, "tablechart-name");
-		return [e.row, o > i ? [i, tt(a, n, "tablechart-name", i)] : [o, r]];
+		let a = t(e.row), o = H(a, n, "tablechart-name");
+		return [e.row, o > i ? [i, rt(a, n, "tablechart-name", i)] : [o, r]];
 	}));
-}, jy = (e, t, n, r, i, a) => {
-	let o = Oy(e, r), s = H(i, "tablechart-name"), c = (e) => o.get(e) ?? 0, l = (t) => `${e.names[t] ?? ""}${c(t) > 0 ? ` +${c(t)}` : ""}`, u = [
-		n.left + 1.5 * Ey,
+}, nb = (e, t, n, r, i, a) => {
+	let o = $y(e, r), s = V(i, "tablechart-name"), c = (e) => o.get(e) ?? 0, l = (t) => `${e.names[t] ?? ""}${c(t) > 0 ? ` +${c(t)}` : ""}`, u = [
+		n.left + 1.5 * Zy,
 		n.top,
-		n.right - n.left - 1.5 * Ey,
-		n.bottom - n.top - 1.5 * Ey
-	], d = r.filter((e) => e.on && c(e.row) >= 0), f = Ay(d, l, i), p = d.map((e) => ky(e, f.get(e.row) ?? [0, s], u)), m = r.filter((e) => e.on).map(({ x: e, y: t, radius: n }) => [
+		n.right - n.left - 1.5 * Zy,
+		n.bottom - n.top - 1.5 * Zy
+	], d = r.filter((e) => e.on && c(e.row) >= 0), f = tb(d, l, i), p = d.map((e) => eb(e, f.get(e.row) ?? [0, s], u)), m = r.filter((e) => e.on).map(({ x: e, y: t, radius: n }) => [
 		e - n,
 		t - n,
 		2 * n,
 		2 * n
-	]), h = t.names === !1 ? d.map(() => null) : hr(p, [...m, ...a.taken], u), g = new Map(d.map((e, t) => [e.row, {
+	]), h = t.names === !1 ? d.map(() => null) : _r(p, [...m, ...a.taken], u), g = new Map(d.map((e, t) => [e.row, {
 		pick: h[t],
 		boxes: p[t]
 	}]));
@@ -8615,7 +8661,7 @@ var vv = (e, t) => {
 			row: n.step,
 			source: { row: n.row },
 			data: {
-				...i === null ? {} : { side: Ty[i] },
+				...i === null ? {} : { side: Xy[i] },
 				...p > 0 ? { more: String(p) } : {},
 				...p < 0 ? { same: "" } : {}
 			},
@@ -8627,10 +8673,10 @@ var vv = (e, t) => {
 				halo: 1,
 				haloLate: !0
 			} : {},
-			...Er(e, n.row)
+			...Dr(e, n.row)
 		};
 	});
-}, My = 6, Ny = (e, t) => {
+}, rb = 6, ib = (e, t) => {
 	if (!e) return null;
 	if (e === "mean") return t.length ? t.reduce((e, t) => e + t, 0) / t.length : null;
 	if (e === "median") {
@@ -8639,18 +8685,18 @@ var vv = (e, t) => {
 	}
 	let n = Number.parseFloat(e);
 	return Number.isFinite(n) ? n : null;
-}, Py = (e, t, n) => {
+}, ab = (e, t, n) => {
 	let r = e.points?.quadrant;
 	if (!r || !e.points) return {
 		lines: [],
 		corners: [],
 		boxes: []
 	};
-	let { left: i, right: a, top: o, bottom: s } = t, c = (e) => e.filter((e) => e !== null), [l, u] = [Ny(r.x, c(e.points.x)), Ny(r.y, c(e.points.y))], d = l === null ? (i + a) / 2 : Math.min(Math.max(t.x.at(l), i), a), f = u === null ? (o + s) / 2 : Math.min(Math.max(t.y.at(u), o), s), p = [Os("quadrant|x", "tablechart-quadrant", d, o, d, s, 1), Os("quadrant|y", "tablechart-quadrant", i, f, a, f, 1)], m = H(n, "tablechart-quadrant-name"), h = [];
+	let { left: i, right: a, top: o, bottom: s } = t, c = (e) => e.filter((e) => e !== null), [l, u] = [ib(r.x, c(e.points.x)), ib(r.y, c(e.points.y))], d = l === null ? (i + a) / 2 : Math.min(Math.max(t.x.at(l), i), a), f = u === null ? (o + s) / 2 : Math.min(Math.max(t.y.at(u), o), s), p = [Os("quadrant|x", "tablechart-quadrant", d, o, d, s, 1), Os("quadrant|y", "tablechart-quadrant", i, f, a, f, 1)], m = V(n, "tablechart-quadrant-name"), h = [];
 	return {
 		lines: p,
 		corners: r.corners.map(({ corner: e, markup: t }) => {
-			let r = U(Vf(t), n, "tablechart-quadrant-name"), [c, l] = [e.includes("right"), e.includes("bottom")], [u, d] = [c ? a - My - r : i + My, l ? s - My - m : o + My];
+			let r = H(dp(t), n, "tablechart-quadrant-name"), [c, l] = [e.includes("right"), e.includes("bottom")], [u, d] = [c ? a - rb - r : i + rb, l ? s - rb - m : o + rb];
 			return h.push([
 				u,
 				d,
@@ -8673,18 +8719,21 @@ var vv = (e, t) => {
 		}),
 		boxes: h
 	};
-}, Fy = [
+}, ob = [
 	"circle",
 	"triangle",
 	"square",
 	"diamond"
-], Iy = 6, Ly = (e, t) => {
-	let { radius: n, least: r, most: i } = (t.css ?? Dn).scatter, a = e.points?.size;
+], sb = 6, cb = (e, t) => {
+	let { radius: n, least: r, most: i } = (t.css ?? kn).scatter, a = e.points?.size;
 	if (!a) return () => n;
 	let o = a.reduce((e, t) => Math.max(e, Math.abs(t ?? 0)), 0);
 	return (e) => a[e] === null || !o ? n : Math.max(r, Math.sqrt(Math.abs(a[e] ?? 0) / o) * i);
-}, Ry = 3e3, zy = (e, t, n, r) => {
-	let i = Ly(e, t), a = e.points, o = e.names.length, s = e.values.length, c = !!a.size, l = s === 1, u = e.values[0], d = t.off.has(0), f = t.waiting, p = o > Ry, m = p ? /* @__PURE__ */ new Set() : null, h = [], g = Infinity, _ = -Infinity;
+}, lb = 3e3, ub = (e, t, n, r) => {
+	let i = Math.max(2, r * .5);
+	return ((e * 4096 + (Math.round(t / i) & 4095)) * 4096 + (Math.round(n / i) & 4095)) * 256 + (Math.round(r * 2) & 255);
+}, db = (e, t, n, r) => {
+	let i = cb(e, t), a = e.points, o = e.names.length, s = e.values.length, c = !!a.size, l = s === 1, u = e.values[0], d = t.off.has(0), f = t.waiting, p = o > lb, m = p ? /* @__PURE__ */ new Map() : null, h = [], g = Infinity, _ = -Infinity;
 	for (let p = 0; p < o; p++) {
 		let o = -1;
 		if (l) u[p] !== null && (o = 0);
@@ -8693,25 +8742,24 @@ var vv = (e, t) => {
 			break;
 		}
 		if (o < 0) continue;
-		let v = n(a.x[p] ?? 0), y = r(a.y[p] ?? 0), b = i(c ? p : 0);
-		if (m) {
-			let e = Math.max(2, b * .5), t = ((o * 4096 + (Math.round(v / e) & 4095)) * 4096 + (Math.round(y / e) & 4095)) * 256 + (Math.round(b * 2) & 255);
-			if (m.has(t)) continue;
-			m.add(t);
+		let v = n(a.x[p] ?? 0), y = r(a.y[p] ?? 0), b = i(c ? p : 0), x = m ? ub(o, v, y, b) : 0, S = m?.get(x);
+		if (S) {
+			(S.merged ??= []).push(p);
+			continue;
 		}
 		v < g && (g = v), v > _ && (_ = v);
-		let x = l ? !d && !f?.(0, p) : !t.off.has(o) && !f?.(o, p);
-		h.push({
+		let C = l ? !d && !f?.(0, p) : !t.off.has(o) && !f?.(o, p), w = {
 			row: p,
 			x: v,
 			y,
 			radius: b,
 			series: o,
 			step: 0,
-			on: x
-		});
+			on: C
+		};
+		m?.set(x, w), h.push(w);
 	}
-	let v = Math.min(h.length - 1, Iy);
+	let v = Math.min(h.length - 1, sb);
 	if (v > 0) {
 		if (p) {
 			let e = _ - g || 1;
@@ -8722,14 +8770,14 @@ var vv = (e, t) => {
 		}
 	}
 	return c ? h.sort((e, t) => t.radius - e.radius || e.row - t.row) : h;
-}, By = (e, t, n) => {
-	let r = by(e, t, n), i = e.points;
+}, fb = (e, t, n) => {
+	let r = Gy(e, t, n), i = e.points;
 	if (!r || !i) return {
 		width: t.width,
 		height: 0,
 		marks: []
 	};
-	let a = zy(e, t, r.x.at, r.y.at), o = e.series.length > 1, s = (t.css ?? Dn).scatter.ease || void 0, c = a.map((e) => ({
+	let a = db(e, t, r.x.at, r.y.at), o = e.series.length > 1, s = (t.css ?? kn).scatter.ease || void 0, c = a.map((e) => ({
 		kind: "point",
 		key: `point|${e.row}`,
 		class: "tablechart-point",
@@ -8739,15 +8787,16 @@ var vv = (e, t) => {
 			series: e.series,
 			row: e.row
 		},
-		data: { marker: o ? Fy[e.series % Fy.length] : "circle" },
+		data: { marker: o ? ob[e.series % ob.length] : "circle" },
 		opacity: e.on && !t.empty ? 1 : 0,
 		x: e.x,
 		y: e.y,
-		shape: o ? Fy[e.series % Fy.length] : "circle",
+		shape: o ? ob[e.series % ob.length] : "circle",
 		open: !1,
 		size: e.radius,
-		ease: s
-	})), l = wy(r, e, t, n), u = Py(e, r, n), d = (e, t) => Math.abs(e - t) < .5, f = l.under.filter((e) => !u.lines.some((t) => d(t.x1, t.x2) === d(e.x1, e.x2) && d(t.x1, e.x1) && d(t.y1, e.y1))), p = [...f, ...u.lines], m = p.filter((e) => d(e.y1, e.y2)).map((e) => e.y1), h = p.filter((e) => d(e.x1, e.x2)).map((e) => e.x1), g = gy(f, Ke(n, "tablechart-grid"), m, h), _ = jy(e, t, r, a, n, {
+		ease: s,
+		...e.merged ? { merged: e.merged } : {}
+	})), l = Yy(r, e, t, n), u = ab(e, r, n), d = (e, t) => Math.abs(e - t) < .5, f = l.under.filter((e) => !u.lines.some((t) => d(t.x1, t.x2) === d(e.x1, e.x2) && d(t.x1, e.x1) && d(t.y1, e.y1))), p = [...f, ...u.lines], m = p.filter((e) => d(e.y1, e.y2)).map((e) => e.y1), h = p.filter((e) => d(e.x1, e.x2)).map((e) => e.x1), g = Vy(f, Je(n, "tablechart-grid"), m, h), _ = nb(e, t, r, a, n, {
 		taken: u.boxes,
 		lines: [...u.lines, ...g]
 	}), v = {
@@ -8768,12 +8817,29 @@ var vv = (e, t) => {
 			...u.corners,
 			..._
 		],
-		plot: v
+		plot: v,
+		value: {
+			atOf: () => r.x.at,
+			across: !0,
+			atY: r.y.at
+		}
 	};
-}, Vy = 6, Hy = (e) => e.marks.filter((e) => e.kind === "point" && e.opacity > 0 && e.source?.row !== void 0), Uy = {
-	scene: By,
+}, pb = 6, mb = 2, hb = (e) => e.marks.filter((e) => e.kind === "point" && e.opacity > 0 && e.source?.row !== void 0), gb = (e) => new Map(hb(e).map(({ x: e, y: t, size: n, source: r }) => [r?.row ?? 0, {
+	left: e - n,
+	top: t - n,
+	right: e + n,
+	bottom: t + n
+}])), _b = (e, t, n) => {
+	let [r, i] = [null, pb];
+	for (let a of hb(e)) {
+		let e = Math.max(Math.hypot(a.x - t, a.y - n) - a.size, 0);
+		(e < i || e === i && r && a.size < r.size) && ([r, i] = [a, e]);
+	}
+	return r?.source?.row ?? null;
+}, vb = (e, t) => e?.marks.find((e) => e.kind === "point" && e.source?.row === t)?.merged ?? [], yb = {
+	scene: fb,
 	build: "rows",
-	read: Bv,
+	read: dy,
 	legendMore: (e) => {
 		let t = e.points;
 		if (!t?.titles.size) return null;
@@ -8783,155 +8849,145 @@ var vv = (e, t) => {
 		return r.textContent = t.titles.size, t.keys.size && e.keyAttribute && r.setAttribute(e.keyAttribute, t.keys.size), n;
 	},
 	pointing: {
-		rowAt: (e, t, n) => {
-			let [r, i] = [null, Vy];
-			for (let a of Hy(e)) {
-				let e = Math.max(Math.hypot(a.x - t, a.y - n) - a.size, 0);
-				(e < i || e === i && r && a.size < r.size) && ([r, i] = [a, e]);
-			}
-			return r?.source?.row ?? null;
-		},
-		areas: (e) => new Map(Hy(e).map(({ x: e, y: t, size: n, source: r }) => [r?.row ?? 0, {
-			left: e - n,
-			top: t - n,
-			right: e + n,
-			bottom: t + n
-		}])),
-		tip: (e, t, { off: n, title: r, keyOf: i }) => {
-			let a = e.points;
-			if (!a) return null;
-			let o = (t) => e.values.findIndex((e) => e[t] !== null), s = (e) => a.x[e] === a.x[t] && a.y[e] === a.y[t] && o(e) >= 0 && !n.has(o(e)), c = e.names.flatMap((e, n) => n === t || s(n) ? [n] : []), l = (e) => Math.abs(a.size?.[e] ?? 0), u = c.reduce((e, t) => l(t) > l(e) ? t : e, c[0]), [d, ...f] = [u, ...c.filter((e) => e !== u)];
+		rowAt: _b,
+		areas: gb,
+		tip: (e, t, { off: n, title: r, keyOf: i, scene: a }) => {
+			let o = e.points;
+			if (!o) return null;
+			let s = (t) => e.values.findIndex((e) => e[t] !== null), c = (e) => o.x[e] === o.x[t] && o.y[e] === o.y[t] && s(e) >= 0 && !n.has(s(e)), l = e.names.flatMap((e, n) => n === t || c(n) ? [n] : []), u = (e) => Math.abs(o.size?.[e] ?? 0), d = l.reduce((e, t) => u(t) > u(e) ? t : e, l[0]), f = vb(a, d), p = [...l.filter((e) => e !== d), ...f.filter((e) => !l.includes(e))], m = f.length ? p.slice(0, mb) : p, h = m.length < p.length ? `+${p.length - m.length}` : void 0, [g, _] = [d, m];
 			return e.series.length > 1 ? {
 				title: "",
-				lines: [d, ...f].map((e) => ({
+				lines: [g, ..._].map((e) => ({
 					name: r(e),
 					value: "",
-					key: i(o(e))
-				}))
+					key: i(s(e))
+				})),
+				note: h
 			} : {
-				title: r(d),
-				lines: f.map((e) => ({
+				title: r(g),
+				lines: _.map((e) => ({
 					name: r(e),
 					value: ""
-				}))
+				})),
+				note: h
 			};
 		},
 		leavesOut: (e) => {
-			let t = new Set(Hy(e).map((e) => e.source?.row));
+			let t = new Set(hb(e).map((e) => e.source?.row));
 			return e.marks.some((e) => e.kind === "text" && e.key.startsWith("name|") && !e.opacity && e.data?.same === void 0 && t.has(e.source?.row));
 		}
 	},
 	sample: (e) => ({
-		shape: Fy[e % Fy.length],
+		shape: ob[e % ob.length],
 		open: !1,
 		line: "none"
 	})
-}, Wy = {
-	scene: ty,
+}, bb = {
+	scene: Ey,
 	build: "rows",
-	read: Gv,
+	read: gy,
 	floats: !0,
 	axis: !0,
 	legend: !1,
 	minBand: 4,
 	pointing: {
-		rowAt: ay,
-		areas: iy,
-		tip: oy,
+		rowAt: Ay,
+		areas: ky,
+		tip: jy,
 		leavesOut: () => !0
 	},
-	crosshair: dy
-}, Gy = {
+	crosshair: Iy
+}, xb = {
 	base: "bar",
-	read: Xv,
+	read: xy,
 	stacked: !0,
 	mixes: !1,
 	twoAxes: !1
-}, Ky = /* @__PURE__ */ new Map(), qy = (e) => {
+}, Sb = /* @__PURE__ */ new Map(), Cb = (e) => {
 	let t = e.match(/^url\(\s*["']?(.*?)["']?\s*\)$/);
 	return t ? t[1] : null;
-}, Jy = (e) => e.replace(/\b(fill|stroke)="(?!none")[^"]*"/g, "$1=\"currentColor\"").replace(/(^|[;{\s"'])(fill|stroke)\s*:\s*(?!none\b)[^;}"']+/g, "$1$2: currentColor"), Yy = (e, t) => {
+}, wb = (e) => e.replace(/\b(fill|stroke)="(?!none")[^"]*"/g, "$1=\"currentColor\"").replace(/(^|[;{\s"'])(fill|stroke)\s*:\s*(?!none\b)[^;}"']+/g, "$1$2: currentColor"), Tb = (e, t) => {
 	let n = t ? new DOMParser().parseFromString(t, "image/svg+xml").documentElement : null, r = n?.nodeName === "svg";
-	Ky.set(e, r ? {
+	Sb.set(e, r ? {
 		viewBox: n.getAttribute("viewBox") ?? "0 0 20 20",
-		inner: Jy(n.innerHTML)
+		inner: wb(n.innerHTML)
 	} : { href: e });
-}, Xy = (e) => "inner" in e, Zy = (e, t) => Ky.has(e) ? Ky.get(e) ?? null : (Ky.set(e, null), (/\.svg(?:[?#]|$)/i.test(e) || e.startsWith("data:image/svg") ? fetch(e).then((e) => e.ok ? e.text() : null) : Promise.resolve(null)).catch(() => null).then((n) => {
-	Yy(e, n), t();
-}), null), Qy = (e, t, n, r, i, a = "") => {
+}, Eb = (e) => "inner" in e, Db = (e, t) => Sb.has(e) ? Sb.get(e) ?? null : (Sb.set(e, null), (/\.svg(?:[?#]|$)/i.test(e) || e.startsWith("data:image/svg") ? fetch(e).then((e) => e.ok ? e.text() : null) : Promise.resolve(null)).catch(() => null).then((n) => {
+	Tb(e, n), t();
+}), null), Ob = (e, t, n, r, i, a = "") => {
 	let o = i ? ` transform="rotate(${i} ${t + r / 2} ${n + r / 2})"` : "", s = ` x="${t}" y="${n}" width="${r}" height="${r}"`;
 	return "inner" in e ? `<g${o}><svg viewBox="${e.viewBox}"${s}${a}>${e.inner}</svg></g>` : `<image href="${e.href}"${s}${o}/>`;
-}, $y = -10, eb = (e) => `stroke="${e.ink}" stroke-opacity="${e.opacity}" stroke-width="${e.width}" fill="none"`, tb = (e) => `fill="${e.ink}" fill-opacity="${e.opacity}"`, nb = (e, t) => e(t / 4, t / 4) + e(t * 3 / 4, t * 3 / 4), rb = (e, t, n) => `M${e},${t - n * .58} L${e + n / 2},${t + n * .29} L${e - n / 2},${t + n * .29}Z`, ib = (e, t, n, r, i) => Xy(e) ? i(` color="${t.ink}" fill="currentColor" fill-opacity="${t.opacity}" stroke-opacity="${t.opacity}"`) : `<mask id="${n}-mask" style="mask-type: alpha">${i("")}</mask><rect width="${r}" height="${r}" ${tb(t)} mask="url(#${n}-mask)"/>`, ab = (e, t, n, r, i) => {
-	let a = eb(n), o = tb(n), s = n.distance * Math.SQRT2, c = s, l;
+}, kb = -10, Ab = (e) => `stroke="${e.ink}" stroke-opacity="${e.opacity}" stroke-width="${e.width}" fill="none"`, jb = (e) => `fill="${e.ink}" fill-opacity="${e.opacity}"`, Mb = (e, t) => e(t / 4, t / 4) + e(t * 3 / 4, t * 3 / 4), Nb = (e, t, n) => `M${e},${t - n * .58} L${e + n / 2},${t + n * .29} L${e - n / 2},${t + n * .29}Z`, Pb = (e, t, n, r, i) => Eb(e) ? i(` color="${t.ink}" fill="currentColor" fill-opacity="${t.opacity}" stroke-opacity="${t.opacity}"`) : `<mask id="${n}-mask" style="mask-type: alpha">${i("")}</mask><rect width="${r}" height="${r}" ${jb(t)} mask="url(#${n}-mask)"/>`, Fb = (e, t, n, r, i) => {
+	let a = Ab(n), o = jb(n), s = n.distance * Math.SQRT2, c = s, l;
 	if (e === "stripes" || e === "backstripes" || e === "cross") {
 		let t = `<path d="M-1,1 l2,-2 M0,${c} L${c},0 M${c - 1},${c + 1} l2,-2" ${a}/>`, n = `<path d="M-1,${c - 1} l2,2 M0,0 L${c},${c} M${c - 1},-1 l2,2" ${a}/>`;
 		l = e === "stripes" ? t : e === "backstripes" ? n : t + n;
-	} else if (e === "dots") l = nb((e, t) => `<circle cx="${e}" cy="${t}" r="${n.dot}" ${o}/>`, c);
-	else if (e === "rings") c = s * 1.2, l = nb((e, t) => `<circle cx="${e}" cy="${t}" r="${n.dot * 1.6}" ${a}/>`, c);
-	else if (e === "triangles") c = s * 1.5, l = nb((e, t) => `<path d="${rb(e, t, n.dot * 5)}" stroke-linejoin="round" ${a}/>`, c);
+	} else if (e === "dots") l = Mb((e, t) => `<circle cx="${e}" cy="${t}" r="${n.dot}" ${o}/>`, c);
+	else if (e === "rings") c = s * 1.2, l = Mb((e, t) => `<circle cx="${e}" cy="${t}" r="${n.dot * 1.6}" ${a}/>`, c);
+	else if (e === "triangles") c = s * 1.5, l = Mb((e, t) => `<path d="${Nb(e, t, n.dot * 5)}" stroke-linejoin="round" ${a}/>`, c);
 	else {
-		let t = qy(e), a = t ? Zy(t, i) : null;
+		let t = Cb(e), a = t ? Db(t, i) : null;
 		if (!a) return null;
 		c = n.distance * 1.6 * Math.SQRT2;
 		let o = n.distance * 1.12;
-		l = ib(a, n, r, c, (e) => nb((t, n) => Qy(a, t - o / 2, n - o / 2, o, $y, e), c));
+		l = Pb(a, n, r, c, (e) => Mb((t, n) => Ob(a, t - o / 2, n - o / 2, o, kb, e), c));
 	}
 	return {
 		size: c,
 		markup: `<rect width="${c}" height="${c}" fill="${t}"/>${l}`
 	};
-}, ob = (e, t, n, r, i) => {
+}, Ib = (e, t, n, r, i) => {
 	let a = {
 		...n,
 		width: .8,
 		dot: 1.1
-	}, o = `${eb(a)} stroke-linecap="butt"`, s = tb(a), c = "";
+	}, o = `${Ab(a)} stroke-linecap="butt"`, s = jb(a), c = "";
 	if (e === "stripes") c = `<path d="M0,10 L10,0" ${o}/>`;
 	else if (e === "backstripes") c = `<path d="M0,0 L10,10" ${o}/>`;
 	else if (e === "cross") c = `<path d="M0,10 L10,0 M0,0 L10,10" ${o}/>`;
 	else if (e === "dots") c = `<circle cx="5" cy="5" r="1.1" ${s}/>`;
 	else if (e === "rings") c = `<circle cx="5" cy="5" r="2.1" ${o}/>`;
-	else if (e === "triangles") c = `<path d="${rb(5, 5.3, 5.2)}" stroke-linejoin="round" ${o}/>`;
+	else if (e === "triangles") c = `<path d="${Nb(5, 5.3, 5.2)}" stroke-linejoin="round" ${o}/>`;
 	else {
-		let t = qy(e), n = t ? Zy(t, i) : null;
+		let t = Cb(e), n = t ? Db(t, i) : null;
 		if (!n) return null;
-		c = ib(n, a, r, 10, (e) => Qy(n, 1.5, 1.5, 7, $y, e));
+		c = Pb(n, a, r, 10, (e) => Ob(n, 1.5, 1.5, 7, kb, e));
 	}
 	let l = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="${t}"/>${c}</svg>`;
 	return `url("data:image/svg+xml,${encodeURIComponent(l)}")`;
-}, sb = "http://www.w3.org/2000/svg", cb = {
+}, Lb = "http://www.w3.org/2000/svg", Rb = {
 	up: 0,
 	down: 1,
 	total: 2
-}, lb = /* @__PURE__ */ new WeakMap(), ub = 0, db = (e, t) => {
-	let n = va(e);
-	return Z(t, yf, n) >= Z(t, bf, n) ? "#fff" : "#000";
-}, fb = (e, t) => {
+}, zb = /* @__PURE__ */ new WeakMap(), Bb = 0, Vb = (e, t) => {
+	let n = ya(e);
+	return Z(t, Uf, n) >= Z(t, Wf, n) ? "#fff" : "#000";
+}, Hb = (e, t) => {
 	for (let e of t.querySelectorAll("pattern[data-tile]")) e.remove();
 	for (let e of t.querySelectorAll("[data-plain]")) e.style.removeProperty(e.classList.contains("tablechart-slice") ? "stroke" : "fill"), e.removeAttribute("data-plain");
 	for (let t of e.querySelectorAll("[data-pattern]:not(th)")) t.removeAttribute("data-pattern"), t.style.removeProperty("--_pattern");
 	for (let t of e.querySelectorAll("[data-on-pattern]")) t.removeAttribute("data-on-pattern"), t.style.removeProperty("--_under");
-}, pb = (e, t) => t.classList.contains("tablechart-slice") ? Number(t.getAttribute("data-slice") ?? 1) - 1 : t.hasAttribute("data-group-index") ? Number(t.getAttribute("data-group-index")) - 1 : e.dataset.chart === "waterfall" ? cb[t.getAttribute("data-kind") ?? "up"] ?? 0 : Number(t.getAttribute("data-series") ?? 1) - 1, mb = (e) => {
-	let t = getComputedStyle(e), n = (e, n) => Number.parseFloat(t.getPropertyValue(e)) || n, r = K(e, 1, "--tablechart-pattern-width", "1px") ?? 1;
+}, Ub = (e, t) => t.classList.contains("tablechart-slice") ? Number(t.getAttribute("data-slice") ?? 1) - 1 : t.hasAttribute("data-group-index") ? Number(t.getAttribute("data-group-index")) - 1 : e.dataset.chart === "waterfall" ? Rb[t.getAttribute("data-kind") ?? "up"] ?? 0 : Number(t.getAttribute("data-series") ?? 1) - 1, Wb = (e) => {
+	let t = getComputedStyle(e), n = (e, n) => Number.parseFloat(t.getPropertyValue(e)) || n, r = G(e, 1, "--tablechart-pattern-width", "1px") ?? 1;
 	return {
 		marks: {
 			opacity: n("--tablechart-pattern-opacity", .2),
-			distance: K(e, 1, "--tablechart-pattern-size", "10px") ?? 10,
+			distance: G(e, 1, "--tablechart-pattern-size", "10px") ?? 10,
 			width: r,
 			dot: r * 1.1
 		},
 		squares: n("--tablechart-legend-pattern-opacity", .5)
 	};
-}, hb = (e, t = e.querySelector("svg")) => {
+}, Gb = (e, t = e.querySelector("svg")) => {
 	if (!t) return;
-	fb(e, t);
+	Hb(e, t);
 	let n = JSON.parse(e.getAttribute("data-patterns") ?? "null"), r = t.getBoundingClientRect().width;
 	if (!n || !r) return;
-	let i = t.viewBox.baseVal.width / r, a = mb(e), o = Fa(e), s = () => hb(e);
-	lb.has(e) || lb.set(e, `tablechart-pattern-${++ub}`);
-	let c = lb.get(e), l = t.querySelector(":scope > defs"), u = /* @__PURE__ */ new Map(), d = /* @__PURE__ */ new Map(), f = /* @__PURE__ */ new Map();
+	let i = t.viewBox.baseVal.width / r, a = Wb(e), o = Ia(e), s = () => Gb(e);
+	zb.has(e) || zb.set(e, `tablechart-pattern-${++Bb}`);
+	let c = zb.get(e), l = t.querySelector(":scope > defs"), u = /* @__PURE__ */ new Map(), d = /* @__PURE__ */ new Map(), f = /* @__PURE__ */ new Map();
 	for (let r of t.querySelectorAll(":is(.tablechart-bar, .tablechart-piece):not(g), circle.tablechart-slice")) {
-		let p = pb(e, r), m = n[p];
+		let p = Ub(e, r), m = n[p];
 		if (!m || m === "none") continue;
 		let h = r.classList.contains("tablechart-slice") ? "stroke" : "fill", g = getComputedStyle(r)[h];
 		if (!g || g.startsWith("url")) continue;
@@ -8939,13 +8995,13 @@ var vv = (e, t) => {
 		if (!v) {
 			let e = d.get(p) ?? 0;
 			d.set(p, e + 1), v = `${c}-${p}${e ? `-${e}` : ""}`;
-			let n = ab(m, g, {
+			let n = Fb(m, g, {
 				...a.marks,
-				ink: db(g, o)
+				ink: Vb(g, o)
 			}, v, s);
 			if (!n) continue;
-			l ??= t.insertBefore(document.createElementNS(sb, "defs"), t.firstChild);
-			let r = document.createElementNS(sb, "pattern");
+			l ??= t.insertBefore(document.createElementNS(Lb, "defs"), t.firstChild);
+			let r = document.createElementNS(Lb, "pattern");
 			r.setAttribute("id", v), r.setAttribute("data-tile", ""), r.setAttribute("patternUnits", "userSpaceOnUse"), r.setAttribute("width", String(n.size * i)), r.setAttribute("height", String(n.size * i)), r.setAttribute("viewBox", `0 0 ${n.size} ${n.size}`), r.innerHTML = n.markup, l.append(r), u.set(_, v);
 		}
 		r.setAttribute("data-plain", g), r.style.setProperty(h, `url(#${v})`), f.has(p) || f.set(p, g);
@@ -8954,12 +9010,12 @@ var vv = (e, t) => {
 		...Array.from(e.querySelectorAll(".tablechart-name[data-place=\"legend\"][data-swatch=\"box\"][data-series]")).map((e) => [
 			e,
 			Number(e.dataset.series) - 1,
-			xa(ya(e, "var(--_sample)"))
+			Sa(ba(e, "var(--_sample)"))
 		]),
 		...Array.from(e.querySelectorAll(".tablechart-name[data-place=\"legend\"][data-swatch=\"box\"][data-group-index]")).map((e) => [
 			e,
 			Number(e.dataset.groupIndex) - 1,
-			xa(ya(e, "var(--_sample)"))
+			Sa(ba(e, "var(--_sample)"))
 		]),
 		...Array.from(e.querySelectorAll(".tablechart-categories span[data-slice]")).map((e) => [
 			e,
@@ -8970,43 +9026,43 @@ var vv = (e, t) => {
 	for (let [e, t, r] of p) {
 		let i = n[t], l = f.get(t) ?? r;
 		if (!i || i === "none" || !l) continue;
-		let u = ob(i, l, {
+		let u = Ib(i, l, {
 			...a.marks,
 			opacity: a.squares,
-			ink: db(l, o)
+			ink: Vb(l, o)
 		}, `${c}-square-${t}`, s);
 		u && (e.setAttribute("data-pattern", ""), e.style.setProperty("--_pattern", u));
 	}
-	if (Cf(e, "texthalos")) for (let t of e.querySelectorAll(".tablechart-value[data-place=\"inside\"]")) {
-		let n = Ef(e, t)?.getAttribute("data-plain");
+	if (qf(e, "texthalos")) for (let t of e.querySelectorAll(".tablechart-value[data-place=\"inside\"]")) {
+		let n = Xf(e, t)?.getAttribute("data-plain");
 		n && (t.setAttribute("data-on-pattern", ""), t.style.setProperty("--_under", n));
 	}
-}, gb = (e, t, n, r, i) => ab(t, n, {
-	...mb(e).marks,
-	ink: db(n, Fa(e))
-}, r, i), _b = (e, t, n, r, i) => {
-	let a = mb(e);
-	return ob(t, n, {
+}, Kb = (e, t, n, r, i) => Fb(t, n, {
+	...Wb(e).marks,
+	ink: Vb(n, Ia(e))
+}, r, i), qb = (e, t, n, r, i) => {
+	let a = Wb(e);
+	return Ib(t, n, {
 		...a.marks,
 		opacity: a.squares,
-		ink: db(n, Fa(e))
+		ink: Vb(n, Ia(e))
 	}, r, i);
-}, vb = [
+}, Jb = [
 	"stripes",
 	"dots",
 	"backstripes",
 	"rings",
 	"cross"
-], yb = (t, n) => {
+], Yb = (t, n) => {
 	let r = t.closest("[data-chart-patterns]")?.getAttribute("data-chart-patterns"), i = n.patterns;
 	if (r != null) try {
 		i = r.trim() === "" || JSON.parse(r);
 	} catch {
 		console.warn(`[${e}] data-chart-patterns needs true, false or a JSON list, such as ["stripes", "dots"].`, t);
 	}
-	return i === !0 ? vb : Array.isArray(i) && i.length ? i : null;
-}, bb = (e, t, n, r, i) => {
-	let a = yb(e, t), o = (e) => a ? a[e % a.length] : "none";
+	return i === !0 ? Jb : Array.isArray(i) && i.length ? i : null;
+}, Xb = (e, t, n, r, i) => {
+	let a = Yb(e, t), o = (e) => a ? a[e % a.length] : "none";
 	if (r === "donut" || r === "pie") return a ? Array.from({ length: i }, (e, t) => o(t)) : null;
 	if (r === "waterfall") return a ? [
 		0,
@@ -9015,18 +9071,18 @@ var vv = (e, t) => {
 	].map(o) : null;
 	let s = n.map((e, t) => e.pattern ?? (e.chart ? "none" : o(t)));
 	return s.some((e) => e !== "none") ? s : null;
-}, xb = "http://www.w3.org/2000/svg", Sb = "data-paper-pattern", Cb = /* @__PURE__ */ new WeakMap(), wb = (e, t) => {
-	let n = document.createElementNS(xb, e);
+}, Zb = "http://www.w3.org/2000/svg", Qb = "data-paper-pattern", $b = /* @__PURE__ */ new WeakMap(), ex = (e, t) => {
+	let n = document.createElementNS(Zb, e);
 	for (let [e, r] of Object.entries(t)) n.setAttribute(e, String(r));
-	return n.setAttribute(Sb, ""), n;
-}, Tb = (e) => {
-	for (let t of e.querySelectorAll(`[${Sb}]`)) t.remove();
-	for (let [t, n] of Cb.get(e) ?? []) e.style.setProperty(t, n);
-	Cb.delete(e);
-}, Eb = (e, t, n) => {
+	return n.setAttribute(Qb, ""), n;
+}, tx = (e) => {
+	for (let t of e.querySelectorAll(`[${Qb}]`)) t.remove();
+	for (let [t, n] of $b.get(e) ?? []) e.style.setProperty(t, n);
+	$b.delete(e);
+}, nx = (e, t, n) => {
 	let r = `${t.id}-paper`, i = Number(t.getAttribute("width"));
 	if (!e.getElementById(r)) {
-		let e = wb("symbol", {
+		let e = ex("symbol", {
 			id: r,
 			viewBox: `0 0 ${i} ${i}`
 		});
@@ -9036,14 +9092,14 @@ var vv = (e, t) => {
 		id: r,
 		size: i
 	};
-}, Db = ({ mark: e, box: t, opacity: n, stroked: r }, i, a, o) => {
-	let s = `${i.id}-clip-${o}`, c = wb("clipPath", { id: s }), l = e.cloneNode(!1);
+}, rx = ({ mark: e, box: t, opacity: n, stroked: r }, i, a, o) => {
+	let s = `${i.id}-clip-${o}`, c = ex("clipPath", { id: s }), l = e.cloneNode(!1);
 	l.removeAttribute("id"), c.append(l), a.append(c);
-	let u = wb("g", {
+	let u = ex("g", {
 		"clip-path": `url(#${s})`,
 		opacity: n
 	}), { size: d } = i;
-	for (let e = Math.floor(t.y / d) * d; e < t.y + t.height; e += d) for (let n = Math.floor(t.x / d) * d; n < t.x + t.width; n += d) u.append(wb("use", {
+	for (let e = Math.floor(t.y / d) * d; e < t.y + t.height; e += d) for (let n = Math.floor(t.x / d) * d; n < t.x + t.width; n += d) u.append(ex("use", {
 		href: `#${i.id}`,
 		x: n,
 		y: e,
@@ -9052,14 +9108,14 @@ var vv = (e, t) => {
 	}));
 	if (e.after(u), !r) return;
 	let f = e.cloneNode(!1);
-	f.removeAttribute("id"), f.setAttribute(Sb, ""), f.style.fill = "none", u.after(f);
-}, Ob = {
-	order: bb,
-	apply: hb,
-	tile: gb,
-	square: _b,
+	f.removeAttribute("id"), f.setAttribute(Qb, ""), f.style.fill = "none", u.after(f);
+}, ix = {
+	order: Xb,
+	apply: Gb,
+	tile: Kb,
+	square: qb,
 	paper: (e, t) => {
-		if (Tb(e), !t) return;
+		if (tx(e), !t) return;
 		let n = [];
 		for (let t of e.querySelectorAll(":scope > [data-series]")) {
 			let r = getComputedStyle(t), i = /url\("?#([^")]+)"?\)/.exec(r.fill)?.[1], a = i ? e.getElementById(i) : null;
@@ -9073,57 +9129,57 @@ var vv = (e, t) => {
 				stroked: r.stroke !== "none" && !!Number.parseFloat(r.strokeWidth)
 			});
 		}
-		let r = wb("defs", {});
+		let r = ex("defs", {});
 		e.append(r);
 		let i = Array.from(e.style).filter((e) => e.startsWith("--_pattern-"));
-		Cb.set(e, i.map((t) => [t, e.style.getPropertyValue(t)]));
+		$b.set(e, i.map((t) => [t, e.style.getPropertyValue(t)]));
 		for (let t of i) e.style.removeProperty(t);
-		n.forEach((t, n) => Db(t, Eb(e, t.pattern, r), r, n));
+		n.forEach((t, n) => rx(t, nx(e, t.pattern, r), r, n));
 	}
-}, kb = (e) => {
+}, ax = (e) => {
 	if (typeof e != "object" || !e) return !1;
 	let t = Object.getPrototypeOf(e);
 	return t === Object.prototype || t === null;
-}, Ab = /* @__PURE__ */ new Set([
+}, ox = /* @__PURE__ */ new Set([
 	"__proto__",
 	"constructor",
 	"prototype"
-]), jb = (...e) => {
+]), sx = (...e) => {
 	let t = {};
-	for (let n of e) if (kb(n)) for (let e of Object.keys(n)) {
-		if (Ab.has(e)) continue;
+	for (let n of e) if (ax(n)) for (let e of Object.keys(n)) {
+		if (ox.has(e)) continue;
 		let r = n[e];
-		t[e] = kb(r) ? jb(t[e], r) : r;
+		t[e] = ax(r) ? sx(t[e], r) : r;
 	}
 	return t;
-}, Mb = [
+}, cx = [
 	".js",
 	".min.js",
 	".mjs"
-], Nb = (() => {
+], lx = (() => {
 	let e = import.meta;
 	if (typeof e?.url == "string" && e.url !== "") return e.url;
 	let t = typeof document < "u" ? document.currentScript : null;
 	return t && "src" in t && t.src ? t.src : "";
-})(), Pb = (e) => {
+})(), ux = (e) => {
 	let t = e.lastIndexOf("/");
 	return t === -1 ? "" : e.slice(0, t + 1);
-}, Fb = (e) => {
+}, dx = (e) => {
 	let t = e.split(/[?#]/)[0];
 	return t.slice(t.lastIndexOf("/") + 1);
-}, Ib = (e, t) => Mb.some((n) => e === `${t}${n}`), Lb = [
+}, fx = (e, t) => cx.some((n) => e === `${t}${n}`), px = [
 	/\/@fs\//,
 	/\/@id\//,
 	/\/\.vite\/deps\//,
 	/[?&][vt]=/
-], Rb = (e) => Lb.some((t) => t.test(e)), zb = (e) => {
+], mx = (e) => px.some((t) => t.test(e)), hx = (e) => {
 	if (typeof document < "u") {
-		let t = Mb.map((t) => `script[src$="${e}${t}"]`).join(", "), n = document.querySelector(t)?.getAttribute("src");
-		if (n) return { directory: Pb(n) };
+		let t = cx.map((t) => `script[src$="${e}${t}"]`).join(", "), n = document.querySelector(t)?.getAttribute("src");
+		if (n) return { directory: ux(n) };
 	}
-	return Nb && !Rb(Nb) && Ib(Fb(Nb), e) ? { directory: Pb(Nb) } : { directory: null };
-}, Bb = (e) => zb(e).directory !== null, Vb = /* @__PURE__ */ new Map(), Hb = (e = "") => {
-	let t = Vb.get(e);
+	return lx && !mx(lx) && fx(dx(lx), e) ? { directory: ux(lx) } : { directory: null };
+}, gx = (e) => hx(e).directory !== null, _x = /* @__PURE__ */ new Map(), vx = (e = "") => {
+	let t = _x.get(e);
 	if (t) return t;
 	let n = typeof window < "u", r = typeof document < "u", i = import.meta, a = !1;
 	try {
@@ -9137,7 +9193,7 @@ var vv = (e, t) => {
 	try {
 		c = i?.env?.DEV === !0;
 	} catch {}
-	let l = e !== "" && Bb(e), u = {
+	let l = e !== "" && gx(e), u = {
 		hasResolvableSource: l,
 		hasWindow: n,
 		hasDocument: r,
@@ -9146,8 +9202,8 @@ var vv = (e, t) => {
 		hasHMR: s,
 		isViteDev: c
 	};
-	return Vb.set(e, u), u;
-}, Ub = class {
+	return _x.set(e, u), u;
+}, yx = class {
 	defaultConfig;
 	pluginInit;
 	pluginId;
@@ -9159,7 +9215,7 @@ var vv = (e, t) => {
 	}
 	initializeConfig(e) {
 		let t = this.defaultConfig, n = e.getConfig()[this.pluginId] || {};
-		this.userConfigData = n, this.mergedConfig = jb(t, n);
+		this.userConfigData = n, this.mergedConfig = sx(t, n);
 	}
 	getCurrentConfig() {
 		if (!this.mergedConfig) throw Error("Plugin configuration has not been initialized");
@@ -9171,7 +9227,7 @@ var vv = (e, t) => {
 	get userConfig() {
 		return this.userConfigData || {};
 	}
-	getEnvironmentInfo = () => Hb(this.pluginId);
+	getEnvironmentInfo = () => vx(this.pluginId);
 	init(e) {
 		if (this.initializeConfig(e), this.pluginInit) return this.pluginInit(this, e, this.getCurrentConfig());
 	}
@@ -9184,9 +9240,9 @@ var vv = (e, t) => {
 			...e
 		};
 	}
-}, Wb = "data-css-id", Gb = (e, t) => new Promise((n, r) => {
+}, bx = "data-css-id", xx = (e, t) => new Promise((n, r) => {
 	let i = document.createElement("link");
-	i.rel = "stylesheet", i.href = t, i.setAttribute(Wb, e);
+	i.rel = "stylesheet", i.href = t, i.setAttribute(bx, e);
 	let a = setTimeout(() => {
 		i.parentNode && i.parentNode.removeChild(i), r(/* @__PURE__ */ Error(`[${e}] Timeout loading CSS from: ${t}`));
 	}, 5e3);
@@ -9195,30 +9251,30 @@ var vv = (e, t) => {
 	}, i.onerror = () => {
 		clearTimeout(a), i.parentNode && i.parentNode.removeChild(i), r(/* @__PURE__ */ Error(`[${e}] Failed to load CSS from: ${t}`));
 	}, document.head.appendChild(i);
-}), Kb = (e) => document.querySelectorAll(`[${Wb}="${e}"]`).length > 0, qb = 1e4, Jb = (e) => new Promise((t) => {
-	if (Yb(e)) return t(!0);
+}), Sx = (e) => document.querySelectorAll(`[${bx}="${e}"]`).length > 0, Cx = 1e4, wx = (e) => new Promise((t) => {
+	if (Tx(e)) return t(!0);
 	if (typeof MutationObserver > "u") return t(!1);
 	let n = !1, r = (e) => {
 		n || (n = !0, i.disconnect(), clearTimeout(o), window.removeEventListener("load", a), t(e));
 	}, i = new MutationObserver(() => {
-		Yb(e) && r(!0);
+		Tx(e) && r(!0);
 	});
 	i.observe(document.documentElement, {
 		childList: !0,
 		subtree: !0,
 		attributeFilter: ["href", "rel"]
 	});
-	let a = () => requestAnimationFrame(() => r(Yb(e)));
+	let a = () => requestAnimationFrame(() => r(Tx(e)));
 	document.readyState === "complete" ? a() : window.addEventListener("load", a, { once: !0 });
-	let o = setTimeout(() => r(Yb(e)), qb);
-}), Yb = (e) => {
-	if (Kb(e)) return !0;
+	let o = setTimeout(() => r(Tx(e)), Cx);
+}), Tx = (e) => {
+	if (Sx(e)) return !0;
 	try {
 		return window.getComputedStyle(document.documentElement).getPropertyValue(`--cssimported-${e}`).trim() !== "";
 	} catch {
 		return !1;
 	}
-}, Xb = ((e) => new Proxy(e, { get: (e, t) => {
+}, Ex = ((e) => new Proxy(e, { get: (e, t) => {
 	if (t in e) return e[t];
 	let n = t.toString();
 	if (typeof console[n] == "function") return (...t) => {
@@ -9275,16 +9331,16 @@ var vv = (e, t) => {
 		let n = console[e];
 		!this.debugMode && e !== "error" || typeof n != "function" || (e === "group" || e === "groupCollapsed" ? t.length > 0 && typeof t[0] == "string" ? this.emit(e, [`[${this.label}]: ${t[0]}`, ...t.slice(1)]) : this.emit(e, [`[${this.label}]:`, ...t]) : e === "groupEnd" ? this.emit(e, []) : e === "table" ? t.length === 1 ? this.table(t[0]) : t.length === 2 ? (t[0], this.table(t[0], t[1])) : t.length >= 3 && this.table(t[0], t[1], t[2]) : this.groupDepth > 0 ? this.emit(e, t) : t.length > 0 && typeof t[0] == "string" ? this.emit(e, [`[${this.label}]: ${t[0]}`, ...t.slice(1)]) : this.emit(e, [`[${this.label}]:`, ...t]));
 	}
-}()), Zb = /* @__PURE__ */ new Set(), Qb = (e, t) => {
+}()), Dx = /* @__PURE__ */ new Set(), Ox = (e, t) => {
 	let n = `${e}::${t}`;
-	Zb.has(n) || (Zb.add(n), console.warn(`[${e}] ${t}`));
-}, $b = (e) => [`dist/plugin/${e}/${e}.css`, `plugin/${e}/${e}.css`], ex = (e) => typeof e == "string" && e.trim() !== "", tx = async (e, t) => {
+	Dx.has(n) || (Dx.add(n), console.warn(`[${e}] ${t}`));
+}, kx = (e) => [`dist/plugin/${e}/${e}.css`, `plugin/${e}/${e}.css`], Ax = (e) => typeof e == "string" && e.trim() !== "", jx = async (e, t) => {
 	let { cssautoload: n, csspath: r, debug: i = !1 } = t;
 	if (n === !1 || r === !1) return i && console.log(`[${e}] CSS loading is switched off`), { status: "skipped" };
-	if (ex(r)) {
-		let t = r.trim(), n = Yb(e), a = n && !!document.querySelector(`[data-css-id="${e}"]`);
+	if (Ax(r)) {
+		let t = r.trim(), n = Tx(e), a = n && !!document.querySelector(`[data-css-id="${e}"]`);
 		try {
-			return await Gb(e, t), i && console.log(`[${e}] CSS loaded from: ${t}`), n && Qb(e, `Loaded CSS from ${t}, but a stylesheet for this plugin was already on the page (${a ? "a tagged <link>" : "an import or inline <style>"}) — csspath adds one, it cannot remove one. Both are live and the cascade decides. Remove the other import or <link>, or drop csspath.`), {
+			return await xx(e, t), i && console.log(`[${e}] CSS loaded from: ${t}`), n && Ox(e, `Loaded CSS from ${t}, but a stylesheet for this plugin was already on the page (${a ? "a tagged <link>" : "an import or inline <style>"}) — csspath adds one, it cannot remove one. Both are live and the cascade decides. Remove the other import or <link>, or drop csspath.`), {
 				status: "loaded",
 				path: t
 			};
@@ -9295,12 +9351,12 @@ var vv = (e, t) => {
 			};
 		}
 	}
-	if (Yb(e)) return i && console.log(`[${e}] CSS is already imported, skipping`), { status: "present" };
-	let { directory: a } = zb(e);
+	if (Tx(e)) return i && console.log(`[${e}] CSS is already imported, skipping`), { status: "present" };
+	let { directory: a } = hx(e);
 	if (a !== null || n === !0) {
-		let t = [...a === null ? [] : [`${a}${e}.css`], ...$b(e)].filter((e, t, n) => n.indexOf(e) === t);
+		let t = [...a === null ? [] : [`${a}${e}.css`], ...kx(e)].filter((e, t, n) => n.indexOf(e) === t);
 		for (let n of t) try {
-			return await Gb(e, n), i && console.log(`[${e}] CSS loaded from: ${n}`), {
+			return await xx(e, n), i && console.log(`[${e}] CSS loaded from: ${n}`), {
 				status: "loaded",
 				path: n
 			};
@@ -9309,27 +9365,27 @@ var vv = (e, t) => {
 		}
 		return console.warn(`[${e}] Could not load CSS. Tried: ${t.join(", ")}. Import the stylesheet yourself, or set csspath to where it is.`), { status: "failed" };
 	}
-	return Jb(e).then((t) => {
-		t || Qb(e, `CSS could not be autoloaded here, because the plugin is part of a bundle. Import it once in your own code: import 'reveal.js-${e}/${e}.css'`);
+	return wx(e).then((t) => {
+		t || Ox(e, `CSS could not be autoloaded here, because the plugin is part of a bundle. Import it once in your own code: import 'reveal.js-${e}/${e}.css'`);
 	}), { status: "advised" };
 };
-async function nx(e, t) {
+async function Mx(e, t) {
 	if ("getEnvironmentInfo" in e && t) {
 		let n = e, r = n.userConfig, i = "cssautoload" in r && r.cssautoload !== "auto" ? t.cssautoload : void 0;
-		return tx(n.pluginId, {
+		return jx(n.pluginId, {
 			...t,
 			cssautoload: i
 		});
 	}
 	let { id: n, cssautoload: r, csspath: i, debug: a } = e;
-	return tx(n, {
+	return jx(n, {
 		cssautoload: r === "auto" ? void 0 : r,
 		csspath: i,
 		debug: a
 	});
 }
 // src/plugin/js/config.ts
-var rx = "tablechart", ix = "tablechart-steps", ax = "is-shown", ox = {
+var Nx = "tablechart", Px = "tablechart-steps", Fx = "is-shown", Ix = {
 	...u,
 	controls: !1,
 	watch: !1,
@@ -9337,14 +9393,14 @@ var rx = "tablechart", ix = "tablechart-steps", ax = "is-shown", ox = {
 	buildonload: !0,
 	cssautoload: !0,
 	csspath: ""
-}, sx = "em, i, .fragment", cx = (e, t) => {
+}, Lx = "em, i, .fragment", Rx = (e, t) => {
 	e.setAttribute("data-fragment", "");
 	let n = t.getAttribute("data-fragment-index");
 	n !== null && e.setAttribute("data-fragment-index", n), t.classList.remove("fragment"), t.removeAttribute("data-fragment-index"), t.classList.length || t.removeAttribute("class");
-}, lx = (e) => {
+}, zx = (e) => {
 	let t = Array.from(e.childNodes).filter((e) => e.nodeType === Node.ELEMENT_NODE || e.nodeType === Node.TEXT_NODE && e.textContent?.trim());
 	return t.length === 1 && t[0] instanceof Element ? t[0] : null;
-}, ux = (e) => {
+}, Bx = (e) => {
 	let t = [...Array.from(e.querySelectorAll("tbody tr")).map((e) => ({
 		owner: e,
 		cells: Array.from(e.children)
@@ -9353,46 +9409,46 @@ var rx = "tablechart", ix = "tablechart-steps", ax = "is-shown", ox = {
 		cells: [e]
 	}))];
 	for (let { owner: e, cells: n } of t) {
-		for (let t of n) t.classList.contains("fragment") && cx(e, t);
+		for (let t of n) t.classList.contains("fragment") && Rx(e, t);
 		let t = n[0];
-		if (t) for (let n = lx(t); n?.matches(sx); n = lx(t)) cx(e, n), n.replaceWith(...n.childNodes);
+		if (t) for (let n = zx(t); n?.matches(Lx); n = zx(t)) Rx(e, n), n.replaceWith(...n.childNodes);
 	}
-}, dx = (e, t) => {
+}, Vx = (e, t) => {
 	if (!t.length) return;
 	let n = document.createElement("span");
-	n.className = ix, n.setAttribute("aria-hidden", "true");
+	n.className = Px, n.setAttribute("aria-hidden", "true");
 	for (let e of t) {
 		let t = document.createElement("span");
 		t.className = "fragment", e !== null && t.setAttribute("data-fragment-index", e), n.appendChild(t);
 	}
 	e.appendChild(n);
-}, fx = (e) => {
-	let t = e.querySelectorAll(`:scope > .${ix} > .fragment`);
+}, Hx = (e) => {
+	let t = e.querySelectorAll(`:scope > .${Px} > .fragment`);
 	if (!t.length) return null;
 	let n = 0;
 	for (let e of t) e.classList.contains("visible") && n++;
 	return n;
-}, px = "tablechart-measuring";
-dl("scatter", Uy), dl("candlestick", Wy), dl("diverging", Gy), a_(Ob);
-var mx = (e) => {
+}, Ux = "tablechart-measuring";
+dl("scatter", yb), dl("candlestick", bb), dl("diverging", xb), A_(ix);
+var Wx = (e) => {
 	for (let t = e.parentElement; t && t.tagName !== "SECTION"; t = t.parentElement) if (t.dataset.entrance) return !0;
 	return !1;
-}, hx = (e) => Math.max(0, ...getComputedStyle(e ?? document.body).transitionDuration.split(",").map((e) => Number.parseFloat(e) * 1e3 || 0)), gx = async (e, t, n) => {
+}, Gx = (e) => Math.max(0, ...getComputedStyle(e ?? document.body).transitionDuration.split(",").map((e) => Number.parseFloat(e) * 1e3 || 0)), Kx = async (e, t, n) => {
 	let r = t.getConfig(), i = r.view === "print" || /print-pdf/gi.test(window.location.search);
-	Xb && (n.debug || r.debug) && (Xb.initialize(!0, rx), Xb.log("Tablechart debugging enabled."));
+	Ex && (n.debug || r.debug) && (Ex.initialize(!0, Nx), Ex.log("Tablechart debugging enabled."));
 	let a = t.getViewportElement() ?? document.body, o = Array.from(a.querySelectorAll(n.selector)).filter((e) => e.tagName !== "TH");
 	if (n.tooltipparent ??= a.querySelector(".slides"), !o.length) return;
-	await nx(e, n), n.langattribute = r.internation?.langattribute || n.langattribute;
+	await Mx(e, n), n.langattribute = r.internation?.langattribute || n.langattribute;
 	let s = n.animate && !i;
-	if (s) for (let e of o) ux(e);
+	if (s) for (let e of o) Bx(e);
 	let c = /* @__PURE__ */ new Set();
 	for (let e of o) c.add(e.closest("section") ?? a);
 	let l = s ? n : {
 		...n,
 		animate: !1
-	}, u = (await Promise.all([...c].map((e) => Iv(l, e)))).flatMap((e) => e.charts);
+	}, u = (await Promise.all([...c].map((e) => sy(l, e)))).flatMap((e) => e.charts);
 	for (let { figure: e } of u) getComputedStyle(e).getPropertyValue("--tablechart-tooltip-surface").trim() || e.style.setProperty("--tablechart-tooltip-surface", "oklch(from var(--tablechart-surface, var(--_surface, Canvas)) calc(l + 0.06) c h)");
-	for (let e of u) dx(e.figure, e.stepIndexes);
+	for (let e of u) Vx(e.figure, e.stepIndexes);
 	let d = (e) => {
 		let t = e.key === " " || e.key === "Enter";
 		(e.defaultPrevented || t && e.target.closest("button")) && e.stopPropagation();
@@ -9405,7 +9461,7 @@ var mx = (e) => {
 		r && (t.dataset.name = r);
 	}
 	let f = () => {
-		a.classList.add(px), t.layout(), a.classList.remove(px);
+		a.classList.add(Ux), t.layout(), a.classList.remove(Ux);
 	};
 	window.addEventListener("load", f, { once: !0 });
 	let p = !1;
@@ -9432,12 +9488,12 @@ var mx = (e) => {
 	]) t.on(e, v);
 	let y = (e) => e.figure.clientWidth > 0, b = !0, x = !0, S = () => {
 		for (let e of u) {
-			let t = fx(e.figure);
+			let t = Hx(e.figure);
 			if (t !== null && e.stepTo(t), !(y(e) && _(e))) {
-				let t = e.figure.classList.contains(ax);
+				let t = e.figure.classList.contains(Fx);
 				if (t && !n.replay && !e.steps) continue;
 				e.hide(t && !e.figure.closest("section")?.classList.contains("present"));
-			} else e.figure.classList.contains("is-shown") || (x && !n.buildonload && !mx(e.figure) ? e.show(!0) : e.show());
+			} else e.figure.classList.contains("is-shown") || (x && !n.buildonload && !Wx(e.figure) ? e.show(!0) : e.show());
 		}
 	}, C = !1, w = () => {
 		C || (C = !0, requestAnimationFrame(() => {
@@ -9462,13 +9518,13 @@ var mx = (e) => {
 			let e = t.getCurrentSlide(), r = [e, e?.parentElement?.matches("section.stack") ? e.parentElement : null].flatMap((e) => e ? e.getAnimations() : []).filter((e) => e.playState === "running");
 			await Promise.all(r.map((e) => e.finished.catch(() => void 0))), t.getCurrentSlide() === e && n();
 		}), t.on("slidechanged", () => {
-			p && (x = !1), b = !1, clearTimeout(e), e = setTimeout(n, hx(t.getCurrentSlide()) + 50);
+			p && (x = !1), b = !1, clearTimeout(e), e = setTimeout(n, Gx(t.getCurrentSlide()) + 50);
 		}), t.on("ready", n);
 		let r = () => {
 			x = !1, S();
 		};
 		t.on("fragmentshown", r), t.on("fragmenthidden", r), S();
 	}
-	Xb?.log?.(`Tablechart started ${u.length} chart(s).`);
-}, _x = () => new Ub(rx, gx, ox).createInterface();
-export { _x as default };
+	Ex?.log?.(`Tablechart started ${u.length} chart(s).`);
+}, qx = () => new yx(Nx, Kx, Ix).createInterface();
+export { qx as default };
