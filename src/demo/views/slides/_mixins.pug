@@ -4,7 +4,7 @@
 mixin chart(opts)
 	figure.tablechart(data-chart=opts.type || 'column' data-chart-keys=opts.prefix data-chart-aspect=opts.aspect data-chart-stack=opts.stack ? '' : false data-chart-shape=opts.shape data-chart-animate=opts.animate data-chart-legend=opts.legend === true ? '' : opts.legend || false data-chart-axis=opts.axis ? '' : false data-chart-grid=opts.grid ? '' : false data-fragment=opts.fragment ? '' : false data-chart-tooltip=opts.tooltip === undefined ? false : String(opts.tooltip))&attributes(opts.attrs || {})
 		if opts.title
-			figcaption
+			figcaption(data-code=opts.brief ? 'brief' : false)
 				b= opts.title
 				if opts.unit
 					br
@@ -17,7 +17,7 @@ mixin chart(opts)
 		//- column with the groups. `attrs` adds any other attribute, to the figure
 		//- (such as `data-chart-scale`) or to a series (such as `data-axis`).
 		//- `legend` is true, or a value such as 'toggle'.
-		//- `cells` makes every value cell a step.
+		//- `cells` makes every value cell a step. `brief` shortens the caption in the example to …
 		table
 			if opts.series
 				thead
@@ -60,18 +60,20 @@ mixin code(lang, text, lines)
 //- `data-code` on an element changes what is shown of it:
 //-   skip   it is shown as …, and a run of skipped elements as one …
 //-   only   just it is shown, with any others marked `only` beside it
+//-   brief  its tag is shown, with … as its content
 //- `+n` leaves a blank line. Its options, after the lines to highlight:
 //-   hide   attributes to leave out; data-chart-keys and data-chart-aspect when not given
 //-   indent how many spaces a level is indented, 4 when not given
+//-   width  the longest line before an element opens over several, 64 when not given
 //-   code   the code to show instead, written out by hand
 //-   html   markup to show instead of the block's, as `example` hands it over
 mixin codeblock(lang, lines, opts)
 	-
-		var showMarkup = function (html, hide, indent) {
+		var showMarkup = function (html, hide, indent, limit) {
 			var inline = ["a", "b", "br", "code", "em", "i", "small", "span", "strong", "sub", "sup"];
 			var empty = ["br", "hr", "img", "input", "meta", "link", "source", "wbr"];
 			var drop = ["data-code"].concat(hide || []);
-			var width = 64;
+			var width = limit || 64;
 			var step = new Array((indent || 2) + 1).join(" ");
 
 			// A tree out of the markup Pug wrote, which is always well formed.
@@ -120,6 +122,7 @@ mixin codeblock(lang, lines, opts)
 				if (node.blank) return "\n";
 				if (node.text !== undefined) return node.text;
 				if (attr(node, "data-code") === "skip") return "…";
+				if (attr(node, "data-code") === "brief") return open(node) + "…</" + node.tag + ">";
 				var inner = node.children.map(flat).join("");
 				return open(node) + (empty.indexOf(node.tag) === -1 ? inner + "</" + node.tag + ">" : "");
 			};
@@ -199,7 +202,7 @@ mixin codeblock(lang, lines, opts)
 		- source = pug_html.slice(start)
 		- pug_html = pug_html.slice(0, start)
 	- var indent = opts.indent || 4
-	- var shown = opts.code || (/</.test(source) && lang === 'html' ? showMarkup(source, opts.hide || ['data-chart-keys', 'data-chart-aspect'], indent) : showText(source, indent))
+	- var shown = opts.code || (/</.test(source) && lang === 'html' ? showMarkup(source, opts.hide || ['data-chart-keys', 'data-chart-aspect'], indent, opts.width) : showText(source, indent))
 	+code(lang, shown, lines)
 
 //- A blank line in a codeblock.

@@ -111,20 +111,20 @@ block slides
 		h3 Legend at the top
 		p.small With #[code data-chart-legend-place="top"], the legend goes between the title and the chart.
 		.split
-			+example({ lines: '1' })
-				+chart({ type: 'line', prefix: 'linelegendtop', legend: true, title: 'Apples per tree', unit: 'each', series: ['North', 'South', 'East'], rows: perTreeThreeLines, code: 2, attrs: { 'data-chart-legend-place': 'top' } })
+			+example({ width: 72, lines: '1' })
+				+chart({ type: 'line', prefix: 'linelegendtop', brief: true, legend: true, title: 'Apples per tree', unit: 'each', series: ['North', 'South', 'East'], rows: perTreeThreeLines, code: 2, attrs: { 'data-chart-legend-place': 'top' } })
 	section
 		h3 Legend inside the chart
 		p.small With #[code data-chart-legend-place="inside"], the legend goes in a corner of the chart where it touches no line, number or label.
 		.split
-			+example({ lines: '1' })
-				+chart({ type: 'line', prefix: 'linelegendin', legend: true, grid: true, title: 'Apples per tree', unit: 'each', series: ['North', 'South', 'East'], rows: perTreeThreeLines, code: 2, attrs: { 'data-chart-legend-place': 'inside' } })
+			+example({ width: 72, lines: '1' })
+				+chart({ type: 'line', prefix: 'linelegendin', brief: true, legend: true, grid: true, title: 'Apples per tree', unit: 'each', series: ['North', 'South', 'East'], rows: perTreeThreeLines, code: 2, attrs: { 'data-chart-legend-place': 'inside' } })
 	section
 		h3 Turn lines off and on
 		p.small With #[code data-chart-legend="toggle"], each name in the legend is a button. If you click a name, its line goes, and the scale fits the lines that are left. The table keeps all values.
 		.split
-			+example({ lines: '1' })
-				+chart({ type: 'line', prefix: 'linetoggle', legend: 'toggle', title: 'Apples per tree', unit: 'each', series: ['North', 'South', 'East'], rows: perTreeThreeLines, code: 2 })
+			+example({ width: 72, lines: '1' })
+				+chart({ type: 'line', prefix: 'linetoggle', brief: true, legend: 'toggle', title: 'Apples per tree', unit: 'each', series: ['North', 'South', 'East'], rows: perTreeThreeLines, code: 2 })
 	section
 		h3 Step by step
 		p.small Add #[code data-fragment] to the figure to show one point per step.
@@ -150,8 +150,8 @@ block slides
 		h3 Point by point, line by line
 		p.small Add #[code data-fragment] to every cell. The steps go down each column: one line point by point, then the next.
 		.split
-			+example({ lines: '12-13,17-18' })
-				+chart({ type: 'line', prefix: 'linecells', title: 'Apples per tree', unit: 'each', series: ['North', 'South'], rows: perTreeTwo, cells: true, code: 2 })
+			+example({ lines: '10-11' })
+				+chart({ type: 'line', prefix: 'linecells', brief: true, title: 'Apples per tree', unit: 'each', series: ['North', 'South'], rows: perTreeTwo, cells: true, code: 1 })
 
 block append scripts
 	include ../slides/_init

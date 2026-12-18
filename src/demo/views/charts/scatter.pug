@@ -28,7 +28,7 @@ block slides
 		h3 Bubbles
 		p.small A third value column sets the size of each marker: its area matches the value.
 		.split
-			+example({ lines: '11' })
+			+example({ width: 72, lines: '9' })
 				+chart({ type: 'scatter', prefix: 'scbubbles', title: 'Harvest, price and number of trees', series: ['Harvest per tree (kg)', 'Price per kg (€)', 'Trees'], rows: three, code: 1 })
 
 	section
@@ -48,7 +48,7 @@ block slides
 		p.small #[code data-chart-scale-x] and #[code data-chart-scale] set the axes: two numbers for where they start and end, or more for the numbers along them. #[code data-chart-grid] adds gridlines.
 		.split
 			+example({ lines: '1' })
-				+chart({ type: 'scatter', prefix: 'scaxes', title: 'From zero', series: ['Harvest per tree (kg)', 'Price per kg (€)'], rows: two, code: 2, attrs: { 'data-chart-scale-x': '0 100', 'data-chart-scale': '0 0.5 1 1.5 2', 'data-chart-grid': '' } })
+				+chart({ type: 'scatter', prefix: 'scaxes', title: 'From zero', series: ['Harvest per tree (kg)', 'Price per kg (€)'], rows: two, code: 1, attrs: { 'data-chart-scale-x': '0 100', 'data-chart-scale': '0 0.5 1 1.5 2', 'data-chart-grid': '' } })
 
 	section
 		h4 That’s it!

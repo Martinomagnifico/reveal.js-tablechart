@@ -26,9 +26,9 @@
         <section>
           <h3>Patterns</h3>
           <p class="small">If series differ in colour only a little, a pattern on each one tells them apart, also when printed in grey. Add <code>data-chart-patterns</code> to give each series the next pattern.</p>
-          <div class="split">
-            <figure class="tablechart" data-chart="column" data-chart-keys="ptbasic" data-chart-stack="" data-chart-patterns="">
-              <figcaption><b>Apples sold</b><br/><span>thousands</span>
+          <div class="split r-stretch">
+            <figure class="tablechart" data-chart="column" data-chart-keys="ptbasic" data-chart-stack="" data-chart-fit="fill" data-chart-patterns="">
+              <figcaption data-code="brief"><b>Apples sold</b><br/><span>thousands</span>
               </figcaption>
               <table>
                 <thead>
@@ -62,17 +62,10 @@
               </table>
             </figure>
             <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;column&quot; data-chart-stack data-chart-patterns&gt;
-  &lt;figcaption&gt;
-    &lt;b&gt;Apples sold&lt;/b&gt;&lt;br&gt;&lt;span&gt;thousands&lt;/span&gt;
-  &lt;/figcaption&gt;
+  &lt;figcaption&gt;…&lt;/figcaption&gt;
   &lt;table&gt;
     &lt;thead&gt;
-      &lt;tr&gt;
-        &lt;th&gt;&lt;/th&gt;
-        &lt;th&gt;Farm shop&lt;/th&gt;
-        &lt;th&gt;Market&lt;/th&gt;
-        &lt;th&gt;Online&lt;/th&gt;
-      &lt;/tr&gt;
+      &lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Farm shop&lt;/th&gt;&lt;th&gt;Market&lt;/th&gt;&lt;th&gt;Online&lt;/th&gt;&lt;/tr&gt;
     &lt;/thead&gt;
     &lt;tbody&gt;
       &lt;tr&gt;&lt;th&gt;2023&lt;/th&gt;&lt;td&gt;64&lt;/td&gt;&lt;td&gt;38&lt;/td&gt;&lt;td&gt;22&lt;/td&gt;&lt;/tr&gt;
@@ -86,8 +79,8 @@
         <section>
           <h3>Pick the patterns</h3>
           <p class="small">Pass a JSON list to choose the order, or to use <code>triangles</code>. The built-in patterns are <code>stripes</code>, <code>dots</code>, <code>backstripes</code>, <code>rings</code>, <code>cross</code> and <code>triangles</code>.</p>
-          <div class="split">
-            <figure class="tablechart" data-chart="column" data-chart-keys="ptlist" data-chart-stack="" data-chart-patterns="[&quot;dots&quot;, &quot;triangles&quot;, &quot;cross&quot;]">
+          <div class="split r-stretch">
+            <figure class="tablechart" data-chart="column" data-chart-keys="ptlist" data-chart-stack="" data-chart-fit="fill" data-chart-patterns="[&quot;dots&quot;, &quot;triangles&quot;, &quot;cross&quot;]">
               <figcaption><b>Apples sold</b><br/><span>thousands</span>
               </figcaption>
               <table>
@@ -121,7 +114,7 @@
                 </tbody>
               </table>
             </figure>
-            <pre><code class="html" data-trim="data-trim" data-line-numbers="1">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;column&quot; data-chart-stack
+            <pre><code class="html" data-trim="data-trim" data-line-numbers="1-2">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;column&quot; data-chart-stack
   data-chart-patterns='[&quot;dots&quot;, &quot;triangles&quot;, &quot;cross&quot;]'&gt;
   &lt;figcaption&gt;
     &lt;b&gt;Apples sold&lt;/b&gt;&lt;br&gt;&lt;span&gt;thousands&lt;/span&gt;
@@ -132,7 +125,6 @@
     &lt;/thead&gt;
     &lt;tbody&gt;
       &lt;tr&gt;&lt;th&gt;2023&lt;/th&gt;&lt;td&gt;64&lt;/td&gt;&lt;td&gt;38&lt;/td&gt;&lt;td&gt;22&lt;/td&gt;&lt;/tr&gt;
-      &lt;tr&gt;&lt;th&gt;2024&lt;/th&gt;&lt;td&gt;71&lt;/td&gt;&lt;td&gt;45&lt;/td&gt;&lt;td&gt;30&lt;/td&gt;&lt;/tr&gt;
       …
     &lt;/tbody&gt;
   &lt;/table&gt;
@@ -142,9 +134,9 @@
         <section>
           <h3>One series at a time</h3>
           <p class="small">Add <code>data-pattern</code> to a column header to pattern only that series and leave the others plain.</p>
-          <div class="split">
-            <figure class="tablechart" data-chart="bar" data-chart-keys="ptone" data-chart-stack="">
-              <figcaption><b>Apples sold</b><br/><span>thousands</span>
+          <div class="split r-stretch">
+            <figure class="tablechart" data-chart="bar" data-chart-keys="ptone" data-chart-stack="" data-chart-fit="fill">
+              <figcaption data-code="brief"><b>Apples sold</b><br/><span>thousands</span>
               </figcaption>
               <table>
                 <thead>
@@ -178,9 +170,7 @@
               </table>
             </figure>
             <pre><code class="html" data-trim="data-trim" data-line-numbers="8-9">&lt;figure class=&quot;tablechart&quot; data-chart=&quot;bar&quot; data-chart-stack&gt;
-  &lt;figcaption&gt;
-    &lt;b&gt;Apples sold&lt;/b&gt;&lt;br&gt;&lt;span&gt;thousands&lt;/span&gt;
-  &lt;/figcaption&gt;
+  &lt;figcaption&gt;…&lt;/figcaption&gt;
   &lt;table&gt;
     &lt;thead&gt;
       &lt;tr&gt;
@@ -202,8 +192,8 @@
         <section>
           <h3>Donuts and waterfalls</h3>
           <p class="small">On a donut or pie, each slice gets a pattern. On a waterfall, rising steps, falling steps and totals each get one.</p>
-          <div class="pair">
-            <figure class="tablechart" data-chart="donut" data-chart-keys="ptdonut" data-chart-aspect="0.55" data-chart-patterns="">
+          <div class="pair r-stretch">
+            <figure class="tablechart" data-chart="donut" data-chart-keys="ptdonut" data-chart-aspect="0.55" data-chart-fit="fill" data-chart-patterns="">
               <figcaption><b>Where the crop went</b><br/><span>thousands of apples</span>
               </figcaption>
               <table>
@@ -227,7 +217,7 @@
                 </tbody>
               </table>
             </figure>
-            <figure class="tablechart" data-chart="waterfall" data-chart-keys="ptwater" data-chart-aspect="0.55" data-chart-patterns="">
+            <figure class="tablechart" data-chart="waterfall" data-chart-keys="ptwater" data-chart-aspect="0.55" data-chart-fit="fill" data-chart-patterns="">
               <figcaption><b>Apples pressed</b><br/><span>thousands of apples</span>
               </figcaption>
               <table>
@@ -262,9 +252,9 @@
         <section>
           <h3>Style the patterns</h3>
           <p class="small">Set the opacity, spacing and line width with CSS variables.</p>
-          <div class="split">
+          <div class="split r-stretch">
             <div class="boldpatterns">
-              <figure class="tablechart" data-chart="column" data-chart-keys="ptstyle" data-chart-stack="" data-chart-patterns="">
+              <figure class="tablechart" data-chart="column" data-chart-keys="ptstyle" data-chart-stack="" data-chart-fit="fill" data-chart-patterns="">
                 <figcaption><b>Apples sold</b><br/><span>thousands</span>
                 </figcaption>
                 <table>

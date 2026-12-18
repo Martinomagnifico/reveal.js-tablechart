@@ -1,13 +1,27 @@
 # Changelog
 
-## [Unreleased]
+## [2.0.6] - 2026-12-18
+
+### Changed
+- Uses Tablechart 2.0.6 and its changes.
+
+Furthermore:
+
+### Added
+- A row name in bold italics (`***Total***`) is a total on a step of its own. Markdown puts the italics inside the bold, where the plugin did not look for a step.
+- `data-fragment` in the comment after a Markdown table shows every row on a step of its own, as on a figure. Tablechart did not move it from the table to the chart.
 
 ### Changed
 - `data-chart-sequence` comes from Tablechart 2: the charts come in and build one after the other, also after an Appearance animation.
 - Tablechart itself waits for an element that animates in, such as an Appearance panel. The plugin only asks it to build.
 
+### Fixed
+- A chart with `r-stretch` reaches the bottom of the slide. Reveal's height leaves out the padding of the chart, so the chart ended that much short.
+
 ### Removed
 - The sequence modes (`together`, `delay`, `after`), `data-chart-delay` and the `sequence` and `sequencedelay` options. Tablechart's own sequence replaces them: `--tablechart-animation-sequence-delay: 0.2s` works like `delay`, and `1` like `after`.
+
+
 
 ## [1.2.6] - 2026-11-08
 

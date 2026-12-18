@@ -9,6 +9,12 @@
 	td {
 		line-height: 1.4;
 	}
+
+	// Reveal's bundled monokai.css predates Highlight.js v11 scopes used for CSS
+	// selectors, custom properties, HTML attributes, and numbers/hex colours.
+	.hljs-selector-class { color: #a6e22e; }
+	.hljs-attr { color: #66d9ef; }
+	.hljs-number { color: #bf79db; }
 }
 
 p.code, p code, small code, .small code, li code {

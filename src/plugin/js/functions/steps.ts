@@ -26,6 +26,14 @@ const wrapperOf = (cell: Element): Element | null => {
 	return nodes.length === 1 && nodes[0] instanceof Element ? nodes[0] : null;
 };
 
+// The italic or fragment of a label, also inside bold, as Markdown writes `***Total***`: a total that is a step.
+const markIn = (cell: Element): Element | null => {
+	for (let inner = wrapperOf(cell); inner; inner = inner.matches("strong, b") ? wrapperOf(inner) : null) {
+		if (inner.matches(MARKS)) return inner;
+	}
+	return null;
+};
+
 /**
  * Reads the steps a Markdown table asks for: an italic label, or a `.fragment` on
  * a cell, steps its row, and an italic header steps its column. Runs before
@@ -38,11 +46,16 @@ export const readMarkdownSteps = (figure: HTMLElement): void => {
 			.slice(1)
 			.map((th) => ({ owner: th, cells: [th] })),
 	];
+	// `data-fragment` on a Markdown table steps every row, as on a figure: Tablechart does not move it to the figure it makes.
+	if (figure.tagName === "TABLE" && figure.hasAttribute("data-fragment")) {
+		for (const row of figure.querySelectorAll("tbody tr")) row.setAttribute("data-fragment", "");
+		figure.removeAttribute("data-fragment");
+	}
 	for (const { owner, cells: list } of cells) {
 		for (const cell of list) if (cell.classList.contains("fragment")) stepFrom(owner, cell);
 		const label = list[0];
 		if (!label) continue;
-		for (let mark = wrapperOf(label); mark?.matches(MARKS); mark = wrapperOf(label)) {
+		for (let mark = markIn(label); mark; mark = markIn(label)) {
 			stepFrom(owner, mark);
 			mark.replaceWith(...mark.childNodes);
 		}

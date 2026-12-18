@@ -23,6 +23,10 @@ block slides
 		section
 			p Sometimes you just want a simple graph in a Reveal.js presentation. Simple colors and style, simple markup. Tablechart does that.
 		section
+			h3 Accessibility
+			p.small Tablechart makes a chart from a table, and the table stays in the slide. A screen reader reads the table, so it gets every name and value, also those that do not fit on the chart.
+			p.small Lines also have markers, parts with too little contrast get a border, and there is no animation if the system asks for reduced motion. See #[a(href="https://martinomagnifico.github.io/tablechart/accessibility/") Accessibility] in the Tablechart documentation.
+		section
 			p Six main types:
 			.smallgrid(data-chart-sequence)
 				+chart({ type: 'column', prefix: 'introcolumn', rows: dipsmall, aspect: 0.6 })
@@ -34,8 +38,8 @@ block slides
 		section
 			p And scatter charts, with bubbles and groups:
 			- var introApples = [['Elstar', '62', '1.20', '420', 'Eating'], ['Jonagold', '75', '1.05', '310', 'Eating'], ['Braeburn', '48', '1.45', '180', 'Eating'], ['Gala', '55', '1.30', '260', 'Eating'], ['Cox', '35', '1.85', '120', 'Eating'], ['Discovery', '30', '1.75', '60', 'Eating'], ['Boskoop', '70', '0.95', '200', 'Cooking'], ['Granny Smith', '40', '1.60', '90', 'Cooking']].map(function (row) { return { label: row[0], values: row.slice(1) }; })
-			.narrow.twogroups
-				+chart({ type: 'scatter', prefix: 'introscatter', title: 'Eating and cooking apples', series: ['Harvest per tree (kg)', 'Price per kg (€)', 'Trees', { name: 'Use', group: true }], rows: introApples })
+			.narrow.twogroups.r-stretch
+				+chart({ type: 'scatter', prefix: 'introscatter', title: 'Eating and cooking apples', series: ['Harvest per tree (kg)', 'Price per kg (€)', 'Trees', { name: 'Use', group: true }], rows: introApples, attrs: { 'data-chart-fit': 'fill' } })
 
 
 

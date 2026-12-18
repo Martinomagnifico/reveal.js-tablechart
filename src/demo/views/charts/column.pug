@@ -69,14 +69,14 @@ block slides
 		h3 Patterns
 		p.small If series differ in colour only a little, a pattern on each one tells them apart, also in a printout in grey. #[code data-chart-patterns] gives each series the next pattern.
 		.split
-			+example({ lines: '1' })
-				+chart({ prefix: 'colpatterns', stack: true, title: 'Apples sold', unit: 'thousands', series: ['Farm shop', 'Market', 'Online'], rows: soldThree, code: 2, attrs: { 'data-chart-patterns': '' } })
+			+example({ width: 72, lines: '1' })
+				+chart({ prefix: 'colpatterns', brief: true, stack: true, title: 'Apples sold', unit: 'thousands', series: ['Farm shop', 'Market', 'Online'], rows: soldThree, code: 2, attrs: { 'data-chart-patterns': '' } })
 	section
 		h3 Columns and a line
 		p.small If a column header has #[code data-chart="line"], that series is a line over the columns. With #[code data-axis="right"], the line gets its own value axis, for another unit.
 		.split
 			+example({ lines: '8' })
-				+chart({ prefix: 'colcombo', title: 'Rain and temperature', series: ['Rain (mm)', { name: 'Temperature (°C)', attrs: { 'data-chart': 'line', 'data-axis': 'right' } }], rows: weather, code: 2, grid: true })
+				+chart({ prefix: 'colcombo', title: 'Rain and temperature', series: ['Rain (mm)', { name: 'Temperature (°C)', attrs: { 'data-chart': 'line', 'data-axis': 'right' } }], rows: weather, code: 1, grid: true })
 	section
 		h3 Step by step
 		p.small Add #[code data-fragment] to a row to show it on a step. Rows with the same #[code data-fragment-index] appear together.
@@ -102,8 +102,8 @@ block slides
 		h3 Grouped, one by one
 		p.small Add #[code data-fragment] to every cell. The steps go down each column of the table: one series column by column, then the next.
 		.split
-			+example({ lines: '12-13,17-18' })
-				+chart({ prefix: 'colgcells', series: ['2022', '2026'], title: 'Apples sold by variety', unit: 'thousands', rows: sold, code: 2, cells: true })
+			+example({ lines: '8-9' })
+				+chart({ prefix: 'colgcells', brief: true, series: ['2022', '2026'], title: 'Apples sold by variety', unit: 'thousands', rows: sold, code: 1, cells: true })
 
 	section
 		h3 Stacked, step by step
@@ -123,8 +123,8 @@ block slides
 		h3 Stacked, piece by piece
 		p.small With #[code data-fragment] on every cell, the bottom layer builds piece by piece, then the next layer.
 		.split
-			+example({ lines: '12-13,17-18' })
-				+chart({ prefix: 'colscells', series: ['Farm shop', 'Market'], stack: true, title: 'Apples sold', unit: 'thousands', rows: soldBy, code: 2, cells: true })
+			+example({ lines: '10-11' })
+				+chart({ prefix: 'colscells', brief: true, series: ['Farm shop', 'Market'], stack: true, title: 'Apples sold', unit: 'thousands', rows: soldBy, code: 1, cells: true })
 
 	section
 		h3 Break the scale

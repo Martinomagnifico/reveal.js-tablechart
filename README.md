@@ -90,6 +90,8 @@ To make a chart as large as possible on a slide, combine Reveal's `r-stretch` cl
 
 Reveal gives the figure the remaining height of the slide, and `data-chart-fit="fill"` sizes the chart to fill it. Without `"fill"`, `data-chart-fit` shrinks a chart to fit while keeping its aspect ratio.
 
+`r-stretch` only works on an element directly in the slide. If the chart is in a column of a grid or flex row, `r-stretch` goes on that row, and the chart with `data-chart-fit="fill"` fills its column.
+
 For everything a table can say, see
 [Data](https://martinomagnifico.github.io/tablechart/data.html) and the
 chart types on the Tablechart site.
@@ -193,9 +195,12 @@ comment after it. A paragraph that starts with `: ` is the title:
 ```
 
 - A name in **bold** in the first column makes the row a total.
+- `class="fragment"` in the comment after the table shows the whole chart on one
+  step. `data-fragment` in that comment shows every row on a step of its own.
 - A name in *italics* shows the row on a step of its own. Reveal's
   `<!-- .element: class="fragment" -->` in a cell does the same, and can set
   `data-fragment-index`.
+- A name in ***bold italics*** makes the row a total on a step of its own.
 - In the header, a name in bold is highlighted, and a name in italics arrives on
   a step of its own.
 - A list after the table is the annotations, such as `- bracket from=2 to=4: +24%`.

@@ -149,6 +149,11 @@ a.github-corner {
 		text-align: center;
 	}
 
+	// Room above and below the content, also for a chart that stretches: Reveal counts this padding in its height.
+	.slides section:not(.stack) {
+		padding-block: 32px;
+	}
+
 	// A chart on its own on a slide is 80% wide, so it fits under the title and text. Not one that stretches.
 	.slides section > .tablechart:not(.r-stretch),
 	.slides section > .plain {
@@ -306,13 +311,15 @@ a.github-corner {
 }
 
 // A donut on its own on a slide.
-.ring {
+.ring,
+.reveal .ring.r-stretch {
 	max-width: 44%;
 	margin: 0 auto;
 }
 
 // A chart that shares its slide with more than a title.
-.narrow {
+.narrow,
+.reveal .narrow.r-stretch {
 	max-width: 64%;
 	margin: 0 auto;
 }
@@ -345,4 +352,10 @@ a.github-corner {
 		--tablechart-value-size: 0.95em;
 		--tablechart-centre-size: 1.2em;
 	}
+}
+// Candlesticks in green and red, apart from the up and down colours of the waterfall.
+.candles {
+	--tablechart-candle-up-color: #3f9d63;
+	--tablechart-candle-down-color: #d0564a;
+	--tablechart-candle-up-fill: #3f9d63;
 }

@@ -10,6 +10,12 @@
 // deck says otherwise with `--tablechart-font-size`.
 .reveal :where([data-chart]) {
 	font-size: var(--tablechart-font-size, 0.34em);
+	line-height: var(--tablechart-line-height, 1.25);
+}
+
+// Reveal's reset.css zeroes margins on figcaption; keep room between the caption and the chart.
+.reveal :where([data-chart] > figcaption) {
+	margin-bottom: var(--tablechart-caption-gap, 0.8em);
 }
 
 // A legend has a thin box around it, as a key on a slide usually has.
@@ -34,9 +40,10 @@
 
 // Reveal gives an `r-stretch` element the width of the slide, which padding on a
 // chart would push past the slide. A chart keeps its own width and gets the height.
+// Reveal's height leaves out the padding, so with `border-box` the chart ends short of the slide.
 .reveal .slides section > .r-stretch[data-chart] {
 	width: auto !important;
-	box-sizing: border-box;
+	box-sizing: content-box;
 }
 
 // --- steps ---------------------------------------------------------------------

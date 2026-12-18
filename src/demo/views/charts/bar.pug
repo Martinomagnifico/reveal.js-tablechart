@@ -86,8 +86,8 @@ block slides
 		h3 Grouped, one by one
 		p.small Add #[code data-fragment] to every cell. The steps go down each column of the table: one series bar by bar, then the next.
 		.split
-			+example({ lines: '12-13,17-18' })
-				+chart({ type: 'bar', prefix: 'bargcells', series: ['2022', '2026'], title: 'Apples sold by variety', unit: 'thousands', rows: sold, code: 2, cells: true })
+			+example({ lines: '8-9' })
+				+chart({ type: 'bar', prefix: 'bargcells', brief: true, series: ['2022', '2026'], title: 'Apples sold by variety', unit: 'thousands', rows: sold, code: 1, cells: true })
 
 	section
 		h3 Stacked, step by step
@@ -107,8 +107,8 @@ block slides
 		h3 Stacked, piece by piece
 		p.small With #[code data-fragment] on every cell, the bottom layer builds piece by piece, then the next layer.
 		.split
-			+example({ lines: '12-13,17-18' })
-				+chart({ type: 'bar', prefix: 'barscells', series: ['Farm shop', 'Market'], stack: true, title: 'Apples sold', unit: 'thousands', rows: soldBy, code: 2, cells: true })
+			+example({ lines: '10-11' })
+				+chart({ type: 'bar', prefix: 'barscells', brief: true, series: ['Farm shop', 'Market'], stack: true, title: 'Apples sold', unit: 'thousands', rows: soldBy, code: 1, cells: true })
 
 
 block append scripts

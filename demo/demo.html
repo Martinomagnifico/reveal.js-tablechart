@@ -84,6 +84,11 @@
             <p>Sometimes you just want a simple graph in a Reveal.js presentation. Simple colors and style, simple markup. Tablechart does that.</p>
           </section>
           <section>
+            <h3>Accessibility</h3>
+            <p class="small">Tablechart makes a chart from a table, and the table stays in the slide. A screen reader reads the table, so it gets every name and value, also those that do not fit on the chart.</p>
+            <p class="small">Lines also have markers, parts with too little contrast get a border, and there is no animation if the system asks for reduced motion. See <a href="https://martinomagnifico.github.io/tablechart/accessibility/">Accessibility</a> in the Tablechart documentation.</p>
+          </section>
+          <section>
             <p>Six main types:</p>
             <div class="smallgrid" data-chart-sequence>
               <figure class="tablechart" data-chart="column" data-chart-keys="introcolumn" data-chart-aspect="0.6">
@@ -198,8 +203,8 @@
           </section>
           <section>
             <p>And scatter charts, with bubbles and groups:</p>
-            <div class="narrow twogroups">
-              <figure class="tablechart" data-chart="scatter" data-chart-keys="introscatter">
+            <div class="narrow twogroups r-stretch">
+              <figure class="tablechart" data-chart="scatter" data-chart-keys="introscatter" data-chart-fit="fill">
                 <figcaption><b>Eating and cooking apples</b>
                 </figcaption>
                 <table>

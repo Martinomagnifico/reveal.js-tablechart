@@ -90,7 +90,7 @@ block slides
 									th= row.label
 									each value in row.values
 										td= value
-			+codeblock('css').
+			+codeblock('css', '2-4').
 				.fruity {
 					--tablechart-color-1: #b4552d;
 					--tablechart-color-2: #d69a52;
@@ -125,10 +125,10 @@ block slides
 					--tablechart-legend-radius: 0.4em;
 				}
 
-	section.has-light-background(data-background-color="oldlace")
+	section.has-light-background(data-background-color="#f4cdd6")
 		h3 Background
 		p.small Lighter slices and lines are a mix of their colour and the background behind the chart. Set #[code --tablechart-surface] to override what Tablechart measures.
-		.pair
+		.pair(style="--tablechart-slice-color-end: initial")
 			+chart({ type: 'donut', prefix: 'brdeck', title: 'On the slide', unit: 'slices mixed with the colour of the slide', rows: wentwheresmall, aspect: 0.4 })
 			+chart({ type: 'donut', prefix: 'brslide', title: 'With --tablechart-surface: white', unit: 'slices mixed with white instead', rows: wentwheresmall, aspect: 0.4, attrs: { style: '--tablechart-surface: white' } })
 		+code('html', `<figure data-chart="donut" style="--tablechart-surface: white">`, '1')
@@ -182,7 +182,7 @@ block slides
 		.split
 			.slow
 				+chart({ type: 'waterfall', prefix: 'brslow', title: 'Slower', unit: 'thousands of apples', rows: crop })
-			+style('2-3').
+			+style('2').
 				.slow {
 					--tablechart-animation-element-duration: 0.9s;
 				}

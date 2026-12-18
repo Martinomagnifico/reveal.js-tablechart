@@ -15,38 +15,38 @@ block slides
 	section
 		h3 Patterns
 		p.small If series differ in colour only a little, a pattern on each one tells them apart, also when printed in grey. Add #[code data-chart-patterns] to give each series the next pattern.
-		.split
-			+example({ lines: '1' })
-				+chart({ prefix: 'ptbasic', stack: true, title: 'Apples sold', unit: 'thousands', series: ['Farm shop', 'Market', 'Online'], rows: soldThree, code: 2, attrs: { 'data-chart-patterns': '' } })
+		.split.r-stretch
+			+example({ width: 72, hide: ['data-chart-keys', 'data-chart-aspect', 'data-chart-fit'], lines: '1' })
+				+chart({ prefix: 'ptbasic', brief: true, stack: true, title: 'Apples sold', unit: 'thousands', series: ['Farm shop', 'Market', 'Online'], rows: soldThree, code: 2, attrs: { 'data-chart-fit': 'fill', 'data-chart-patterns': '' } })
 
 	section
 		h3 Pick the patterns
 		p.small Pass a JSON list to choose the order, or to use #[code triangles]. The built-in patterns are #[code stripes], #[code dots], #[code backstripes], #[code rings], #[code cross] and #[code triangles].
-		.split
-			+example({ lines: '1', code: `<figure class="tablechart" data-chart="column" data-chart-stack\n  data-chart-patterns='["dots", "triangles", "cross"]'>\n  <figcaption>\n    <b>Apples sold</b><br><span>thousands</span>\n  </figcaption>\n  <table>\n    <thead>\n      <tr><th></th><th>Farm shop</th><th>Market</th><th>Online</th></tr>\n    </thead>\n    <tbody>\n      <tr><th>2023</th><td>64</td><td>38</td><td>22</td></tr>\n      <tr><th>2024</th><td>71</td><td>45</td><td>30</td></tr>\n      …\n    </tbody>\n  </table>\n</figure>` })
-				+chart({ prefix: 'ptlist', stack: true, title: 'Apples sold', unit: 'thousands', series: ['Farm shop', 'Market', 'Online'], rows: soldThree, code: 2, attrs: { 'data-chart-patterns': '[&quot;dots&quot;, &quot;triangles&quot;, &quot;cross&quot;]' } })
+		.split.r-stretch
+			+example({ hide: ['data-chart-keys', 'data-chart-aspect', 'data-chart-fit'], lines: '1-2', code: `<figure class="tablechart" data-chart="column" data-chart-stack\n  data-chart-patterns='["dots", "triangles", "cross"]'>\n  <figcaption>\n    <b>Apples sold</b><br><span>thousands</span>\n  </figcaption>\n  <table>\n    <thead>\n      <tr><th></th><th>Farm shop</th><th>Market</th><th>Online</th></tr>\n    </thead>\n    <tbody>\n      <tr><th>2023</th><td>64</td><td>38</td><td>22</td></tr>\n      …\n    </tbody>\n  </table>\n</figure>` })
+				+chart({ prefix: 'ptlist', stack: true, title: 'Apples sold', unit: 'thousands', series: ['Farm shop', 'Market', 'Online'], rows: soldThree, code: 2, attrs: { 'data-chart-fit': 'fill', 'data-chart-patterns': '[&quot;dots&quot;, &quot;triangles&quot;, &quot;cross&quot;]' } })
 
 	section
 		h3 One series at a time
 		p.small Add #[code data-pattern] to a column header to pattern only that series and leave the others plain.
-		.split
-			+example({ lines: '8-9' })
-				+chart({ type: 'bar', prefix: 'ptone', stack: true, title: 'Apples sold', unit: 'thousands', series: ['Farm shop', { name: 'Market', attrs: { 'data-pattern': 'stripes' } }, { name: 'Online', attrs: { 'data-pattern': 'dots' } }], rows: soldThree, code: 2 })
+		.split.r-stretch
+			+example({ hide: ['data-chart-keys', 'data-chart-aspect', 'data-chart-fit'], lines: '8-9' })
+				+chart({ type: 'bar', prefix: 'ptone', brief: true, stack: true, title: 'Apples sold', unit: 'thousands', series: ['Farm shop', { name: 'Market', attrs: { 'data-pattern': 'stripes' } }, { name: 'Online', attrs: { 'data-pattern': 'dots' } }], rows: soldThree, code: 2, attrs: { 'data-chart-fit': 'fill' } })
 
 	section
 		h3 Donuts and waterfalls
 		p.small On a donut or pie, each slice gets a pattern. On a waterfall, rising steps, falling steps and totals each get one.
-		.pair
-			+chart({ type: 'donut', prefix: 'ptdonut', title: 'Where the crop went', unit: 'thousands of apples', rows: wentwheresmall, aspect: 0.55, attrs: { 'data-chart-patterns': '' } })
-			+chart({ type: 'waterfall', prefix: 'ptwater', title: 'Apples pressed', unit: 'thousands of apples', rows: press, aspect: 0.55, attrs: { 'data-chart-patterns': '' } })
+		.pair.r-stretch
+			+chart({ type: 'donut', prefix: 'ptdonut', title: 'Where the crop went', unit: 'thousands of apples', rows: wentwheresmall, aspect: 0.55, attrs: { 'data-chart-fit': 'fill', 'data-chart-patterns': '' } })
+			+chart({ type: 'waterfall', prefix: 'ptwater', title: 'Apples pressed', unit: 'thousands of apples', rows: press, aspect: 0.55, attrs: { 'data-chart-fit': 'fill', 'data-chart-patterns': '' } })
 		+code('html', `<figure class="tablechart" data-chart="donut" data-chart-patterns>…</figure>\n<figure class="tablechart" data-chart="waterfall" data-chart-patterns>…</figure>`, '1-2')
 
 	section
 		h3 Style the patterns
 		p.small Set the opacity, spacing and line width with CSS variables.
-		.split
+		.split.r-stretch
 			.boldpatterns
-				+chart({ prefix: 'ptstyle', stack: true, title: 'Apples sold', unit: 'thousands', series: ['Farm shop', 'Market', 'Online'], rows: soldThree, attrs: { 'data-chart-patterns': '' } })
+				+chart({ prefix: 'ptstyle', stack: true, title: 'Apples sold', unit: 'thousands', series: ['Farm shop', 'Market', 'Online'], rows: soldThree, attrs: { 'data-chart-fit': 'fill', 'data-chart-patterns': '' } })
 			+style('2-5').
 				.boldpatterns {
 					--tablechart-pattern-opacity: 0.45;

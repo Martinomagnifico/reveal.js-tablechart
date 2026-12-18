@@ -23,8 +23,8 @@ block slides
 	section
 		h3 The number in the middle
 		p.small If a row has #[code data-kind="total"], its value is shown in the middle. If there is no total row, the middle shows the sum of the slices.
-		.ring
-			+chart({ type: 'donut', prefix: 'dototal', title: 'Where the crop went', unit: 'thousands of apples', rows: wentwhere })
+		.ring.r-stretch
+			+chart({ type: 'donut', prefix: 'dototal', title: 'Where the crop went', unit: 'thousands of apples', rows: wentwhere, attrs: { 'data-chart-fit': 'fill' } })
 
 	section
 		h3 Colours

@@ -220,7 +220,7 @@
                 </table>
               </figure>
             </div>
-            <pre><code class="css" data-trim="data-trim" data-line-numbers="data-line-numbers">.fruity {
+            <pre><code class="css" data-trim="data-trim" data-line-numbers="2-4">.fruity {
     --tablechart-color-1: #b4552d;
     --tablechart-color-2: #d69a52;
     --tablechart-color-3: #7fa87f;
@@ -280,10 +280,10 @@
 }</code></pre>
           </div>
         </section>
-        <section class="has-light-background" data-background-color="oldlace">
+        <section class="has-light-background" data-background-color="#f4cdd6">
           <h3>Background</h3>
           <p class="small">Lighter slices and lines are a mix of their colour and the background behind the chart. Set <code>--tablechart-surface</code> to override what Tablechart measures.</p>
-          <div class="pair">
+          <div class="pair" style="--tablechart-slice-color-end: initial">
             <figure class="tablechart" data-chart="donut" data-chart-keys="brdeck" data-chart-aspect="0.4">
               <figcaption><b>On the slide</b><br/><span>slices mixed with the colour of the slide</span>
               </figcaption>
@@ -471,7 +471,7 @@
                 </table>
               </figure>
             </div><style>.slow{--tablechart-animation-element-duration:.9s}</style>
-            <pre><code class="css" data-trim="data-trim" data-line-numbers="2-3">.slow {
+            <pre><code class="css" data-trim="data-trim" data-line-numbers="2">.slow {
     --tablechart-animation-element-duration: 0.9s;
 }</code></pre>
           </div>
